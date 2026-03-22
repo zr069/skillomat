@@ -109,7 +109,7 @@ export default function LobbyPage() {
                 description={game.description}
                 minBet={game.minBet}
                 maxBet={game.maxBet}
-                activePlayers={Math.floor(Math.random() * 50) + 5}
+                onlinePlayers={Math.floor(Math.random() * 50) + 5}
               />
             ))}
           </div>

@@ -1,7 +1,8 @@
 // SVG Illustrations for all 16 games
+import React from "react";
 
 export function GameIllustration({ gameId }: { gameId: string }) {
-  const illustrations: Record<string, JSX.Element> = {
+  const illustrations: Record<string, React.ReactElement> = {
     "snake-pro": <SnakeProIllustration />,
     "coin-runner": <CoinRunnerIllustration />,
     "aim-arena": <AimArenaIllustration />,
