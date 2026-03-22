@@ -366,7 +366,7 @@ export default function GamePage() {
 
 // Game Illustrations
 function GameIllustration({ gameId }: { gameId: string }) {
-  const illustrations: Record<string, JSX.Element> = {
+  const illustrations: Record<string, React.ReactElement> = {
     "snake-pro": (
       <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-lg">
         <g>
