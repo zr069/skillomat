@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { GAMES, GameCategory } from "@/lib/games";
 import { GameIllustration } from "@/components/games/game-illustrations";
 
@@ -115,7 +116,7 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
       <section className="py-6">
         <div className="max-w-[1400px] mx-auto grid md:grid-cols-2 gap-4">
           {/* Promo Card 1 - Skillomat Duelle */}
-          <div className="promo-card promo-card-blue relative overflow-hidden min-h-[200px] md:min-h-[240px]">
+          <div className="promo-card promo-card-blue relative overflow-hidden min-h-[220px] md:min-h-[260px]">
             {/* Background Pattern */}
             <div className="absolute inset-0 opacity-10">
               <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -127,26 +128,40 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
             </div>
 
             <div className="relative z-10">
-              <h2 className="text-2xl md:text-3xl font-barlow-condensed font-black text-white mb-2">
+              <h2 className="text-2xl md:text-3xl font-barlow-condensed font-black text-white" style={{ marginBottom: "8px" }}>
                 SKILLOMAT DUELLE
               </h2>
-              <p className="text-white/80 text-sm mb-4">
+              <p className="text-white/80 text-sm" style={{ marginBottom: "16px" }}>
                 1v1 Skill-Gaming - Der Bessere gewinnt!
               </p>
 
               {/* Payment Methods */}
-              <div className="flex gap-2 mb-4 flex-wrap">
-                {["PayPal", "Klarna", "Visa", "GPay", "Apple"].map((method) => (
-                  <span
-                    key={method}
-                    className="px-2 py-1 bg-white/20 rounded text-[10px] font-bold text-white"
+              <div className="flex items-center gap-2 mb-5">
+                {[
+                  { src: "/payment/paypal.png", alt: "PayPal" },
+                  { src: "/payment/klarna.png?v=4", alt: "Klarna" },
+                  { src: "/payment/visa.png", alt: "Visa" },
+                  { src: "/payment/google-pay.png", alt: "Google Pay" },
+                  { src: "/payment/apple-pay.png", alt: "Apple Pay" },
+                ].map((method) => (
+                  <div
+                    key={method.alt}
+                    className="bg-white/20 rounded-md flex items-center justify-center"
+                    style={{ width: "52px", height: "32px", padding: "4px" }}
                   >
-                    {method}
-                  </span>
+                    <Image
+                      src={method.src}
+                      alt={method.alt}
+                      width={44}
+                      height={24}
+                      style={{ maxWidth: "44px", maxHeight: "24px", width: "auto", height: "auto" }}
+                      className="object-contain"
+                    />
+                  </div>
                 ))}
               </div>
 
-              <p className="text-white/60 text-xs mb-4">Schnelle Auszahlungen</p>
+              <p className="text-white/60 text-xs" style={{ marginBottom: "16px" }}>Schnelle Auszahlungen</p>
 
               <Link href="/auth/register" className="btn-cta inline-flex">
                 START PLAYING
@@ -164,17 +179,17 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
           </div>
 
           {/* Promo Card 2 - 1v1 Turniere */}
-          <div className="promo-card relative overflow-hidden min-h-[200px] md:min-h-[240px]">
+          <div className="promo-card relative overflow-hidden min-h-[220px] md:min-h-[260px]">
             <div className="relative z-10">
-              <h2 className="text-2xl md:text-3xl font-barlow-condensed font-black text-white mb-2">
+              <h2 className="text-2xl md:text-3xl font-barlow-condensed font-black text-white" style={{ marginBottom: "8px" }}>
                 1V1 TURNIERE
               </h2>
-              <p className="text-[#888] text-sm mb-4">
+              <p className="text-[#888] text-sm" style={{ marginBottom: "16px" }}>
                 Tritt gegen andere an und gewinne Preise!
               </p>
 
               {/* Features */}
-              <div className="space-y-2 mb-4">
+              <div className="space-y-2" style={{ marginBottom: "20px" }}>
                 <div className="flex items-center gap-2 text-sm">
                   <span className="text-[#00c8ff]">+</span>
                   <span className="text-white/80">Turnier starten</span>
@@ -208,7 +223,7 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
       </section>
 
       {/* Tab Bar with Search */}
-      <section className="border-b border-[#1a2f4a]">
+      <section className="border-b border-[#1a2f4a]" style={{ marginTop: "8px" }}>
         <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4">
           {/* Tabs */}
           <div className="flex overflow-x-auto scroll-x">
@@ -251,8 +266,8 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
       </section>
 
       {/* Winner Ticker */}
-      <section className="py-4 border-b border-[#1a2f4a] overflow-hidden">
-        <div className="max-w-[1400px] mx-auto flex items-center gap-3 mb-3">
+      <section style={{ paddingTop: "20px", paddingBottom: "20px" }} className="border-b border-[#1a2f4a] overflow-hidden">
+        <div className="max-w-[1400px] mx-auto flex items-center gap-3" style={{ marginBottom: "16px" }}>
           <span className="w-2 h-2 bg-[#22c55e] rounded-full animate-pulse" />
           <span className="text-sm font-semibold text-[#888]">Neueste Gewinner</span>
         </div>
@@ -281,7 +296,7 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
       </section>
 
       {/* Content Section */}
-      <div className="py-6">
+      <div style={{ paddingTop: "32px", paddingBottom: "32px" }}>
         <div className="max-w-[1400px] mx-auto">
         {/* Section Header */}
         <div className="section-header mb-6">
@@ -387,19 +402,19 @@ function GameCard({ game, comingSoon = false }: { game: typeof GAMES[number]; co
 
         {/* Coming Soon Badge */}
         {comingSoon && (
-          <div className="absolute top-2 left-2 z-20 px-2 py-0.5 bg-[#666] rounded text-[9px] font-bold uppercase text-white">
+          <div className="absolute z-20 rounded text-[9px] font-bold uppercase text-white" style={{ top: "10px", left: "10px", padding: "3px 8px", background: "#666" }}>
             Kommt Bald
           </div>
         )}
 
         {/* Badge */}
         {game.badge && !comingSoon && (
-          <div className={`absolute top-2 left-2 z-20 px-2 py-0.5 rounded text-[9px] font-bold uppercase text-white ${
+          <div className={`absolute z-20 rounded text-[9px] font-bold uppercase text-white ${
             game.badge === "hot" ? "bg-[#ef4444]" :
             game.badge === "new" ? "bg-[#00c8ff]" :
             game.badge === "top" ? "bg-[#ffd700] text-black" :
             "bg-[#8b5cf6]"
-          }`}>
+          }`} style={{ top: "10px", left: "10px", padding: "3px 8px" }}>
             {game.badge === "hot" ? "Hot" :
              game.badge === "new" ? "Neu" :
              game.badge === "top" ? "Top" :
@@ -409,7 +424,7 @@ function GameCard({ game, comingSoon = false }: { game: typeof GAMES[number]; co
 
         {/* Online Players */}
         {game.onlinePlayers > 0 && !comingSoon && (
-          <div className="absolute top-2 right-2 z-20 flex items-center gap-1 bg-black/50 backdrop-blur-sm px-1.5 py-0.5 rounded-full">
+          <div className="absolute z-20 flex items-center gap-1 bg-black/50 backdrop-blur-sm rounded-full" style={{ top: "10px", right: "10px", padding: "3px 8px" }}>
             <span className="w-1.5 h-1.5 bg-[#22c55e] rounded-full animate-pulse" />
             <span className="text-[9px] font-semibold text-white">{game.onlinePlayers}</span>
           </div>
@@ -419,11 +434,11 @@ function GameCard({ game, comingSoon = false }: { game: typeof GAMES[number]; co
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/90 via-black/50 to-transparent z-[5]" />
 
         {/* Game Name */}
-        <div className="absolute bottom-0 left-0 right-0 px-3 py-2 z-10">
-          <h3 className="text-xs font-bold text-white truncate leading-tight">
+        <div className="absolute bottom-0 left-0 right-0 z-10" style={{ padding: "10px 12px" }}>
+          <h3 className="text-xs font-bold text-white truncate" style={{ lineHeight: "1.3", marginBottom: "2px" }}>
             {game.name}
           </h3>
-          <div className="text-[10px] text-[#00c8ff] font-semibold">
+          <div className="text-[10px] text-[#00c8ff] font-semibold" style={{ lineHeight: "1.3" }}>
             Ab {game.minBet}€
           </div>
         </div>

@@ -95,9 +95,9 @@ export function Sidebar() {
   }, [pathname]);
 
   return (
-    <aside className="hidden md:flex fixed left-0 top-0 bottom-0 w-[80px] bg-[#091520] border-r border-[#1a2f4a] flex-col items-center z-50" style={{paddingTop:"24px", paddingBottom:"16px"}}>
+    <aside className="hidden md:flex fixed left-0 top-0 bottom-0 w-[80px] bg-[#091520] border-r border-[#1a2f4a] flex-col items-center z-50" style={{paddingBottom:"16px"}}>
       {/* Main Navigation */}
-      <nav className="flex-1 flex flex-col items-center gap-1 w-full" style={{paddingTop:"56px"}}>
+      <nav className="flex-1 flex flex-col items-center gap-1 w-full" style={{paddingTop:"80px"}}>
         {mainNavItems.map((item) => {
           const isActive = activeItem === item.id;
 
