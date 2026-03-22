@@ -79,12 +79,13 @@ export default function GamePage() {
   const gradient = game?.gradient || "linear-gradient(135deg, #667eea 0%, #764ba2 100%)";
 
   return (
-    <div className="min-h-screen pb-16 bg-[#0e1e35]">
-      <div className="container">
+    <div className="min-h-screen pb-16">
+      <div className="max-w-[1200px] mx-auto">
         {/* Back Link */}
         <Link
-          href="/lobby"
-          className="inline-flex items-center gap-2 text-[#8aa4c0] hover:text-white transition-colors mb-8 text-sm font-medium"
+          href="/"
+          className="inline-flex items-center gap-2 text-[#8aa4c0] hover:text-white transition-colors text-sm font-medium"
+          style={{ marginBottom: "24px", display: "inline-flex" }}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
             <path d="M19 12H5M12 19l-7-7 7-7" />
@@ -92,9 +93,9 @@ export default function GamePage() {
           Zurück zur Lobby
         </Link>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid lg:grid-cols-3" style={{ gap: "32px" }}>
           {/* LEFT: Game Info */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2" style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
             {/* Game Visual */}
             <div
               className="relative aspect-video rounded-2xl overflow-hidden"
@@ -111,33 +112,33 @@ export default function GamePage() {
 
             {/* Game Title & Description */}
             <div>
-              <h1 className="text-4xl md:text-5xl font-barlow-condensed font-black text-white mb-3">
+              <h1 className="text-3xl md:text-4xl font-barlow-condensed font-black text-white" style={{ marginBottom: "8px" }}>
                 {game.name}
               </h1>
-              <p className="text-[#8aa4c0] text-lg leading-relaxed">
+              <p className="text-[#8aa4c0] leading-relaxed" style={{ fontSize: "15px" }}>
                 {game.description}
               </p>
             </div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-3 gap-4">
-              <div className="bg-[#132743] border border-[#1e3a5f] rounded-xl p-4 text-center">
+            <div className="grid grid-cols-3" style={{ gap: "16px" }}>
+              <div className="bg-[#132743] border border-[#1e3a5f] rounded-xl text-center" style={{ padding: "20px 16px" }}>
                 <div className="flex items-center justify-center gap-2 mb-2">
                   <span className="w-2 h-2 bg-[#00b86e] rounded-full animate-pulse" />
-                  <span className="text-2xl font-barlow-condensed font-bold text-white">
+                  <span className="text-2xl font-barlow-condensed font-black text-white tracking-wide">
                     {onlinePlayers ?? "—"}
                   </span>
                 </div>
                 <span className="text-xs text-[#5a7a9a] uppercase tracking-wide">Online</span>
               </div>
-              <div className="bg-[#132743] border border-[#1e3a5f] rounded-xl p-4 text-center">
-                <div className="text-2xl font-barlow-condensed font-bold text-white mb-2">
+              <div className="bg-[#132743] border border-[#1e3a5f] rounded-xl text-center" style={{ padding: "20px 16px" }}>
+                <div className="text-2xl font-barlow-condensed font-black text-white tracking-wide mb-2">
                   {avgBet !== null ? `${avgBet}€` : "—"}
                 </div>
                 <span className="text-xs text-[#5a7a9a] uppercase tracking-wide">Ø Einsatz</span>
               </div>
-              <div className="bg-[#132743] border border-[#1e3a5f] rounded-xl p-4 text-center">
-                <div className="text-2xl font-barlow-condensed font-bold text-white mb-2">
+              <div className="bg-[#132743] border border-[#1e3a5f] rounded-xl text-center" style={{ padding: "20px 16px" }}>
+                <div className="text-2xl font-barlow-condensed font-black text-white tracking-wide mb-2">
                   {gamesToday ?? "—"}
                 </div>
                 <span className="text-xs text-[#5a7a9a] uppercase tracking-wide">Spiele heute</span>
@@ -145,8 +146,8 @@ export default function GamePage() {
             </div>
 
             {/* Game Rules */}
-            <div className="bg-[#132743] border border-[#1e3a5f] rounded-xl p-6">
-              <h3 className="text-lg font-barlow-condensed font-bold text-white mb-4 flex items-center gap-2">
+            <div className="bg-[#132743] border border-[#1e3a5f] rounded-xl" style={{ padding: "24px" }}>
+              <h3 className="text-lg font-barlow-condensed font-bold text-white flex items-center gap-2" style={{ marginBottom: "16px" }}>
                 <svg className="w-5 h-5 text-[#ff6b00]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
                   <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
@@ -174,8 +175,8 @@ export default function GamePage() {
           </div>
 
           {/* RIGHT: Sticky Sidebar */}
-          <div className="lg:sticky lg:top-20 lg:self-start max-w-[480px] mx-auto lg:max-w-none">
-            <div className="bg-[#0e1e35] border border-[#1e3a5f] rounded-2xl p-4 md:p-6">
+          <div className="lg:sticky lg:self-start" style={{ top: "96px" }}>
+            <div className="bg-[#132743] border border-[#1e3a5f] rounded-2xl" style={{ padding: "24px" }}>
               <h2 className="text-xl font-barlow-condensed font-bold text-white mb-6 flex items-center gap-2">
                 <svg className="w-5 h-5 text-[#ff6b00]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
                   <path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />

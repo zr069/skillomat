@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
+import { BettingScreen } from "@/components/games/betting-screen";
 
 const GAME_DURATION = 60;
 const BET_OPTIONS = [1, 2, 5, 10, 25];
@@ -148,52 +149,22 @@ export default function WordWarGame() {
   const winAmount = winner === "player" ? (selectedBet * 1.9).toFixed(2) : "0.00";
 
   return (
-    <div className="min-h-screen py-8 px-4">
-      <div className="max-w-2xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <Link href="/" className="text-[#888] hover:text-white transition-colors">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-              <path d="M15 19l-7-7 7-7" />
-            </svg>
-          </Link>
-          <h1 className="text-2xl font-barlow-condensed font-bold text-white">WORD WAR</h1>
-          <div className="w-6" />
-        </div>
+    <>
+      {gameState === "betting" && (
+        <BettingScreen
+          gameName="WORD WAR"
+          betOptions={BET_OPTIONS}
+          defaultBet={5}
+          onStart={(bet) => {
+            setSelectedBet(bet);
+            setGameState("ready");
+          }}
+        />
+      )}
 
-        {/* Betting Screen */}
-        {gameState === "betting" && (
-          <div className="bg-[#0b1828] border border-[#1a2f4a] rounded-xl p-6">
-            <h2 className="text-xl font-bold text-white mb-4 text-center">Wähle deinen Einsatz</h2>
-            <div className="grid grid-cols-5 gap-2 mb-6">
-              {BET_OPTIONS.map(bet => (
-                <button
-                  key={bet}
-                  onClick={() => setSelectedBet(bet)}
-                  className={`py-3 rounded-lg font-bold transition-all ${
-                    selectedBet === bet ? "bg-[#00c8ff] text-black" : "bg-[#1a2f4a] text-white hover:bg-[#2a4060]"
-                  }`}
-                >
-                  {bet}€
-                </button>
-              ))}
-            </div>
-            <div className="text-center mb-6">
-              <p className="text-[#888] text-sm">Möglicher Gewinn</p>
-              <p className="text-[#22c55e] text-2xl font-bold">{(selectedBet * 1.9).toFixed(2)}€</p>
-            </div>
-            <button
-              onClick={() => setGameState("ready")}
-              className="w-full py-4 bg-[#00c8ff] text-black font-bold rounded-lg hover:bg-[#33d4ff] transition-colors"
-            >
-              SPIEL STARTEN
-            </button>
-          </div>
-        )}
-
-        {/* Game Screen */}
-        {(gameState === "ready" || gameState === "playing" || gameState === "ended") && (
-          <div className="bg-[#0b1828] border border-[#1a2f4a] rounded-xl p-6">
+      {gameState !== "betting" && (
+        <div style={{ maxWidth: "900px", margin: "0 auto" }}>
+          <div className="bg-[#0b1828] border border-[#1a2f4a] rounded-2xl" style={{padding:"32px 40px"}}>
             {/* Score Bar */}
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -314,8 +285,8 @@ export default function WordWarGame() {
               </div>
             </div>
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </>
   );
 }
