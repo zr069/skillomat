@@ -4,17 +4,20 @@ import { useState } from "react";
 import Link from "next/link";
 import { MobileSidebar } from "./sidebar";
 import { useAuthModal } from "@/context/auth-modal-context";
+import { useAuth } from "@/context/auth-context";
 
 export function Header() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { openModal } = useAuthModal();
+  const { user, loading, logout } = useAuth();
+  const [showDropdown, setShowDropdown] = useState(false);
 
   return (
     <>
       <MobileSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <header className="fixed top-0 left-0 right-0 z-50 h-16 bg-[#0e1e35] border-b border-[#1a2f4a] md:left-[80px]">
-        <div className="h-full px-4 md:pl-6 md:pr-6 flex items-center justify-between">
+        <div className="h-full flex items-center justify-between" style={{paddingLeft:"40px", paddingRight:"32px"}}>
           {/* Left Side - Hamburger + Logo */}
           <div className="flex items-center gap-4">
             {/* Hamburger Button (mobile only) */}
@@ -31,28 +34,104 @@ export function Header() {
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2">
               <span className="font-barlow-condensed text-xl font-black text-white tracking-wider">
-                SKILLER<span className="text-[#00c8ff]">1</span>
+                SKILLOMAT
               </span>
             </Link>
           </div>
 
-          {/* Right Side - Auth Buttons */}
+          {/* Right Side */}
           <div className="flex items-center gap-2">
-            {/* Login (Ghost) */}
-            <button
-              onClick={() => openModal("login")}
-              className="btn-ghost text-[13px] font-semibold uppercase tracking-wide"
-            >
-              Anmelden
-            </button>
+            {loading ? (
+              <div style={{ width: "80px" }} />
+            ) : user ? (
+              /* Logged In */
+              <div className="relative">
+                <button
+                  onClick={() => setShowDropdown(!showDropdown)}
+                  className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 transition-colors"
+                >
+                  {/* Avatar */}
+                  <div
+                    style={{
+                      width: "32px",
+                      height: "32px",
+                      borderRadius: "50%",
+                      background: "linear-gradient(135deg, #0088ff, #00c8ff)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "13px",
+                      fontWeight: 700,
+                      color: "#fff",
+                    }}
+                  >
+                    {user.username.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="hidden md:block text-left">
+                    <div className="text-sm font-semibold text-white leading-tight">{user.username}</div>
+                    <div className="text-xs text-[#00c8ff] font-bold">{user.balance.toFixed(2)}€</div>
+                  </div>
+                  <svg className="w-4 h-4 text-[#888]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                    <path d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
 
-            {/* Register (Blue filled) */}
-            <button
-              onClick={() => openModal("register")}
-              className="btn btn-primary text-[13px] px-4 py-2"
-            >
-              Registrieren
-            </button>
+                {/* Dropdown */}
+                {showDropdown && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setShowDropdown(false)} />
+                    <div
+                      className="absolute right-0 top-full mt-2 z-50 w-48 rounded-xl overflow-hidden"
+                      style={{
+                        background: "#0b1828",
+                        border: "1px solid #1a2f4a",
+                        boxShadow: "0 20px 40px rgba(0,0,0,0.5)",
+                      }}
+                    >
+                      <Link
+                        href="/wallet"
+                        onClick={() => setShowDropdown(false)}
+                        className="flex items-center gap-3 px-4 py-3 text-sm text-[#888] hover:text-white hover:bg-white/5 transition-colors"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+                          <path d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 110-6h.75A2.25 2.25 0 0118 6v0a2.25 2.25 0 01-2.25 2.25H15M3 12h18M3 12a2.25 2.25 0 01-2.25-2.25V6A2.25 2.25 0 013 3.75h18A2.25 2.25 0 0123.25 6v3.75A2.25 2.25 0 0121 12M3 12v6.75A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V12" />
+                        </svg>
+                        Wallet
+                      </Link>
+                      <div className="h-px bg-[#1a2f4a]" />
+                      <button
+                        onClick={async () => {
+                          setShowDropdown(false);
+                          await logout();
+                        }}
+                        className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#888] hover:text-[#ef4444] hover:bg-white/5 transition-colors"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+                          <path d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3-3h-9m9 0l-3-3m3 3l-3 3" />
+                        </svg>
+                        Abmelden
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : (
+              /* Logged Out */
+              <>
+                <button
+                  onClick={() => openModal("login")}
+                  className="btn-ghost text-[13px] font-semibold uppercase tracking-wide"
+                >
+                  Anmelden
+                </button>
+                <button
+                  onClick={() => openModal("register")}
+                  className="btn btn-primary text-[13px] px-4 py-2"
+                >
+                  Registrieren
+                </button>
+              </>
+            )}
           </div>
         </div>
       </header>

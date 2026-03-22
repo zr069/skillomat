@@ -95,9 +95,9 @@ export function Sidebar() {
   }, [pathname]);
 
   return (
-    <aside className="hidden md:flex fixed left-0 top-0 bottom-0 w-[80px] bg-[#091520] border-r border-[#1a2f4a] flex-col items-center py-4 z-50">
+    <aside className="hidden md:flex fixed left-0 top-0 bottom-0 w-[80px] bg-[#091520] border-r border-[#1a2f4a] flex-col items-center z-50" style={{paddingTop:"24px", paddingBottom:"16px"}}>
       {/* Main Navigation */}
-      <nav className="flex-1 flex flex-col items-center gap-1 pt-16 w-full">
+      <nav className="flex-1 flex flex-col items-center gap-1 w-full" style={{paddingTop:"56px"}}>
         {mainNavItems.map((item) => {
           const isActive = activeItem === item.id;
 
@@ -197,7 +197,7 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
         {/* Logo */}
         <div className="mb-8">
           <span className="font-barlow-condensed text-xl font-black text-white tracking-wider">
-            SKILLER<span className="text-[#00c8ff]">1</span>
+            SKILLOMAT
           </span>
         </div>
 

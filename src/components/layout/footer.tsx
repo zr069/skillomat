@@ -45,7 +45,7 @@ export function Footer() {
           <div className="col-span-2 md:col-span-1">
             <Link href="/" className="inline-block mb-4">
               <span className="font-barlow-condensed text-2xl font-black text-white tracking-wider">
-                SKILLER<span className="text-accent">1</span>
+                SKILLOMAT
               </span>
             </Link>
             <p className="text-sm text-muted mb-4">
@@ -148,11 +148,11 @@ export function Footer() {
         <div className="container mx-auto px-4 py-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-xs text-muted text-center md:text-left">
-              &copy; {new Date().getFullYear()} Skiller1. Alle Rechte vorbehalten.
+              &copy; {new Date().getFullYear()} Skillomat. Alle Rechte vorbehalten.
             </p>
 
             <p className="text-xs text-muted text-center max-w-2xl">
-              Skiller1 ist eine Skill-Gaming-Plattform. Alle Spiele sind reine Geschicklichkeitsspiele und kein Glücksspiel.
+              Skillomat ist eine Skill-Gaming-Plattform. Alle Spiele sind reine Geschicklichkeitsspiele und kein Glücksspiel.
               Spieler müssen mindestens 18 Jahre alt sein und eine KYC-Verifizierung abschließen, um um echtes Geld zu spielen.
             </p>
 

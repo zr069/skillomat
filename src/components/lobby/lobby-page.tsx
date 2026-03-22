@@ -112,9 +112,9 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
   return (
     <div className="min-h-screen pb-8">
       {/* Hero Banner - Two Promo Cards */}
-      <section className="px-4 md:px-6 pr-6 py-6">
+      <section className="py-6">
         <div className="max-w-[1400px] mx-auto grid md:grid-cols-2 gap-4">
-          {/* Promo Card 1 - Skiller1 Duelle */}
+          {/* Promo Card 1 - Skillomat Duelle */}
           <div className="promo-card promo-card-blue relative overflow-hidden min-h-[200px] md:min-h-[240px]">
             {/* Background Pattern */}
             <div className="absolute inset-0 opacity-10">
@@ -128,7 +128,7 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
 
             <div className="relative z-10">
               <h2 className="text-2xl md:text-3xl font-barlow-condensed font-black text-white mb-2">
-                SKILLER1 DUELLE
+                SKILLOMAT DUELLE
               </h2>
               <p className="text-white/80 text-sm mb-4">
                 1v1 Skill-Gaming - Der Bessere gewinnt!
@@ -208,7 +208,7 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
       </section>
 
       {/* Tab Bar with Search */}
-      <section className="px-4 md:px-6 pr-6 border-b border-[#1a2f4a]">
+      <section className="border-b border-[#1a2f4a]">
         <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4">
           {/* Tabs */}
           <div className="flex overflow-x-auto scroll-x">
@@ -251,8 +251,8 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
       </section>
 
       {/* Winner Ticker */}
-      <section className="py-4 pr-6 border-b border-[#1a2f4a] overflow-hidden">
-        <div className="max-w-[1400px] mx-auto flex items-center gap-3 px-4 md:px-6 mb-3">
+      <section className="py-4 border-b border-[#1a2f4a] overflow-hidden">
+        <div className="max-w-[1400px] mx-auto flex items-center gap-3 mb-3">
           <span className="w-2 h-2 bg-[#22c55e] rounded-full animate-pulse" />
           <span className="text-sm font-semibold text-[#888]">Neueste Gewinner</span>
         </div>
@@ -281,7 +281,7 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
       </section>
 
       {/* Content Section */}
-      <div className="px-4 md:px-6 pr-6 py-6">
+      <div className="py-6">
         <div className="max-w-[1400px] mx-auto">
         {/* Section Header */}
         <div className="section-header mb-6">
