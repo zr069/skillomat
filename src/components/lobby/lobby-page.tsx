@@ -1,0 +1,433 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { GAMES, GameCategory } from "@/lib/games";
+import { GameIllustration } from "@/components/games/game-illustrations";
+
+type TabId = "alle" | "hot" | "neu" | "beliebt" | "schnell" | "aim" | "puzzle" | "speed" | "top" | "turniere";
+
+const tabs: { id: TabId; label: string }[] = [
+  { id: "alle", label: "Alle" },
+  { id: "hot", label: "Hot" },
+  { id: "neu", label: "Neu" },
+  { id: "beliebt", label: "Beliebt" },
+  { id: "schnell", label: "Schnell" },
+  { id: "turniere", label: "Turniere" },
+];
+
+// Mock winner data for ticker
+const recentWinners = [
+  { id: 1, game: "Snake Pro", gameId: "snake-pro", username: "xSniper_Pro", amount: 47.50 },
+  { id: 2, game: "Aim Arena", gameId: "aim-arena", username: "AimBot_X", amount: 38.00 },
+  { id: 3, game: "Type Duel", gameId: "type-duel", username: "TypeMaster99", amount: 24.50 },
+  { id: 4, game: "Stack Master", gameId: "stack-master", username: "StackKing", amount: 95.00 },
+  { id: 5, game: "Puzzle Clash", gameId: "puzzle-clash", username: "PuzzleWiz", amount: 15.20 },
+  { id: 6, game: "Flappy Duel", gameId: "flappy-duel", username: "FlappyGod", amount: 62.00 },
+  { id: 7, game: "Pong Pro", gameId: "pong-pro", username: "PongChamp", amount: 33.75 },
+  { id: 8, game: "Click Master", gameId: "click-master", username: "ClickQueen", amount: 28.90 },
+];
+
+// Mock tournament data
+const tournaments = [
+  { id: 1, name: "Snake Championship", game: "snake-pro", prizePool: 500, participants: 32, startsIn: "2h 30m" },
+  { id: 2, name: "Aim Masters Cup", game: "aim-arena", prizePool: 250, participants: 16, startsIn: "45m" },
+  { id: 3, name: "Speed Typing League", game: "type-duel", prizePool: 150, participants: 64, startsIn: "1h 15m" },
+  { id: 4, name: "Puzzle Pro Series", game: "puzzle-clash", prizePool: 300, participants: 24, startsIn: "3h" },
+];
+
+interface LobbyPageProps {
+  defaultCategory?: GameCategory | "top" | "turniere";
+}
+
+export function LobbyPage({ defaultCategory }: LobbyPageProps) {
+  // Map defaultCategory to TabId
+  const getInitialTab = (): TabId => {
+    if (!defaultCategory) return "alle";
+    if (defaultCategory === "aim") return "aim";
+    if (defaultCategory === "puzzle") return "puzzle";
+    if (defaultCategory === "speed") return "speed";
+    if (defaultCategory === "top") return "top";
+    if (defaultCategory === "turniere") return "turniere";
+    return "alle";
+  };
+
+  const [activeTab, setActiveTab] = useState<TabId>(getInitialTab());
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Filter games based on activeTab
+  const getFilteredGames = () => {
+    const games = [...GAMES];
+
+    switch (activeTab) {
+      case "alle":
+        return games;
+      case "hot":
+        return games.filter(g => g.badge === "hot" || g.badge === "top");
+      case "neu":
+        return games.filter(g => g.badge === "new");
+      case "beliebt":
+        return games.sort((a, b) => b.onlinePlayers - a.onlinePlayers);
+      case "schnell":
+        return games.filter(g => g.minBet <= 1);
+      case "aim":
+        return games.filter(g => g.category === "aim");
+      case "puzzle":
+        return games.filter(g => g.category === "puzzle");
+      case "speed":
+        return games.filter(g => g.category === "speed");
+      case "top":
+        return games.sort((a, b) => b.onlinePlayers - a.onlinePlayers).slice(0, 8);
+      case "turniere":
+        return []; // Turniere shows tournament cards, not games
+      default:
+        return games;
+    }
+  };
+
+  const filteredGames = getFilteredGames();
+
+  // Search filter
+  const searchFilteredGames = filteredGames.filter(game =>
+    game.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  // Get title based on activeTab
+  const getTabTitle = () => {
+    switch (activeTab) {
+      case "alle": return "Alle Spiele";
+      case "hot": return "Hot Games";
+      case "neu": return "Neue Spiele";
+      case "beliebt": return "Beliebteste Spiele";
+      case "schnell": return "Schnelle Spiele";
+      case "aim": return "Aim Games";
+      case "puzzle": return "Puzzle Games";
+      case "speed": return "Speed Games";
+      case "top": return "Top Spiele";
+      case "turniere": return "Aktive Turniere";
+      default: return "Alle Spiele";
+    }
+  };
+
+  return (
+    <div className="min-h-screen pb-8">
+      {/* Hero Banner - Two Promo Cards */}
+      <section className="px-4 md:px-6 pr-6 py-6">
+        <div className="max-w-[1400px] mx-auto grid md:grid-cols-2 gap-4">
+          {/* Promo Card 1 - Skiller1 Duelle */}
+          <div className="promo-card promo-card-blue relative overflow-hidden min-h-[200px] md:min-h-[240px]">
+            {/* Background Pattern */}
+            <div className="absolute inset-0 opacity-10">
+              <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+                  <path d="M 10 0 L 0 0 0 10" fill="none" stroke="white" strokeWidth="0.5"/>
+                </pattern>
+                <rect width="100" height="100" fill="url(#grid)" />
+              </svg>
+            </div>
+
+            <div className="relative z-10">
+              <h2 className="text-2xl md:text-3xl font-barlow-condensed font-black text-white mb-2">
+                SKILLER1 DUELLE
+              </h2>
+              <p className="text-white/80 text-sm mb-4">
+                1v1 Skill-Gaming - Der Bessere gewinnt!
+              </p>
+
+              {/* Payment Methods */}
+              <div className="flex gap-2 mb-4 flex-wrap">
+                {["PayPal", "Klarna", "Visa", "GPay", "Apple"].map((method) => (
+                  <span
+                    key={method}
+                    className="px-2 py-1 bg-white/20 rounded text-[10px] font-bold text-white"
+                  >
+                    {method}
+                  </span>
+                ))}
+              </div>
+
+              <p className="text-white/60 text-xs mb-4">Schnelle Auszahlungen</p>
+
+              <Link href="/auth/register" className="btn-cta inline-flex">
+                START PLAYING
+              </Link>
+            </div>
+
+            {/* Decorative Element */}
+            <div className="absolute -right-8 -bottom-8 w-32 h-32 md:w-48 md:h-48 opacity-20">
+              <svg viewBox="0 0 100 100" className="w-full h-full">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="white" strokeWidth="2"/>
+                <circle cx="50" cy="50" r="30" fill="none" stroke="white" strokeWidth="2"/>
+                <circle cx="50" cy="50" r="15" fill="white"/>
+              </svg>
+            </div>
+          </div>
+
+          {/* Promo Card 2 - 1v1 Turniere */}
+          <div className="promo-card relative overflow-hidden min-h-[200px] md:min-h-[240px]">
+            <div className="relative z-10">
+              <h2 className="text-2xl md:text-3xl font-barlow-condensed font-black text-white mb-2">
+                1V1 TURNIERE
+              </h2>
+              <p className="text-[#888] text-sm mb-4">
+                Tritt gegen andere an und gewinne Preise!
+              </p>
+
+              {/* Features */}
+              <div className="space-y-2 mb-4">
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="text-[#00c8ff]">+</span>
+                  <span className="text-white/80">Turnier starten</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="text-[#00c8ff]">+</span>
+                  <span className="text-white/80">Set Your Bet</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="text-[#00c8ff]">+</span>
+                  <span className="text-white/80">Start Earning</span>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setActiveTab("turniere")}
+                className="btn btn-primary inline-flex"
+              >
+                JETZT SPIELEN
+              </button>
+            </div>
+
+            {/* Trophy Illustration */}
+            <div className="absolute right-4 bottom-4 w-24 h-24 md:w-32 md:h-32 opacity-30">
+              <svg viewBox="0 0 100 100" className="w-full h-full text-[#ffd700]">
+                <path fill="currentColor" d="M50 10 L65 35 L90 35 L70 55 L80 85 L50 70 L20 85 L30 55 L10 35 L35 35 Z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Tab Bar with Search */}
+      <section className="px-4 md:px-6 pr-6 border-b border-[#1a2f4a]">
+        <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4">
+          {/* Tabs */}
+          <div className="flex overflow-x-auto scroll-x">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-4 py-3 text-sm font-semibold whitespace-nowrap transition-colors ${
+                  activeTab === tab.id
+                    ? "text-white border-b-2 border-[#00c8ff]"
+                    : "text-[#666] hover:text-[#888]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Search */}
+          <div className="hidden md:block relative">
+            <svg
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#555]"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              strokeWidth="2"
+            >
+              <circle cx="11" cy="11" r="8"/>
+              <path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input
+              type="text"
+              placeholder="Spiel suchen..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="search-input"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Winner Ticker */}
+      <section className="py-4 pr-6 border-b border-[#1a2f4a] overflow-hidden">
+        <div className="max-w-[1400px] mx-auto flex items-center gap-3 px-4 md:px-6 mb-3">
+          <span className="w-2 h-2 bg-[#22c55e] rounded-full animate-pulse" />
+          <span className="text-sm font-semibold text-[#888]">Neueste Gewinner</span>
+        </div>
+
+        <div className="relative">
+          <div className="flex gap-3 animate-scroll-left">
+            {/* Duplicate for seamless loop */}
+            {[...recentWinners, ...recentWinners].map((winner, index) => (
+              <div key={`${winner.id}-${index}`} className="winner-card">
+                <div className="w-8 h-8 rounded-lg overflow-hidden bg-[#1a2f4a] flex items-center justify-center">
+                  <div className="w-6 h-6">
+                    <GameIllustration gameId={winner.gameId} />
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-[#888]">{winner.game}</div>
+                  <div className="text-xs text-white font-semibold">{winner.username}</div>
+                </div>
+                <span className="text-[#00c8ff] font-bold text-sm ml-2">
+                  +{winner.amount.toFixed(2)}€
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Content Section */}
+      <div className="px-4 md:px-6 pr-6 py-6">
+        <div className="max-w-[1400px] mx-auto">
+        {/* Section Header */}
+        <div className="section-header mb-6">
+          <h2 className="section-title">
+            <svg className="w-5 h-5 text-[#00c8ff]" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            {getTabTitle()}
+            {activeTab !== "turniere" && (
+              <span className="text-[#888] font-normal text-sm ml-2">
+                ({searchFilteredGames.length} Spiele)
+              </span>
+            )}
+          </h2>
+        </div>
+
+        {/* Turniere Content */}
+        {activeTab === "turniere" ? (
+          <div className="grid md:grid-cols-2 gap-4">
+            {tournaments.map((tournament) => (
+              <div
+                key={tournament.id}
+                className="bg-[#0b1828] border border-[#1a2f4a] rounded-xl p-4 hover:border-[#00c8ff]/30 transition-colors"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-16 h-16 rounded-lg overflow-hidden bg-[#1a2f4a] flex items-center justify-center flex-shrink-0">
+                    <div className="w-12 h-12">
+                      <GameIllustration gameId={tournament.game} />
+                    </div>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-bold text-white truncate">{tournament.name}</h3>
+                    <div className="flex items-center gap-4 mt-2 text-sm">
+                      <div className="flex items-center gap-1">
+                        <svg className="w-4 h-4 text-[#ffd700]" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                        <span className="text-[#ffd700] font-bold">{tournament.prizePool}€</span>
+                      </div>
+                      <div className="flex items-center gap-1 text-[#888]">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                          <circle cx="9" cy="7" r="4"/>
+                          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        <span>{tournament.participants}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <div className="text-xs text-[#888]">Startet in</div>
+                    <div className="text-[#00c8ff] font-bold">{tournament.startsIn}</div>
+                  </div>
+                </div>
+                <div className="mt-4 flex gap-2">
+                  <button className="btn btn-primary flex-1 text-sm py-2">
+                    BEITRETEN
+                  </button>
+                  <button className="btn btn-secondary flex-1 text-sm py-2">
+                    DETAILS
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          /* Games Grid */
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
+            {searchFilteredGames.map((game) => (
+              <GameCard key={game.id} game={game} />
+            ))}
+            {searchFilteredGames.length === 0 && (
+              <div className="col-span-full text-center py-12 text-[#666]">
+                Keine Spiele gefunden
+              </div>
+            )}
+          </div>
+        )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Game Card Component
+function GameCard({ game, comingSoon = false }: { game: typeof GAMES[number]; comingSoon?: boolean }) {
+  return (
+    <Link
+      href={comingSoon ? "#" : `/game/${game.id}`}
+      className={`game-card block ${comingSoon ? "game-card-coming-soon" : ""}`}
+    >
+      <div
+        className="w-full h-full relative overflow-hidden"
+        style={{ background: game.gradient }}
+      >
+        {/* Illustration */}
+        <div className="absolute inset-0 flex items-center justify-center p-4 overflow-hidden">
+          <div className="w-3/4 h-3/4 opacity-90">
+            <GameIllustration gameId={game.id} />
+          </div>
+        </div>
+
+        {/* Coming Soon Badge */}
+        {comingSoon && (
+          <div className="absolute top-2 left-2 z-20 px-2 py-0.5 bg-[#666] rounded text-[9px] font-bold uppercase text-white">
+            Kommt Bald
+          </div>
+        )}
+
+        {/* Badge */}
+        {game.badge && !comingSoon && (
+          <div className={`absolute top-2 left-2 z-20 px-2 py-0.5 rounded text-[9px] font-bold uppercase text-white ${
+            game.badge === "hot" ? "bg-[#ef4444]" :
+            game.badge === "new" ? "bg-[#00c8ff]" :
+            game.badge === "top" ? "bg-[#ffd700] text-black" :
+            "bg-[#8b5cf6]"
+          }`}>
+            {game.badge === "hot" ? "Hot" :
+             game.badge === "new" ? "Neu" :
+             game.badge === "top" ? "Top" :
+             "Exklusiv"}
+          </div>
+        )}
+
+        {/* Online Players */}
+        {game.onlinePlayers > 0 && !comingSoon && (
+          <div className="absolute top-2 right-2 z-20 flex items-center gap-1 bg-black/50 backdrop-blur-sm px-1.5 py-0.5 rounded-full">
+            <span className="w-1.5 h-1.5 bg-[#22c55e] rounded-full animate-pulse" />
+            <span className="text-[9px] font-semibold text-white">{game.onlinePlayers}</span>
+          </div>
+        )}
+
+        {/* Gradient Overlay */}
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/90 via-black/50 to-transparent z-[5]" />
+
+        {/* Game Name */}
+        <div className="absolute bottom-0 left-0 right-0 px-3 py-2 z-10">
+          <h3 className="text-xs font-bold text-white truncate leading-tight">
+            {game.name}
+          </h3>
+          <div className="text-[10px] text-[#00c8ff] font-semibold">
+            Ab {game.minBet}€
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+}

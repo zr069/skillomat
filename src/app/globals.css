@@ -2,54 +2,49 @@
 @import "tailwindcss";
 
 @theme {
-  /* Core Colors - Navy Blue Based */
+  /* Navy Blue Theme - Platin Casino Style */
   --color-background: #0e1e35;
-  --color-background-dark: #0b1828;
-  --color-background-card: #132743;
-  --color-background-elevated: #1a3352;
+  --color-background-dark: #091520;
+  --color-background-card: #0b1828;
+  --color-background-elevated: #1a2f4a;
+  --color-sidebar: #091520;
 
   /* Text Colors */
   --color-text-primary: #ffffff;
-  --color-text-secondary: #8aa4c0;
-  --color-text-muted: #5a7a9a;
+  --color-text-secondary: #888888;
+  --color-text-muted: #555555;
 
-  /* Accent Colors */
-  --color-accent: #ff6b00;
-  --color-accent-hover: #ff8533;
-  --color-accent-glow: rgba(255, 107, 0, 0.5);
+  /* Primary Blue (replacing green/orange) */
+  --color-primary: #00c8ff;
+  --color-primary-dark: #0066ff;
+  --color-primary-darker: #0044cc;
+  --color-primary-glow: rgba(0, 200, 255, 0.4);
 
-  /* Highlight Color */
-  --color-cyan: #00c8ff;
-  --color-cyan-glow: rgba(0, 200, 255, 0.4);
+  /* Secondary Colors */
+  --color-accent: #00c8ff;
+  --color-accent-hover: #33d4ff;
+  --color-accent-glow: rgba(0, 200, 255, 0.5);
 
   /* Badge Colors */
-  --color-badge-exclusive: #e0125a;
-  --color-badge-new: #00b86e;
-  --color-badge-hot: #ff6b00;
+  --color-badge-exclusive: #8b5cf6;
+  --color-badge-new: #00c8ff;
+  --color-badge-hot: #ef4444;
   --color-badge-top: #ffd700;
-
-  /* Game Card Gradients */
-  --gradient-red: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
-  --gradient-green: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-  --gradient-blue: linear-gradient(135deg, #4776e6 0%, #8e54e9 100%);
-  --gradient-purple: linear-gradient(135deg, #8e2de2 0%, #4a00e0 100%);
-  --gradient-orange: linear-gradient(135deg, #f12711 0%, #f5af19 100%);
-  --gradient-cyan: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
-  --gradient-pink: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --color-badge-coming: #666666;
 
   /* UI */
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-light: rgba(255, 255, 255, 0.12);
-  --color-success: #00b86e;
-  --color-error: #ff4757;
+  --color-border: #1a2f4a;
+  --color-border-light: #2a4060;
+  --color-success: #22c55e;
+  --color-error: #ef4444;
 
   /* Fonts */
   --font-barlow: "Barlow", sans-serif;
   --font-barlow-condensed: "Barlow Condensed", sans-serif;
 
-  /* Spacing */
-  --spacing-mobile: 24px;
-  --spacing-desktop: 48px;
+  /* Layout */
+  --sidebar-width: 56px;
+  --header-height: 56px;
 }
 
 /* Reset & Base */
@@ -63,7 +58,6 @@ html {
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
-  max-width: 100%;
 }
 
 body {
@@ -76,15 +70,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
-  max-width: 100%;
   min-width: 320px;
 }
 
 /* Typography */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-barlow-condensed);
-  font-weight: 800;
-  text-transform: uppercase;
+  font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.1;
 }
@@ -92,36 +84,6 @@ h1, h2, h3, h4, h5, h6 {
 a {
   color: inherit;
   text-decoration: none;
-}
-
-/* Container - Override Tailwind's container */
-.container {
-  width: 100% !important;
-  max-width: 1280px !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-  padding-left: 16px !important;
-  padding-right: 16px !important;
-}
-
-@media (min-width: 768px) {
-  .container {
-    padding-left: 40px !important;
-    padding-right: 40px !important;
-  }
-}
-
-/* Section Padding */
-.section-padding {
-  padding-left: 16px;
-  padding-right: 16px;
-}
-
-@media (min-width: 768px) {
-  .section-padding {
-    padding-left: 40px;
-    padding-right: 40px;
-  }
 }
 
 /* Custom Scrollbar */
@@ -135,18 +97,18 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-text-muted);
+  background: #1a2f4a;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-cyan);
+  background: var(--color-primary);
 }
 
 /* Selection */
 ::selection {
-  background: var(--color-accent);
-  color: white;
+  background: var(--color-primary);
+  color: #000;
 }
 
 /* ============================================
@@ -162,8 +124,8 @@ a {
   font-weight: 700;
   font-size: 14px;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 12px 24px;
+  letter-spacing: 0.05em;
+  padding: 10px 20px;
   border: none;
   border-radius: 6px;
   cursor: pointer;
@@ -172,15 +134,13 @@ a {
 }
 
 .btn-primary {
-  background: var(--color-accent);
-  color: white;
-  box-shadow: 0 4px 20px var(--color-accent-glow);
+  background: var(--color-primary);
+  color: #000;
 }
 
 .btn-primary:hover {
   background: var(--color-accent-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px var(--color-accent-glow);
+  transform: translateY(-1px);
 }
 
 .btn-secondary {
@@ -191,93 +151,33 @@ a {
 
 .btn-secondary:hover {
   color: white;
-  border-color: white;
+  border-color: #2a4060;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--color-text-primary);
+  padding: 8px 16px;
+}
+
+.btn-ghost:hover {
   background: rgba(255, 255, 255, 0.05);
 }
 
 .btn-cta {
-  background: linear-gradient(135deg, #ff6b00 0%, #ff8533 50%, #ff6b00 100%);
-  background-size: 200% 200%;
-  color: white;
-  font-size: 16px;
-  padding: 16px 32px;
-  border-radius: 50px;
-  box-shadow: 0 8px 32px var(--color-accent-glow);
-  animation: gradient-shift 3s ease infinite;
+  background: var(--color-primary);
+  color: #000;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 14px 28px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px var(--color-primary-glow);
 }
 
 .btn-cta:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 12px 40px var(--color-accent-glow);
-}
-
-.btn-pink {
-  background: linear-gradient(135deg, #e0125a 0%, #ff1a6c 100%);
-  color: white;
-  box-shadow: 0 4px 20px rgba(224, 18, 90, 0.4);
-}
-
-.btn-pink:hover {
+  background: var(--color-accent-hover);
   transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(224, 18, 90, 0.5);
-}
-
-/* ============================================
-   BADGES
-   ============================================ */
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  font-family: var(--font-barlow-condensed);
-  font-weight: 700;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-radius: 4px;
-}
-
-.badge-exclusive {
-  background: var(--color-badge-exclusive);
-  color: white;
-}
-
-.badge-new {
-  background: var(--color-badge-new);
-  color: white;
-}
-
-.badge-hot {
-  background: var(--color-badge-hot);
-  color: white;
-}
-
-.badge-top {
-  background: var(--color-badge-top);
-  color: #1a1a1a;
-}
-
-/* ============================================
-   CARDS
-   ============================================ */
-
-.card {
-  background: var(--color-background-card);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.card:hover {
-  transform: translateY(-8px) scale(1.02);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-  border-color: var(--color-border-light);
-}
-
-.card-glow:hover {
-  box-shadow: 0 20px 60px rgba(0, 200, 255, 0.15);
+  box-shadow: 0 8px 30px var(--color-primary-glow);
 }
 
 /* ============================================
@@ -286,7 +186,7 @@ a {
 
 .scroll-x {
   display: flex;
-  gap: 16px;
+  gap: 12px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
@@ -304,39 +204,39 @@ a {
   flex-shrink: 0;
 }
 
-.scroll-x > *:last-child {
-  margin-right: 16px;
+/* ============================================
+   WINNER TICKER ANIMATION
+   ============================================ */
+
+@keyframes scroll-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
-@media (min-width: 768px) {
-  .scroll-x > *:last-child {
-    margin-right: 40px;
-  }
+.animate-scroll-left {
+  animation: scroll-left 30s linear infinite;
+}
+
+.animate-scroll-left:hover {
+  animation-play-state: paused;
 }
 
 /* ============================================
    ANIMATIONS
    ============================================ */
 
-@keyframes gradient-shift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
 @keyframes float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+  50% { transform: translateY(-8px); }
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px var(--color-accent-glow); }
-  50% { box-shadow: 0 0 40px var(--color-accent-glow), 0 0 60px var(--color-accent-glow); }
-}
-
-@keyframes float-rotate {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-8px) rotate(2deg); }
-  75% { transform: translateY(4px) rotate(-2deg); }
+  0%, 100% { box-shadow: 0 0 20px var(--color-primary-glow); }
+  50% { box-shadow: 0 0 40px var(--color-primary-glow); }
 }
 
 @keyframes shimmer {
@@ -345,155 +245,277 @@ a {
 }
 
 .animate-float {
-  animation: float 4s ease-in-out infinite;
-}
-
-.animate-float-rotate {
-  animation: float-rotate 6s ease-in-out infinite;
+  animation: float 3s ease-in-out infinite;
 }
 
 .animate-pulse-glow {
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
-.animate-shimmer {
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%);
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite;
+/* ============================================
+   SIDEBAR STYLES
+   ============================================ */
+
+.sidebar-icon {
+  width: 56px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--color-text-muted);
+  transition: background 0.2s ease, color 0.2s ease;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.sidebar-icon:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--color-text-primary);
+}
+
+.sidebar-icon.active {
+  background: rgba(0, 200, 255, 0.15);
+  color: var(--color-primary);
+  border-radius: 8px;
+}
+
+.sidebar-icon .tooltip {
+  position: absolute;
+  left: 90px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #1a2f4a;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 1000;
+}
+
+.sidebar-icon:hover .tooltip {
+  opacity: 1;
 }
 
 /* ============================================
-   GLOW EFFECTS
+   GAME CARDS
    ============================================ */
 
-.glow-cyan {
-  box-shadow: 0 0 30px var(--color-cyan-glow);
+.game-card {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.glow-accent {
-  box-shadow: 0 0 30px var(--color-accent-glow);
+.game-card:hover {
+  transform: scale(1.03);
+  box-shadow: 0 8px 30px rgba(0, 200, 255, 0.2);
 }
 
-.text-glow-cyan {
-  text-shadow: 0 0 30px var(--color-cyan-glow), 0 0 60px var(--color-cyan-glow);
+.game-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
 }
 
-.text-glow-accent {
-  text-shadow: 0 0 20px var(--color-accent-glow);
+.game-card-coming-soon {
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 /* ============================================
-   GEOMETRIC PATTERNS
+   TAB STYLES
    ============================================ */
 
-.pattern-lines {
-  background-image:
-    linear-gradient(135deg, rgba(255,255,255,0.02) 1px, transparent 1px),
-    linear-gradient(-135deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-  background-size: 60px 60px;
+.tab-item {
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
-.pattern-dots {
-  background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
-  background-size: 20px 20px;
+.tab-item:hover {
+  color: var(--color-text-secondary);
 }
 
-.pattern-grid {
-  background-image:
-    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
+.tab-item.active {
+  color: var(--color-text-primary);
+  border-bottom-color: var(--color-primary);
 }
 
 /* ============================================
-   MOBILE SPECIFIC
+   PROMO CARDS (Hero)
    ============================================ */
 
-@media (max-width: 767px) {
-  .mobile-fullscreen {
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .mobile-bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: var(--color-background-dark);
-    border-top: 1px solid var(--color-border);
-    padding: 8px 16px 20px;
-    z-index: 100;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-around;
-  }
-
-  .mobile-bottom-nav-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    color: var(--color-text-muted);
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    transition: color 0.2s;
-  }
-
-  .mobile-bottom-nav-item:hover,
-  .mobile-bottom-nav-item.active {
-    color: white;
-  }
-
-  .mobile-deposit-btn {
-    width: 56px;
-    height: 56px;
-    background: linear-gradient(135deg, #e0125a 0%, #ff1a6c 100%);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: -28px;
-    box-shadow: 0 4px 20px rgba(224, 18, 90, 0.5);
-  }
-}
-
-/* ============================================
-   UTILITY CLASSES
-   ============================================ */
-
-.gradient-text {
-  background: linear-gradient(135deg, var(--color-accent) 0%, #ffaa00 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.gradient-text-cyan {
-  background: linear-gradient(135deg, var(--color-cyan) 0%, #00ffff 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.line-clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+.promo-card {
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 24px;
+  position: relative;
   overflow: hidden;
 }
 
-.aspect-square {
-  aspect-ratio: 1;
+.promo-card-blue {
+  background: linear-gradient(135deg, #0066ff 0%, #00c8ff 100%);
+  border: none;
 }
 
-.aspect-video {
-  aspect-ratio: 16/9;
+/* ============================================
+   WINNER TICKER
+   ============================================ */
+
+.winner-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  white-space: nowrap;
 }
 
-.aspect-4-3 {
-  aspect-ratio: 4/3;
+/* ============================================
+   INPUT STYLES
+   ============================================ */
+
+.search-input {
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 8px 12px 8px 36px;
+  font-size: 14px;
+  color: var(--color-text-primary);
+  width: 200px;
+  transition: all 0.2s ease;
+}
+
+.search-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-glow);
+}
+
+/* ============================================
+   SECTION HEADER
+   ============================================ */
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: opacity 0.2s;
+}
+
+.section-link:hover {
+  opacity: 0.8;
+}
+
+/* ============================================
+   VIP BADGE
+   ============================================ */
+
+.vip-badge {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  color: #000;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+
+/* ============================================
+   MOBILE OVERLAY
+   ============================================ */
+
+.mobile-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.mobile-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mobile-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 280px;
+  background: var(--color-sidebar);
+  z-index: 100;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+  padding: 20px;
+}
+
+.mobile-sidebar.active {
+  transform: translateX(0);
+}
+
+/* ============================================
+   UTILITY
+   ============================================ */
+
+.text-primary {
+  color: var(--color-primary);
+}
+
+.bg-primary {
+  background: var(--color-primary);
+}
+
+.border-primary {
+  border-color: var(--color-border);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--color-primary) 0%, #00ffff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
