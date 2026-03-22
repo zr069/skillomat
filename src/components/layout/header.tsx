@@ -17,7 +17,7 @@ export function Header() {
       <MobileSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <header className="fixed top-0 left-0 right-0 z-50 h-16 bg-[#0e1e35] border-b border-[#1a2f4a] md:left-[80px]">
-        <div className="h-full flex items-center justify-between" style={{paddingLeft:"40px", paddingRight:"32px"}}>
+        <div className="h-full flex items-center justify-between header-inner" style={{paddingLeft:"16px", paddingRight:"16px"}}>
           {/* Left Side - Hamburger + Logo */}
           <div className="flex items-center gap-4">
             {/* Hamburger Button (mobile only) */}
@@ -118,17 +118,23 @@ export function Header() {
             ) : (
               /* Logged Out */
               <>
+                {/* Login: icon-only on mobile, text on desktop */}
                 <button
                   onClick={() => openModal("login")}
                   className="btn-ghost text-[13px] font-semibold uppercase tracking-wide"
                 >
-                  Anmelden
+                  <svg className="w-5 h-5 md:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+                    <path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                  </svg>
+                  <span className="hidden md:inline">Anmelden</span>
                 </button>
+                {/* Register: shorter text on mobile */}
                 <button
                   onClick={() => openModal("register")}
-                  className="btn btn-primary text-[13px] px-4 py-2"
+                  className="btn btn-primary text-[13px] px-3 py-1.5 md:px-4 md:py-2"
                 >
-                  Registrieren
+                  <span className="md:hidden">Start</span>
+                  <span className="hidden md:inline">Registrieren</span>
                 </button>
               </>
             )}

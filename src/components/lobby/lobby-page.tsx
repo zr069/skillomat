@@ -113,7 +113,7 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
   return (
     <div className="min-h-screen pb-8">
       {/* Hero Banner - Two Promo Cards */}
-      <section className="py-6">
+      <section className="py-3 md:py-6">
         <div className="max-w-[1400px] mx-auto grid md:grid-cols-2 gap-4">
           {/* Promo Card 1 - Skillomat Duelle */}
           <div className="promo-card promo-card-blue relative overflow-hidden min-h-[220px] md:min-h-[260px]">
@@ -296,7 +296,7 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
       </section>
 
       {/* Content Section */}
-      <div style={{ paddingTop: "32px", paddingBottom: "32px" }}>
+      <div className="pt-4 pb-4 md:pt-8 md:pb-8">
         <div className="max-w-[1400px] mx-auto">
         {/* Section Header */}
         <div className="section-header mb-6">

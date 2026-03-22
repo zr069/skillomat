@@ -16,7 +16,7 @@ export function BettingScreen({ gameName, betOptions = [1, 2, 5, 10, 25], defaul
 
   return (
     <div style={{ minHeight: "calc(100vh - 80px)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ width: "100%", maxWidth: "480px" }}>
+      <div style={{ width: "100%", maxWidth: "480px", padding: "0 16px" }}>
         {/* Back + Title */}
         <div style={{ display: "flex", alignItems: "center", marginBottom: "32px" }}>
           <Link
@@ -34,13 +34,13 @@ export function BettingScreen({ gameName, betOptions = [1, 2, 5, 10, 25], defaul
         </div>
 
         {/* Betting Card */}
-        <div style={{ background: "#0b1828", border: "1px solid #1a2f4a", borderRadius: "20px", padding: "40px 36px" }}>
+        <div className="betting-card" style={{ background: "#0b1828", border: "1px solid #1a2f4a", borderRadius: "20px" }}>
           {/* Bet Selection */}
           <p style={{ fontSize: "13px", color: "#888", textTransform: "uppercase", letterSpacing: "1.5px", fontWeight: 600, textAlign: "center", marginBottom: "16px" }}>
             Einsatz wählen
           </p>
 
-          <div style={{ display: "grid", gridTemplateColumns: `repeat(${betOptions.length}, 1fr)`, gap: "10px", marginBottom: "36px" }}>
+          <div className="bet-buttons-grid" style={{ display: "grid", gap: "10px", marginBottom: "36px" }}>
             {betOptions.map(bet => (
               <button
                 key={bet}

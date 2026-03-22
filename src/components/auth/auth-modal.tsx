@@ -257,14 +257,13 @@ export function AuthModal() {
       <div style={{ position: "absolute", inset: 0 }} onClick={closeModal} />
 
       <div
+        className="auth-modal-content"
         style={{
           position: "relative",
           width: "440px",
-          maxWidth: "calc(100% - 32px)",
           background: "#0a1628",
           border: "1px solid rgba(255,255,255,0.07)",
           borderRadius: "28px",
-          padding: "56px 52px",
           boxShadow: "0 0 0 1px rgba(0,200,255,0.05), 0 50px 100px rgba(0,0,0,0.7), 0 20px 40px rgba(0,150,255,0.08)",
         }}
         onClick={(e) => e.stopPropagation()}
@@ -327,8 +326,8 @@ export function AuthModal() {
 
         {/* Headline */}
         <h1
+          className="auth-modal-title"
           style={{
-            fontSize: "26px",
             fontWeight: 700,
             color: "#fff",
             textAlign: "center",

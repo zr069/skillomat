@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/layout/header";
 import { Sidebar } from "@/components/layout/sidebar";
+import { BottomNav } from "@/components/layout/bottom-nav";
 import { AuthModalProvider } from "@/context/auth-modal-context";
 import { AuthProvider } from "@/context/auth-context";
 import { AuthModal } from "@/components/auth/auth-modal";
@@ -24,9 +25,10 @@ export default function RootLayout({
           <AuthModalProvider>
             <Header />
             <Sidebar />
-            <main style={{marginLeft:"80px", paddingTop:"80px", paddingLeft:"32px", paddingRight:"32px", paddingBottom:"32px"}}>
+            <main className="main-content">
               {children}
             </main>
+            <BottomNav />
             <AuthModal />
           </AuthModalProvider>
         </AuthProvider>
