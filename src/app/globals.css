@@ -654,3 +654,79 @@ a {
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
+
+/* ============================================
+   GLOBAL BUTTON HOVER EFFECTS
+   ============================================ */
+
+/* Globaler Button Hover */
+button, a[role="button"], .btn {
+  transition: all 0.18s ease;
+}
+
+button:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0px) scale(0.97);
+  filter: brightness(0.95);
+}
+
+/* Spezifisch für primäre CTAs (größerer Glow) */
+.btn-primary:hover,
+button[style*="background: linear-gradient"]:hover,
+button[style*="background:linear-gradient"]:hover {
+  box-shadow: 0 8px 24px rgba(0, 200, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Sidebar Nav Items */
+.nav-item:hover,
+aside button:hover {
+  background: rgba(0, 200, 255, 0.08) !important;
+  color: #fff !important;
+  transform: translateX(2px);
+}
+
+/* Ghost/Outline Buttons */
+button[style*="transparent"]:hover {
+  background: rgba(255,255,255,0.06) !important;
+  border-color: rgba(255,255,255,0.3) !important;
+}
+
+/* Login/Register Header Buttons */
+header button:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+/* Spielkarten */
+.game-card:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  transition: all 0.2s ease;
+}
+
+/* 1vs1 / Turnier Switcher */
+nav button:hover {
+  background: rgba(0, 200, 255, 0.1) !important;
+  color: #00c8ff !important;
+}
+
+/* Kein Hover-Effekt auf disabled */
+button:disabled:hover {
+  transform: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+}
+
+/* Smooth für alle interaktiven Elemente */
+a {
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+a:hover {
+  opacity: 0.85;
+}
