@@ -115,6 +115,10 @@ export const t = {
     terms: "AGB",
     privacy: "Datenschutz",
     imprint: "Impressum",
+    responsible: "Verantwortungsvolles Spielen",
+    faq: "FAQ",
+    footerLegal: "Skillomat ist eine Skill-Gaming-Plattform der Devory IT GmbH. Alle Spiele sind Geschicklichkeitsspiele und kein Glücksspiel. Spieler müssen mindestens 18 Jahre alt sein. 18+",
+    footerCopyright: "© 2026 Skillomat. Alle Rechte vorbehalten.",
 
     // Misc
     loading: "Lädt...",
@@ -237,6 +241,10 @@ export const t = {
     terms: "Terms",
     privacy: "Privacy",
     imprint: "Imprint",
+    responsible: "Responsible Gaming",
+    faq: "FAQ",
+    footerLegal: "Skillomat is a skill-gaming platform by Devory IT GmbH. All games are skill-based and not gambling. Players must be at least 18 years old. 18+",
+    footerCopyright: "© 2026 Skillomat. All rights reserved.",
 
     // Misc
     loading: "Loading...",
@@ -359,6 +367,10 @@ export const t = {
     terms: "CGV",
     privacy: "Confidentialité",
     imprint: "Mentions légales",
+    responsible: "Jeu responsable",
+    faq: "FAQ",
+    footerLegal: "Skillomat est une plateforme de skill-gaming de Devory IT GmbH. Tous les jeux sont basés sur les compétences et non sur le hasard. Les joueurs doivent avoir au moins 18 ans. 18+",
+    footerCopyright: "© 2026 Skillomat. Tous droits réservés.",
 
     // Misc
     loading: "Chargement...",
@@ -481,6 +493,10 @@ export const t = {
     terms: "Termini",
     privacy: "Privacy",
     imprint: "Note legali",
+    responsible: "Gioco responsabile",
+    faq: "FAQ",
+    footerLegal: "Skillomat è una piattaforma di skill-gaming di Devory IT GmbH. Tutti i giochi sono basati sulle competenze e non sul gioco d'azzardo. I giocatori devono avere almeno 18 anni. 18+",
+    footerCopyright: "© 2026 Skillomat. Tutti i diritti riservati.",
 
     // Misc
     loading: "Caricamento...",
@@ -603,6 +619,10 @@ export const t = {
     terms: "Términos",
     privacy: "Privacidad",
     imprint: "Aviso legal",
+    responsible: "Juego responsable",
+    faq: "FAQ",
+    footerLegal: "Skillomat es una plataforma de skill-gaming de Devory IT GmbH. Todos los juegos están basados en habilidades y no en azar. Los jugadores deben tener al menos 18 años. 18+",
+    footerCopyright: "© 2026 Skillomat. Todos los derechos reservados.",
 
     // Misc
     loading: "Cargando...",
@@ -725,6 +745,10 @@ export const t = {
     terms: "Voorwaarden",
     privacy: "Privacy",
     imprint: "Colofon",
+    responsible: "Verantwoord spelen",
+    faq: "FAQ",
+    footerLegal: "Skillomat is een skill-gaming platform van Devory IT GmbH. Alle spellen zijn vaardigheidsgebaseerd en geen gokken. Spelers moeten minimaal 18 jaar oud zijn. 18+",
+    footerCopyright: "© 2026 Skillomat. Alle rechten voorbehouden.",
 
     // Misc
     loading: "Laden...",
@@ -847,6 +871,10 @@ export const t = {
     terms: "Regulamin",
     privacy: "Prywatność",
     imprint: "Impressum",
+    responsible: "Odpowiedzialna gra",
+    faq: "FAQ",
+    footerLegal: "Skillomat to platforma skill-gaming firmy Devory IT GmbH. Wszystkie gry opierają się na umiejętnościach, a nie na hazardzie. Gracze muszą mieć co najmniej 18 lat. 18+",
+    footerCopyright: "© 2026 Skillomat. Wszelkie prawa zastrzeżone.",
 
     // Misc
     loading: "Ładowanie...",
@@ -969,6 +997,10 @@ export const t = {
     terms: "Villkor",
     privacy: "Integritet",
     imprint: "Impressum",
+    responsible: "Ansvarsfullt spelande",
+    faq: "FAQ",
+    footerLegal: "Skillomat är en skill-gaming plattform av Devory IT GmbH. Alla spel är färdighetsbaserade och inte hasardspel. Spelare måste vara minst 18 år. 18+",
+    footerCopyright: "© 2026 Skillomat. Alla rättigheter förbehållna.",
 
     // Misc
     loading: "Laddar...",

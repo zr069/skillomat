@@ -7,7 +7,7 @@ import { useAuth } from "@/context/auth-context";
 
 const tabs = [
   { id: "home", label: "Home", href: "/" },
-  { id: "spiele", label: "Spiele", href: "/" },
+  { id: "spiele", label: "Spiele", href: null, action: "scroll" },
   { id: "turniere", label: "Turniere", href: "/turniere" },
   { id: "wallet", label: "Wallet", href: "/wallet" },
   { id: "profil", label: "Profil", href: null },
@@ -63,6 +63,16 @@ export function BottomNav() {
   };
 
   const handleTabClick = (tab: typeof tabs[number]) => {
+    if (tab.id === "spiele") {
+      // Scroll to games section
+      const tabBar = document.getElementById("tab-bar");
+      if (tabBar) {
+        const headerHeight = 64;
+        const top = tabBar.getBoundingClientRect().top + window.scrollY - headerHeight;
+        window.scrollTo({ top, behavior: "smooth" });
+      }
+      return;
+    }
     if (tab.id === "profil") {
       if (user) {
         // Already logged in - could navigate to profile
