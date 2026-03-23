@@ -19,6 +19,7 @@ export function Footer() {
 
   return (
     <footer
+      className="footer-full-width md:!pb-6"
       style={{
         background: "#070f1a",
         borderTop: "1px solid #1e3a5f",
@@ -26,7 +27,6 @@ export function Footer() {
         paddingBottom: "100px",
         marginTop: "48px",
       }}
-      className="md:!pb-6"
     >
       <div
         style={{

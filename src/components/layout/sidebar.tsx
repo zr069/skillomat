@@ -337,10 +337,10 @@ export function Sidebar() {
                     margin: "0 8px",
                     transition: "all 0.15s",
                     cursor: "pointer",
-                    width: isExpanded ? "calc(100% - 16px)" : "auto",
+                    width: isExpanded ? "calc(100% - 16px)" : "calc(100% - 16px)",
                   }}
                 >
-                  <span style={{ flexShrink: 0, fontSize: "18px" }}>
+                  <span style={{ flexShrink: 0, width: "20px", height: "20px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px" }}>
                     {currentLangData?.flag}
                   </span>
                   {isExpanded ? (
@@ -361,10 +361,9 @@ export function Sidebar() {
                 {showLangPicker && (
                   <div
                     style={{
-                      position: "absolute",
-                      left: isExpanded ? "0" : "80px",
-                      bottom: "100%",
-                      marginBottom: "8px",
+                      position: "fixed",
+                      left: isExpanded ? "240px" : "88px",
+                      bottom: "80px",
                       background: "#0b1828",
                       border: "1px solid #1a2f4a",
                       borderRadius: "12px",

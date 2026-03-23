@@ -85,7 +85,7 @@ body {
   padding-top: 80px;
   padding-left: 16px;
   padding-right: 16px;
-  padding-bottom: 32px;
+  padding-bottom: 0;
   margin-left: 0;
 }
 
@@ -562,6 +562,19 @@ a {
 /* ============================================
    MOBILE RESPONSIVE OPTIMIZATIONS
    ============================================ */
+
+/* Footer full width - break out of main-content padding */
+.footer-full-width {
+  margin-left: -16px;
+  margin-right: -16px;
+}
+
+@media (min-width: 768px) {
+  .footer-full-width {
+    margin-left: -32px;
+    margin-right: -32px;
+  }
+}
 
 /* Auth modal responsive */
 .auth-modal-content {
