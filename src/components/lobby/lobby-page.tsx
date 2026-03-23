@@ -327,7 +327,6 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
 // Hero Section Component with Slider
 function HeroSection({ lang, text }: { lang: "de" | "en"; text: (typeof t)[keyof typeof t] }) {
   const [currentPair, setCurrentPair] = useState(0);
-  const pairs = [[0, 1], [2, 3]];
 
   // Auto-play
   useEffect(() => {
@@ -342,9 +341,20 @@ function HeroSection({ lang, text }: { lang: "de" | "en"; text: (typeof t)[keyof
 
   return (
     <section className="py-3 md:py-6">
-      <div className="max-w-[1400px] mx-auto grid md:grid-cols-3 gap-4">
-        {/* Left (1/3): Skiller1 Duelle Promo Card */}
-        <div className="promo-card promo-card-blue relative overflow-hidden min-h-[220px] md:min-h-[260px]">
+      <div
+        className="max-w-[1400px] mx-auto"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: "16px",
+          height: "260px",
+        }}
+      >
+        {/* Left: Skillomat Duelle Promo Card */}
+        <div
+          className="promo-card promo-card-blue relative overflow-hidden"
+          style={{ height: "260px", borderRadius: "12px" }}
+        >
           {/* Background Pattern */}
           <div className="absolute inset-0 opacity-10">
             <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -406,174 +416,158 @@ function HeroSection({ lang, text }: { lang: "de" | "en"; text: (typeof t)[keyof
           </div>
         </div>
 
-        {/* Right (2/3): Image Slider */}
-        <div className="md:col-span-2 relative">
-          {/* Slider Container */}
+        {/* Right: Image Slider */}
+        <div
+          style={{
+            height: "260px",
+            position: "relative",
+            overflow: "hidden",
+            borderRadius: "12px",
+          }}
+        >
+          {/* Slides Track */}
           <div
-            className="relative overflow-hidden rounded-xl"
-            style={{ minHeight: "220px", height: "100%" }}
+            style={{
+              display: "flex",
+              width: "200%",
+              transform: `translateX(-${currentPair * 50}%)`,
+              transition: "transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
+              height: "100%",
+            }}
           >
-            {/* Slides Track */}
-            <div
-              style={{
-                display: "flex",
-                transform: `translateX(-${currentPair * 100}%)`,
-                transition: "transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
-                height: "100%",
-              }}
-            >
-              {pairs.map((pair, pairIndex) => (
-                <div
-                  key={pairIndex}
-                  style={{
-                    minWidth: "100%",
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
-                    gap: "16px",
-                    height: "100%",
-                  }}
-                >
-                  {pair.map((slideIndex) => {
-                    const slide = slides[slideIndex];
-                    return (
-                      <div
-                        key={slideIndex}
-                        style={{
-                          borderRadius: "12px",
-                          overflow: "hidden",
-                          position: "relative",
-                          aspectRatio: "1/1",
-                          cursor: "pointer",
-                          background: "#1a2f4a",
-                        }}
-                      >
-                        <Image
-                          src={slide.src}
-                          alt={lang === "de" ? slide.title : slide.titleEn}
-                          fill
-                          style={{ objectFit: "cover" }}
-                        />
-                        {/* Text Overlay */}
-                        <div
-                          style={{
-                            position: "absolute",
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            background: "linear-gradient(transparent, rgba(0,0,0,0.8))",
-                            padding: "16px",
-                          }}
-                        >
-                          <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>
-                            {lang === "de" ? slide.title : slide.titleEn}
-                          </div>
-                          <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>
-                            {lang === "de" ? slide.sub : slide.subEn}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-
-            {/* Left Arrow Button */}
-            <button
-              onClick={goToPrev}
-              style={{
-                position: "absolute",
-                top: "50%",
-                left: "-18px",
-                transform: "translateY(-50%)",
-                width: "36px",
-                height: "36px",
-                borderRadius: "50%",
-                background: "rgba(0,0,0,0.5)",
-                border: "1px solid rgba(255,255,255,0.15)",
-                color: "#fff",
-                fontSize: "18px",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                zIndex: 10,
-                transition: "all 0.2s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = "rgba(0,200,255,0.2)";
-                e.currentTarget.style.borderColor = "#00c8ff";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = "rgba(0,0,0,0.5)";
-                e.currentTarget.style.borderColor = "rgba(255,255,255,0.15)";
-              }}
-            >
-              ‹
-            </button>
-
-            {/* Right Arrow Button */}
-            <button
-              onClick={goToNext}
-              style={{
-                position: "absolute",
-                top: "50%",
-                right: "-18px",
-                transform: "translateY(-50%)",
-                width: "36px",
-                height: "36px",
-                borderRadius: "50%",
-                background: "rgba(0,0,0,0.5)",
-                border: "1px solid rgba(255,255,255,0.15)",
-                color: "#fff",
-                fontSize: "18px",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                zIndex: 10,
-                transition: "all 0.2s",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = "rgba(0,200,255,0.2)";
-                e.currentTarget.style.borderColor = "#00c8ff";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = "rgba(0,0,0,0.5)";
-                e.currentTarget.style.borderColor = "rgba(255,255,255,0.15)";
-              }}
-            >
-              ›
-            </button>
-
-            {/* Dot Indicators */}
-            <div
-              style={{
-                position: "absolute",
-                bottom: "12px",
-                left: "50%",
-                transform: "translateX(-50%)",
-                display: "flex",
-                gap: "6px",
-                zIndex: 10,
-              }}
-            >
-              {pairs.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => setCurrentPair(index)}
-                  style={{
-                    width: "8px",
-                    height: "8px",
-                    borderRadius: "50%",
-                    background: currentPair === index ? "#00c8ff" : "#333",
-                    border: "none",
-                    cursor: "pointer",
-                    transition: "background 0.2s",
-                  }}
+            {/* Pair 1: Slide 1 + Slide 2 */}
+            <div style={{ width: "50%", display: "flex", gap: "8px", height: "100%" }}>
+              <div style={{ width: "50%", height: "260px", position: "relative", borderRadius: "12px", overflow: "hidden" }}>
+                <Image
+                  src="/slider/slide1.png"
+                  alt={lang === "de" ? slides[0].title : slides[0].titleEn}
+                  fill
+                  style={{ objectFit: "cover" }}
                 />
-              ))}
+                <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "linear-gradient(transparent, rgba(0,0,0,0.8))", padding: "16px" }}>
+                  <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>{lang === "de" ? slides[0].title : slides[0].titleEn}</div>
+                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>{lang === "de" ? slides[0].sub : slides[0].subEn}</div>
+                </div>
+              </div>
+              <div style={{ width: "50%", height: "260px", position: "relative", borderRadius: "12px", overflow: "hidden" }}>
+                <Image
+                  src="/slider/slide2.png"
+                  alt={lang === "de" ? slides[1].title : slides[1].titleEn}
+                  fill
+                  style={{ objectFit: "cover" }}
+                />
+                <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "linear-gradient(transparent, rgba(0,0,0,0.8))", padding: "16px" }}>
+                  <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>{lang === "de" ? slides[1].title : slides[1].titleEn}</div>
+                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>{lang === "de" ? slides[1].sub : slides[1].subEn}</div>
+                </div>
+              </div>
             </div>
+
+            {/* Pair 2: Slide 3 + Slide 4 */}
+            <div style={{ width: "50%", display: "flex", gap: "8px", height: "100%" }}>
+              <div style={{ width: "50%", height: "260px", position: "relative", borderRadius: "12px", overflow: "hidden" }}>
+                <Image
+                  src="/slider/slide3.png"
+                  alt={lang === "de" ? slides[2].title : slides[2].titleEn}
+                  fill
+                  style={{ objectFit: "cover" }}
+                />
+                <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "linear-gradient(transparent, rgba(0,0,0,0.8))", padding: "16px" }}>
+                  <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>{lang === "de" ? slides[2].title : slides[2].titleEn}</div>
+                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>{lang === "de" ? slides[2].sub : slides[2].subEn}</div>
+                </div>
+              </div>
+              <div style={{ width: "50%", height: "260px", position: "relative", borderRadius: "12px", overflow: "hidden" }}>
+                <Image
+                  src="/slider/slide4.png"
+                  alt={lang === "de" ? slides[3].title : slides[3].titleEn}
+                  fill
+                  style={{ objectFit: "cover" }}
+                />
+                <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "linear-gradient(transparent, rgba(0,0,0,0.8))", padding: "16px" }}>
+                  <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>{lang === "de" ? slides[3].title : slides[3].titleEn}</div>
+                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>{lang === "de" ? slides[3].sub : slides[3].subEn}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Left Arrow Button */}
+          <button
+            onClick={goToPrev}
+            style={{
+              position: "absolute",
+              top: "50%",
+              left: "8px",
+              transform: "translateY(-50%)",
+              width: "32px",
+              height: "32px",
+              borderRadius: "50%",
+              background: "rgba(0,0,0,0.5)",
+              border: "none",
+              color: "#fff",
+              fontSize: "18px",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 10,
+            }}
+          >
+            ‹
+          </button>
+
+          {/* Right Arrow Button */}
+          <button
+            onClick={goToNext}
+            style={{
+              position: "absolute",
+              top: "50%",
+              right: "8px",
+              transform: "translateY(-50%)",
+              width: "32px",
+              height: "32px",
+              borderRadius: "50%",
+              background: "rgba(0,0,0,0.5)",
+              border: "none",
+              color: "#fff",
+              fontSize: "18px",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 10,
+            }}
+          >
+            ›
+          </button>
+
+          {/* Dot Indicators */}
+          <div
+            style={{
+              position: "absolute",
+              bottom: "8px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              display: "flex",
+              gap: "6px",
+              zIndex: 10,
+            }}
+          >
+            {[0, 1].map((index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentPair(index)}
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "50%",
+                  background: currentPair === index ? "#00c8ff" : "#333",
+                  border: "none",
+                  cursor: "pointer",
+                }}
+              />
+            ))}
           </div>
         </div>
       </div>
