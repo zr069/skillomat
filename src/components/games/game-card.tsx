@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { GameIllustration } from "./game-illustrations";
+import { useLang } from "@/context/language-context";
+import { t } from "@/lib/translations";
 
 export interface GameCardProps {
   id: string;
@@ -11,13 +15,6 @@ export interface GameCardProps {
   onlinePlayers?: number;
   gradient?: string;
 }
-
-const badgeLabels: Record<string, string> = {
-  exclusive: "Exklusiv",
-  new: "Neu",
-  hot: "Hot",
-  top: "Top",
-};
 
 const badgeColors: Record<string, string> = {
   exclusive: "bg-gradient-to-r from-[#8b5cf6] to-[#6d28d9]",
@@ -34,7 +31,20 @@ export function GameCard({
   onlinePlayers,
   gradient,
 }: GameCardProps) {
+  const { lang } = useLang();
+  const text = t[lang];
+
   const defaultGradient = "linear-gradient(135deg, #667eea 0%, #764ba2 100%)";
+
+  const getBadgeLabel = (badgeType: string) => {
+    switch (badgeType) {
+      case "exclusive": return text.exclusive;
+      case "new": return text.new;
+      case "hot": return text.hot;
+      case "top": return text.top;
+      default: return badgeType;
+    }
+  };
 
   return (
     <Link href={`/game/${id}`} className="block group">
@@ -53,7 +63,7 @@ export function GameCard({
         {/* Badge */}
         {badge && (
           <div className={`absolute top-2 left-2 z-20 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide text-white ${badgeColors[badge]}`}>
-            {badgeLabels[badge]}
+            {getBadgeLabel(badge)}
           </div>
         )}
 
@@ -84,7 +94,7 @@ export function GameCard({
             {name}
           </h3>
           <div className="flex items-center justify-between">
-            <span className="text-[#ff6b00] font-bold text-xs">Ab {minBet}€</span>
+            <span className="text-[#ff6b00] font-bold text-xs">{text.from} {minBet}€</span>
             <span className="text-[9px] text-white/60 font-medium uppercase tracking-wide">1v1</span>
           </div>
         </div>

@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useAuthModal } from "@/context/auth-modal-context";
 import { useAuth } from "@/context/auth-context";
+import { useLang } from "@/context/language-context";
+import { t } from "@/lib/translations";
 import { ApiError } from "@/lib/api";
 import Link from "next/link";
 
@@ -11,6 +13,8 @@ type ModalView = "login" | "register" | "verify";
 export function AuthModal() {
   const { isOpen, mode, closeModal, switchMode } = useAuthModal();
   const { login, register, verifyEmail, resendOTP } = useAuth();
+  const { lang } = useLang();
+  const text = t[lang];
 
   const [view, setView] = useState<ModalView>("login");
   const [email, setEmail] = useState("");
@@ -92,7 +96,7 @@ export function AuthModal() {
       if (err instanceof ApiError) {
         setError(err.message);
       } else {
-        setError("Ein Fehler ist aufgetreten");
+        setError(text.errorOccurred);
       }
     } finally {
       setLoading(false);
@@ -114,7 +118,7 @@ export function AuthModal() {
       if (err instanceof ApiError) {
         setError(err.message);
       } else {
-        setError("Ein Fehler ist aufgetreten");
+        setError(text.errorOccurred);
       }
     } finally {
       setLoading(false);
@@ -135,7 +139,7 @@ export function AuthModal() {
       if (err instanceof ApiError) {
         setError(err.message);
       } else {
-        setError("Ein Fehler ist aufgetreten");
+        setError(text.errorOccurred);
       }
       setOtpDigits(["", "", "", "", "", ""]);
       otpRefs.current[0]?.focus();
@@ -151,11 +155,11 @@ export function AuthModal() {
 
     try {
       await resendOTP(email);
-      setSuccessMsg("Neuer Code wurde gesendet");
+      setSuccessMsg(text.codeSent);
       setResendCooldown(60);
       setTimeout(() => setSuccessMsg(""), 3000);
     } catch {
-      setError("Fehler beim Senden des Codes");
+      setError(text.errorSendingCode);
     }
   };
 
@@ -318,9 +322,9 @@ export function AuthModal() {
             marginBottom: "6px",
           }}
         >
-          {view === "login" && "Willkommen zurück"}
-          {view === "register" && "Konto erstellen"}
-          {view === "verify" && "E-Mail bestätigen"}
+          {view === "login" && text.welcomeBack}
+          {view === "register" && text.createAccount}
+          {view === "verify" && text.verifyEmail}
         </h1>
 
         {/* Subtext */}
@@ -332,12 +336,12 @@ export function AuthModal() {
             marginBottom: "40px",
           }}
         >
-          {view === "login" && "Gib deine Zugangsdaten ein."}
-          {view === "register" && "Spiel gegen echte Gegner. Gewinne echtes Geld."}
+          {view === "login" && text.enterCredentials}
+          {view === "register" && text.playRealOpponents}
           {view === "verify" && (
             <>
-              Wir haben einen 6-stelligen Code an<br />
-              <span style={{ color: "#00c8ff", fontWeight: 500 }}>{email}</span> gesendet.
+              {text.codeSentTo}<br />
+              <span style={{ color: "#00c8ff", fontWeight: 500 }}>{email}</span> {text.sent}
             </>
           )}
         </p>
@@ -445,16 +449,16 @@ export function AuthModal() {
                 transition: "all 0.2s",
               }}
             >
-              {loading ? "WIRD ÜBERPRÜFT..." : "BESTÄTIGEN"}
+              {loading ? text.verifying : text.confirmButton}
             </button>
 
             {/* Resend */}
             <div style={{ textAlign: "center", marginTop: "24px" }}>
               <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.35)" }}>
-                Keinen Code erhalten?{" "}
+                {text.noCodeReceived}{" "}
                 {resendCooldown > 0 ? (
                   <span style={{ color: "rgba(255,255,255,0.2)" }}>
-                    Erneut senden in {resendCooldown}s
+                    {text.resendIn} {resendCooldown}s
                   </span>
                 ) : (
                   <button
@@ -469,7 +473,7 @@ export function AuthModal() {
                       padding: 0,
                     }}
                   >
-                    Erneut senden
+                    {text.resend}
                   </button>
                 )}
               </p>
@@ -481,12 +485,12 @@ export function AuthModal() {
         {view === "login" && (
           <form onSubmit={handleLogin}>
             <div style={{ marginBottom: "20px" }}>
-              <label style={labelStyle}>E-Mail</label>
+              <label style={labelStyle}>{text.email}</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@beispiel.de"
+                placeholder={text.emailPlaceholder}
                 required
                 autoFocus
                 style={inputStyle}
@@ -496,7 +500,7 @@ export function AuthModal() {
             </div>
 
             <div style={{ marginBottom: "12px" }}>
-              <label style={labelStyle}>Passwort</label>
+              <label style={labelStyle}>{text.password}</label>
               <div style={{ position: "relative" }}>
                 <input
                   type={showPassword ? "text" : "password"}
@@ -546,7 +550,7 @@ export function AuthModal() {
                 onClick={closeModal}
                 style={{ fontSize: "12px", color: "#00c8ff", textDecoration: "none" }}
               >
-                Passwort vergessen?
+                {text.forgotPassword}
               </Link>
             </div>
 
@@ -581,7 +585,7 @@ export function AuthModal() {
                 }
               }}
             >
-              {loading ? "WIRD ANGEMELDET..." : "ANMELDEN"}
+              {loading ? text.loggingIn : text.loginButton}
             </button>
           </form>
         )}
@@ -590,12 +594,12 @@ export function AuthModal() {
         {view === "register" && (
           <form onSubmit={handleRegister}>
             <div style={{ marginBottom: "20px" }}>
-              <label style={labelStyle}>Benutzername</label>
+              <label style={labelStyle}>{text.username}</label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="dein_name"
+                placeholder={text.usernamePlaceholder}
                 required
                 style={inputStyle}
                 onFocus={focusInput}
@@ -604,12 +608,12 @@ export function AuthModal() {
             </div>
 
             <div style={{ marginBottom: "20px" }}>
-              <label style={labelStyle}>E-Mail</label>
+              <label style={labelStyle}>{text.email}</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@beispiel.de"
+                placeholder={text.emailPlaceholder}
                 required
                 style={inputStyle}
                 onFocus={focusInput}
@@ -618,13 +622,13 @@ export function AuthModal() {
             </div>
 
             <div style={{ marginBottom: "20px" }}>
-              <label style={labelStyle}>Passwort</label>
+              <label style={labelStyle}>{text.password}</label>
               <div style={{ position: "relative" }}>
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Min. 8 Zeichen"
+                  placeholder={text.passwordPlaceholder}
                   required
                   style={{ ...inputStyle, paddingRight: "48px" }}
                   onFocus={focusInput}
@@ -692,13 +696,13 @@ export function AuthModal() {
                   style={{ display: "none" }}
                 />
                 <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.4)", lineHeight: 1.5 }}>
-                  Ich bin 18+ und akzeptiere die{" "}
+                  {text.acceptTerms}{" "}
                   <Link href="/terms" style={{ color: "#00c8ff", textDecoration: "none" }} onClick={(e) => e.stopPropagation()}>
-                    AGB
+                    {text.termsLink}
                   </Link>{" "}
-                  und{" "}
+                  {text.and}{" "}
                   <Link href="/privacy" style={{ color: "#00c8ff", textDecoration: "none" }} onClick={(e) => e.stopPropagation()}>
-                    Datenschutz
+                    {text.privacyLink}
                   </Link>
                 </span>
               </label>
@@ -735,7 +739,7 @@ export function AuthModal() {
                 }
               }}
             >
-              {loading ? "WIRD REGISTRIERT..." : "REGISTRIEREN"}
+              {loading ? text.registering : text.registerButton}
             </button>
           </form>
         )}
@@ -745,12 +749,12 @@ export function AuthModal() {
           <>
             <div style={{ display: "flex", alignItems: "center", gap: "12px", margin: "24px 0" }}>
               <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,0.08)" }} />
-              <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.15)" }}>oder</span>
+              <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.15)" }}>{text.or}</span>
               <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,0.08)" }} />
             </div>
 
             <p style={{ textAlign: "center", fontSize: "14px", color: "rgba(255,255,255,0.35)" }}>
-              {view === "login" ? "Noch kein Konto?" : "Bereits ein Konto?"}{" "}
+              {view === "login" ? text.noAccount : text.hasAccount}{" "}
               <button
                 onClick={handleSwitchMode}
                 style={{
@@ -763,7 +767,7 @@ export function AuthModal() {
                   padding: 0,
                 }}
               >
-                {view === "login" ? "Registrieren →" : "Anmelden →"}
+                {view === "login" ? `${text.registerLink} →` : `${text.loginLink} →`}
               </button>
             </p>
           </>

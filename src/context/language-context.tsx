@@ -7,21 +7,34 @@ type Language = "de" | "en";
 interface LanguageContextType {
   lang: Language;
   setLang: (lang: Language) => void;
+  mounted: boolean;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Language>("de");
+  const [lang, setLangState] = useState<Language>("de");
+  const [mounted, setMounted] = useState(false);
 
-  // Auto-detect language from browser on mount
+  // Load saved language or detect from browser on mount
   useEffect(() => {
-    const browserLang = navigator.language?.split("-")[0];
-    setLang(browserLang === "de" ? "de" : "en");
+    const saved = localStorage.getItem("skiller1-lang") as Language | null;
+    if (saved && (saved === "de" || saved === "en")) {
+      setLangState(saved);
+    } else {
+      const browserLang = navigator.language?.split("-")[0];
+      setLangState(browserLang === "de" ? "de" : "en");
+    }
+    setMounted(true);
   }, []);
 
+  const setLang = (newLang: Language) => {
+    setLangState(newLang);
+    localStorage.setItem("skiller1-lang", newLang);
+  };
+
   return (
-    <LanguageContext.Provider value={{ lang, setLang }}>
+    <LanguageContext.Provider value={{ lang, setLang, mounted }}>
       {children}
     </LanguageContext.Provider>
   );

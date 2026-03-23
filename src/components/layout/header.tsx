@@ -5,12 +5,16 @@ import Link from "next/link";
 import { MobileSidebar } from "./sidebar";
 import { useAuthModal } from "@/context/auth-modal-context";
 import { useAuth } from "@/context/auth-context";
+import { useLang } from "@/context/language-context";
+import { t } from "@/lib/translations";
 
 export function Header() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { openModal } = useAuthModal();
   const { user, loading, logout } = useAuth();
   const [showDropdown, setShowDropdown] = useState(false);
+  const { lang } = useLang();
+  const text = t[lang];
 
   return (
     <>
@@ -96,7 +100,7 @@ export function Header() {
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
                           <path d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 110-6h.75A2.25 2.25 0 0118 6v0a2.25 2.25 0 01-2.25 2.25H15M3 12h18M3 12a2.25 2.25 0 01-2.25-2.25V6A2.25 2.25 0 013 3.75h18A2.25 2.25 0 0123.25 6v3.75A2.25 2.25 0 0121 12M3 12v6.75A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V12" />
                         </svg>
-                        Wallet
+                        {text.wallet}
                       </Link>
                       <div className="h-px bg-[#1a2f4a]" />
                       <button
@@ -109,7 +113,7 @@ export function Header() {
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
                           <path d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3-3h-9m9 0l-3-3m3 3l-3 3" />
                         </svg>
-                        Abmelden
+                        {text.logout}
                       </button>
                     </div>
                   </>
@@ -126,15 +130,15 @@ export function Header() {
                   <svg className="w-5 h-5 md:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
                     <path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                   </svg>
-                  <span className="hidden md:inline">Anmelden</span>
+                  <span className="hidden md:inline">{text.login}</span>
                 </button>
                 {/* Register: shorter text on mobile */}
                 <button
                   onClick={() => openModal("register")}
                   className="btn btn-primary text-[13px] px-3 py-1.5 md:px-4 md:py-2"
                 >
-                  <span className="md:hidden">Start</span>
-                  <span className="hidden md:inline">Registrieren</span>
+                  <span className="md:hidden">{text.start}</span>
+                  <span className="hidden md:inline">{text.register}</span>
                 </button>
               </>
             )}

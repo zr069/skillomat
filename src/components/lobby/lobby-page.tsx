@@ -5,17 +5,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { GAMES, GameCategory } from "@/lib/games";
 import { GameIllustration } from "@/components/games/game-illustrations";
+import { useLang } from "@/context/language-context";
+import { t } from "@/lib/translations";
 
 type TabId = "alle" | "hot" | "neu" | "beliebt" | "schnell" | "aim" | "puzzle" | "speed" | "top" | "turniere";
-
-const tabs: { id: TabId; label: string }[] = [
-  { id: "alle", label: "Alle" },
-  { id: "hot", label: "Hot" },
-  { id: "neu", label: "Neu" },
-  { id: "beliebt", label: "Beliebt" },
-  { id: "schnell", label: "Schnell" },
-  { id: "turniere", label: "Turniere" },
-];
 
 // Mock winner data for ticker
 const recentWinners = [
@@ -42,6 +35,9 @@ interface LobbyPageProps {
 }
 
 export function LobbyPage({ defaultCategory }: LobbyPageProps) {
+  const { lang } = useLang();
+  const text = t[lang];
+
   // Map defaultCategory to TabId
   const getInitialTab = (): TabId => {
     if (!defaultCategory) return "alle";
@@ -55,6 +51,16 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
 
   const [activeTab, setActiveTab] = useState<TabId>(getInitialTab());
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Tabs with translated labels
+  const tabs: { id: TabId; label: string }[] = [
+    { id: "alle", label: text.all },
+    { id: "hot", label: text.hot },
+    { id: "neu", label: text.new },
+    { id: "beliebt", label: text.popular },
+    { id: "schnell", label: text.fast },
+    { id: "turniere", label: text.tournaments },
+  ];
 
   // Filter games based on activeTab
   const getFilteredGames = () => {
@@ -96,17 +102,28 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
   // Get title based on activeTab
   const getTabTitle = () => {
     switch (activeTab) {
-      case "alle": return "Alle Spiele";
-      case "hot": return "Hot Games";
-      case "neu": return "Neue Spiele";
-      case "beliebt": return "Beliebteste Spiele";
-      case "schnell": return "Schnelle Spiele";
-      case "aim": return "Aim Games";
-      case "puzzle": return "Puzzle Games";
-      case "speed": return "Speed Games";
-      case "top": return "Top Spiele";
-      case "turniere": return "Aktive Turniere";
-      default: return "Alle Spiele";
+      case "alle": return text.allGames;
+      case "hot": return text.hotGames;
+      case "neu": return text.newGames;
+      case "beliebt": return text.popularGames;
+      case "schnell": return text.fastGames;
+      case "aim": return text.aimGames;
+      case "puzzle": return text.puzzleGames;
+      case "speed": return text.speedGames;
+      case "top": return text.topGames;
+      case "turniere": return text.activeTournaments;
+      default: return text.allGames;
+    }
+  };
+
+  // Badge translations
+  const getBadgeLabel = (badge: string) => {
+    switch (badge) {
+      case "hot": return text.hot;
+      case "new": return text.new;
+      case "top": return text.top;
+      case "exclusive": return text.exclusive;
+      default: return badge;
     }
   };
 
@@ -129,10 +146,10 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
 
             <div className="relative z-10">
               <h2 className="text-2xl md:text-3xl font-barlow-condensed font-black text-white" style={{ marginBottom: "8px" }}>
-                SKILLOMAT DUELLE
+                {text.heroTitle}
               </h2>
               <p className="text-white/80 text-sm" style={{ marginBottom: "16px" }}>
-                1v1 Skill-Gaming - Der Bessere gewinnt!
+                {text.heroSub}
               </p>
 
               {/* Payment Methods */}
@@ -161,10 +178,10 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
                 ))}
               </div>
 
-              <p className="text-white/60 text-xs" style={{ marginBottom: "16px" }}>Schnelle Auszahlungen</p>
+              <p className="text-white/60 text-xs" style={{ marginBottom: "16px" }}>{text.fastPayouts}</p>
 
               <Link href="/auth/register" className="btn-cta inline-flex">
-                START PLAYING
+                {text.startPlaying}
               </Link>
             </div>
 
@@ -182,25 +199,25 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
           <div className="promo-card relative overflow-hidden min-h-[220px] md:min-h-[260px]">
             <div className="relative z-10">
               <h2 className="text-2xl md:text-3xl font-barlow-condensed font-black text-white" style={{ marginBottom: "8px" }}>
-                1V1 TURNIERE
+                {text.tournamentsTitle}
               </h2>
               <p className="text-[#888] text-sm" style={{ marginBottom: "16px" }}>
-                Tritt gegen andere an und gewinne Preise!
+                {text.tournamentsSub}
               </p>
 
               {/* Features */}
               <div className="space-y-2" style={{ marginBottom: "20px" }}>
                 <div className="flex items-center gap-2 text-sm">
                   <span className="text-[#00c8ff]">+</span>
-                  <span className="text-white/80">Turnier starten</span>
+                  <span className="text-white/80">{text.startTournament}</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                   <span className="text-[#00c8ff]">+</span>
-                  <span className="text-white/80">Set Your Bet</span>
+                  <span className="text-white/80">{text.setYourBet}</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                   <span className="text-[#00c8ff]">+</span>
-                  <span className="text-white/80">Start Earning</span>
+                  <span className="text-white/80">{text.startEarning}</span>
                 </div>
               </div>
 
@@ -208,7 +225,7 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
                 onClick={() => setActiveTab("turniere")}
                 className="btn btn-primary inline-flex"
               >
-                JETZT SPIELEN
+                {text.playNow}
               </button>
             </div>
 
@@ -256,7 +273,7 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
             </svg>
             <input
               type="text"
-              placeholder="Spiel suchen..."
+              placeholder={text.searchGame}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="search-input"
@@ -269,7 +286,7 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
       <section style={{ paddingTop: "20px", paddingBottom: "20px" }} className="border-b border-[#1a2f4a] overflow-hidden">
         <div className="max-w-[1400px] mx-auto flex items-center gap-3" style={{ marginBottom: "16px" }}>
           <span className="w-2 h-2 bg-[#22c55e] rounded-full animate-pulse" />
-          <span className="text-sm font-semibold text-[#888]">Neueste Gewinner</span>
+          <span className="text-sm font-semibold text-[#888]">{text.recentWinners}</span>
         </div>
 
         <div className="relative">
@@ -307,7 +324,7 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
             {getTabTitle()}
             {activeTab !== "turniere" && (
               <span className="text-[#888] font-normal text-sm ml-2">
-                ({searchFilteredGames.length} Spiele)
+                ({searchFilteredGames.length} {text.gamesCount})
               </span>
             )}
           </h2>
@@ -348,16 +365,16 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
                     </div>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <div className="text-xs text-[#888]">Startet in</div>
+                    <div className="text-xs text-[#888]">{text.startsIn}</div>
                     <div className="text-[#00c8ff] font-bold">{tournament.startsIn}</div>
                   </div>
                 </div>
                 <div className="mt-4 flex gap-2">
                   <button className="btn btn-primary flex-1 text-sm py-2">
-                    BEITRETEN
+                    {text.join}
                   </button>
                   <button className="btn btn-secondary flex-1 text-sm py-2">
-                    DETAILS
+                    {text.details}
                   </button>
                 </div>
               </div>
@@ -367,11 +384,11 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
           /* Games Grid */
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
             {searchFilteredGames.map((game) => (
-              <GameCard key={game.id} game={game} />
+              <GameCard key={game.id} game={game} text={text} getBadgeLabel={getBadgeLabel} />
             ))}
             {searchFilteredGames.length === 0 && (
               <div className="col-span-full text-center py-12 text-[#666]">
-                Keine Spiele gefunden
+                {text.noGamesFound}
               </div>
             )}
           </div>
@@ -383,7 +400,17 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
 }
 
 // Game Card Component
-function GameCard({ game, comingSoon = false }: { game: typeof GAMES[number]; comingSoon?: boolean }) {
+function GameCard({
+  game,
+  comingSoon = false,
+  text,
+  getBadgeLabel
+}: {
+  game: typeof GAMES[number];
+  comingSoon?: boolean;
+  text: typeof t.de;
+  getBadgeLabel: (badge: string) => string;
+}) {
   return (
     <Link
       href={comingSoon ? "#" : `/game/${game.id}`}
@@ -403,7 +430,7 @@ function GameCard({ game, comingSoon = false }: { game: typeof GAMES[number]; co
         {/* Coming Soon Badge */}
         {comingSoon && (
           <div className="absolute z-20 rounded text-[9px] font-bold uppercase text-white" style={{ top: "10px", left: "10px", padding: "3px 8px", background: "#666" }}>
-            Kommt Bald
+            {text.comingSoon}
           </div>
         )}
 
@@ -415,10 +442,7 @@ function GameCard({ game, comingSoon = false }: { game: typeof GAMES[number]; co
             game.badge === "top" ? "bg-[#ffd700] text-black" :
             "bg-[#8b5cf6]"
           }`} style={{ top: "10px", left: "10px", padding: "3px 8px" }}>
-            {game.badge === "hot" ? "Hot" :
-             game.badge === "new" ? "Neu" :
-             game.badge === "top" ? "Top" :
-             "Exklusiv"}
+            {getBadgeLabel(game.badge)}
           </div>
         )}
 
@@ -439,7 +463,7 @@ function GameCard({ game, comingSoon = false }: { game: typeof GAMES[number]; co
             {game.name}
           </h3>
           <div className="text-[10px] text-[#00c8ff] font-semibold" style={{ lineHeight: "1.3" }}>
-            Ab {game.minBet}€
+            {text.from} {game.minBet}€
           </div>
         </div>
       </div>
