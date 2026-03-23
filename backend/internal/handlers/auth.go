@@ -446,21 +446,65 @@ func sendOTPEmail(to, code string) {
 		return
 	}
 
-	subject := "Dein Skillomat Bestätigungscode"
-	body := fmt.Sprintf(`Hallo,
+	subject := "Skiller1 – Dein Bestätigungscode"
+	htmlBody := fmt.Sprintf(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin:0; padding:0; background:#0b1320; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <table width="100%%" cellpadding="0" cellspacing="0" style="background:#0b1320; padding:40px 20px;">
+    <tr>
+      <td align="center">
+        <table width="100%%" cellpadding="0" cellspacing="0" style="max-width:480px; background:#111827; border-radius:16px; overflow:hidden;">
+          <!-- Header -->
+          <tr>
+            <td style="padding:32px 32px 24px; text-align:center; border-bottom:1px solid #1f2937;">
+              <span style="font-size:28px; font-weight:900; color:#fff; letter-spacing:2px;">SKILLER1</span>
+            </td>
+          </tr>
+          <!-- Content -->
+          <tr>
+            <td style="padding:32px;">
+              <h1 style="margin:0 0 8px; font-size:22px; font-weight:700; color:#fff;">Dein Bestätigungscode</h1>
+              <p style="margin:0 0 24px; font-size:15px; color:#9ca3af; line-height:1.5;">
+                Gib diesen Code ein, um deine E-Mail-Adresse zu bestätigen:
+              </p>
+              <!-- Code Box -->
+              <div style="background:#1c1c2e; border:1px solid #2a2a3e; border-radius:12px; padding:20px; text-align:center; margin-bottom:24px;">
+                <span style="font-size:32px; font-weight:700; letter-spacing:8px; color:#00c8ff;">%s</span>
+              </div>
+              <p style="margin:0; font-size:13px; color:#6b7280; line-height:1.5;">
+                Der Code ist <strong style="color:#fff;">10 Minuten</strong> gültig.<br>
+                Falls du diesen Code nicht angefordert hast, ignoriere diese E-Mail.
+              </p>
+            </td>
+          </tr>
+          <!-- Footer -->
+          <tr>
+            <td style="padding:24px 32px; background:#0d1117; text-align:center;">
+              <p style="margin:0 0 8px; font-size:13px; color:#6b7280;">
+                © 2024 Skiller1. Alle Rechte vorbehalten.
+              </p>
+              <p style="margin:0; font-size:12px; color:#4b5563;">
+                <a href="https://skiller1.com/terms" style="color:#00c8ff; text-decoration:none;">AGB</a>
+                &nbsp;·&nbsp;
+                <a href="https://skiller1.com/privacy" style="color:#00c8ff; text-decoration:none;">Datenschutz</a>
+                &nbsp;·&nbsp;
+                <a href="https://skiller1.com/support" style="color:#00c8ff; text-decoration:none;">Support</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`, code)
 
-Dein Bestätigungscode für Skillomat lautet:
-
-    %s
-
-Der Code ist 10 Minuten gültig.
-
-Falls du diesen Code nicht angefordert hast, ignoriere diese E-Mail.
-
-- Skillomat Team`, code)
-
-	msg := fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%s",
-		fromEmail, to, subject, body)
+	msg := fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n%s",
+		fromEmail, to, subject, htmlBody)
 
 	auth := smtp.PlainAuth("", smtpUser, smtpPass, smtpHost)
 	err := smtp.SendMail(smtpHost+":"+smtpPort, auth, fromEmail, []string{to}, []byte(msg))

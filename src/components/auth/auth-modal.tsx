@@ -10,6 +10,16 @@ import Link from "next/link";
 
 type ModalView = "login" | "register" | "verify";
 
+const months = [
+  "Januar", "Februar", "März", "April", "Mai", "Juni",
+  "Juli", "August", "September", "Oktober", "November", "Dezember"
+];
+
+const monthsEn = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
+
 export function AuthModal() {
   const { isOpen, mode, closeModal, switchMode } = useAuthModal();
   const { login, register, verifyEmail, resendOTP } = useAuth();
@@ -19,12 +29,28 @@ export function AuthModal() {
   const [view, setView] = useState<ModalView>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [username, setUsername] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+
+  // Birthdate
+  const [birthDay, setBirthDay] = useState("");
+  const [birthMonth, setBirthMonth] = useState("");
+  const [birthYear, setBirthYear] = useState("");
+
+  // Optional fields accordion
+  const [showOptional, setShowOptional] = useState(false);
+  const [country, setCountry] = useState("");
+  const [phone, setPhone] = useState("");
+  const [bonusCode, setBonusCode] = useState("");
+
+  // Checkboxes
+  const [acceptMarketing, setAcceptMarketing] = useState(true);
+  const [acceptTerms, setAcceptTerms] = useState(false);
 
   // OTP state
   const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
@@ -43,11 +69,21 @@ export function AuthModal() {
     if (!isOpen) {
       setEmail("");
       setPassword("");
+      setConfirmPassword("");
       setUsername("");
       setShowPassword(false);
-      setAcceptTerms(false);
+      setShowConfirmPassword(false);
       setError("");
       setSuccessMsg("");
+      setBirthDay("");
+      setBirthMonth("");
+      setBirthYear("");
+      setShowOptional(false);
+      setCountry("");
+      setPhone("");
+      setBonusCode("");
+      setAcceptMarketing(true);
+      setAcceptTerms(false);
       setOtpDigits(["", "", "", "", "", ""]);
       setResendCooldown(0);
     }
@@ -106,6 +142,10 @@ export function AuthModal() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!acceptTerms) return;
+    if (password !== confirmPassword) {
+      setError(lang === "de" ? "Passwörter stimmen nicht überein" : "Passwords do not match");
+      return;
+    }
 
     setLoading(true);
     setError("");
@@ -169,7 +209,6 @@ export function AuthModal() {
     const newDigits = [...otpDigits];
 
     if (value.length > 1) {
-      // Handle paste
       const digits = value.slice(0, 6).split("");
       digits.forEach((d, i) => {
         if (index + i < 6) newDigits[index + i] = d;
@@ -185,7 +224,6 @@ export function AuthModal() {
       }
     }
 
-    // Auto-submit when all filled
     const allFilled = newDigits.every(d => d !== "");
     if (allFilled) {
       setTimeout(() => handleVerifyOTP(), 100);
@@ -198,580 +236,725 @@ export function AuthModal() {
     }
   };
 
-  const handleSwitchMode = () => {
+  const handleSwitchMode = (newMode: "login" | "register") => {
     setError("");
-    setView(view === "login" ? "register" : "login");
-    switchMode();
+    setView(newMode);
+    if (newMode !== mode) {
+      switchMode();
+    }
   };
 
   const isLoginValid = email && password;
-  const isRegisterValid = email && password && username && acceptTerms;
+  const isRegisterValid = email && password && confirmPassword && username && acceptTerms;
 
   if (!isOpen) return null;
 
-  // Shared input style
+  // Input styles
   const inputStyle: React.CSSProperties = {
     width: "100%",
-    background: "rgba(255,255,255,0.04)",
-    border: "1px solid rgba(255,255,255,0.08)",
+    background: "#1c1c2e",
+    border: "1px solid #2a2a3e",
     borderRadius: "12px",
-    padding: "14px 18px",
-    fontSize: "15px",
+    padding: "18px 20px",
+    fontSize: "16px",
     color: "#fff",
     outline: "none",
-    transition: "all 0.2s",
-    boxSizing: "border-box" as const,
+    transition: "border-color 0.2s",
+    boxSizing: "border-box",
   };
 
-  const labelStyle: React.CSSProperties = {
-    display: "block",
-    fontSize: "12px",
-    fontWeight: 600,
-    color: "rgba(255,255,255,0.35)",
-    letterSpacing: "1.5px",
-    textTransform: "uppercase" as const,
-    marginBottom: "8px",
+  const inputFocus = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
+    e.currentTarget.style.borderColor = "#00c8ff";
   };
 
-  const focusInput = (e: React.FocusEvent<HTMLInputElement>) => {
-    e.currentTarget.style.background = "rgba(0,200,255,0.04)";
-    e.currentTarget.style.borderColor = "rgba(0,200,255,0.35)";
-    e.currentTarget.style.boxShadow = "0 0 0 4px rgba(0,200,255,0.06)";
+  const inputBlur = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
+    e.currentTarget.style.borderColor = "#2a2a3e";
   };
 
-  const blurInput = (e: React.FocusEvent<HTMLInputElement>) => {
-    e.currentTarget.style.background = "rgba(255,255,255,0.04)";
-    e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
-    e.currentTarget.style.boxShadow = "none";
-  };
+  const monthList = lang === "de" ? months : monthsEn;
 
   return (
     <div
-      className="auth-modal-overlay"
       style={{
         position: "fixed",
         inset: 0,
         zIndex: 1000,
         display: "flex",
-        alignItems: "flex-start",
+        alignItems: "center",
         justifyContent: "center",
-        background: "rgba(0,0,0,0.75)",
-        backdropFilter: "blur(16px)",
-        overflowY: "auto",
-        padding: "24px 0",
+        background: "rgba(0,0,0,0.8)",
+        backdropFilter: "blur(8px)",
+        padding: "20px",
       }}
     >
       <div style={{ position: "fixed", inset: 0, zIndex: -1 }} onClick={closeModal} />
 
       <div
-        className="auth-modal-content"
         style={{
           position: "relative",
-          width: "440px",
-          background: "#0a1628",
-          border: "1px solid rgba(255,255,255,0.07)",
+          width: "100%",
+          maxWidth: "440px",
+          maxHeight: "90vh",
+          overflowY: "auto",
+          background: "#111827",
           borderRadius: "20px",
-          boxShadow: "0 0 0 1px rgba(0,200,255,0.05), 0 50px 100px rgba(0,0,0,0.7), 0 20px 40px rgba(0,150,255,0.08)",
-          margin: "auto",
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Close Button */}
-        <button
-          onClick={closeModal}
+        {/* Tab Bar */}
+        <div
           style={{
-            position: "absolute",
-            top: "16px",
-            right: "16px",
-            width: "32px",
-            height: "32px",
-            borderRadius: "50%",
-            background: "rgba(255,255,255,0.06)",
-            border: "1px solid rgba(255,255,255,0.08)",
-            color: "rgba(255,255,255,0.4)",
-            fontSize: "16px",
+            padding: "20px 24px",
+            borderBottom: "1px solid #222",
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
-            cursor: "pointer",
-            transition: "background 0.2s",
+            gap: "8px",
+            position: "relative",
           }}
-          onMouseEnter={(e) => e.currentTarget.style.background = "rgba(255,255,255,0.1)"}
-          onMouseLeave={(e) => e.currentTarget.style.background = "rgba(255,255,255,0.06)"}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </button>
+          <button
+            onClick={() => handleSwitchMode("register")}
+            style={{
+              padding: "8px 16px",
+              borderRadius: "20px",
+              fontSize: "14px",
+              fontWeight: view === "register" ? 700 : 600,
+              background: view === "register" ? "#00c8ff" : "transparent",
+              color: view === "register" ? "#000" : "#888",
+              border: "none",
+              cursor: "pointer",
+              transition: "all 0.2s",
+            }}
+          >
+            {text.register}
+          </button>
+          <button
+            onClick={() => handleSwitchMode("login")}
+            style={{
+              padding: "8px 16px",
+              borderRadius: "20px",
+              fontSize: "14px",
+              fontWeight: view === "login" ? 700 : 600,
+              background: view === "login" ? "#00c8ff" : "transparent",
+              color: view === "login" ? "#000" : "#888",
+              border: "none",
+              cursor: "pointer",
+              transition: "all 0.2s",
+            }}
+          >
+            {text.login}
+          </button>
 
-        {/* Logo */}
-        <div style={{ textAlign: "center", marginBottom: "20px" }}>
-          <span style={{ fontFamily: "var(--font-barlow-condensed)", fontSize: "24px", fontWeight: 900, color: "#fff", letterSpacing: "2px" }}>
-            SKILLOMAT
-          </span>
+          {/* Close Button */}
+          <button
+            onClick={closeModal}
+            style={{
+              position: "absolute",
+              right: "20px",
+              top: "20px",
+              width: "32px",
+              height: "32px",
+              borderRadius: "50%",
+              background: "transparent",
+              border: "none",
+              color: "#555",
+              fontSize: "20px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+            }}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
         </div>
 
-        {/* Headline */}
-        <h1
-          className="auth-modal-title"
-          style={{
-            fontWeight: 700,
-            color: "#fff",
-            textAlign: "center",
-            letterSpacing: "-0.5px",
-            marginBottom: "6px",
-          }}
-        >
-          {view === "login" && text.welcomeBack}
-          {view === "register" && text.createAccount}
-          {view === "verify" && text.verifyEmail}
-        </h1>
-
-        {/* Subtext */}
-        <p
-          style={{
-            fontSize: "14px",
-            color: "rgba(255,255,255,0.4)",
-            textAlign: "center",
-            marginBottom: "40px",
-          }}
-        >
-          {view === "login" && text.enterCredentials}
-          {view === "register" && text.playRealOpponents}
-          {view === "verify" && (
-            <>
-              {text.codeSentTo}<br />
-              <span style={{ color: "#00c8ff", fontWeight: 500 }}>{email}</span> {text.sent}
-            </>
-          )}
-        </p>
-
-        {/* Error */}
-        {error && (
-          <div
-            style={{
-              background: "rgba(255,80,80,0.1)",
-              border: "1px solid rgba(255,80,80,0.2)",
-              borderRadius: "12px",
-              padding: "14px 18px",
-              marginBottom: "20px",
-              fontSize: "14px",
-              color: "#ff6b6b",
-              textAlign: "center",
-            }}
-          >
-            {error}
-          </div>
-        )}
-
-        {/* Success */}
-        {successMsg && (
-          <div
-            style={{
-              background: "rgba(34,197,94,0.1)",
-              border: "1px solid rgba(34,197,94,0.2)",
-              borderRadius: "12px",
-              padding: "14px 18px",
-              marginBottom: "20px",
-              fontSize: "14px",
-              color: "#22c55e",
-              textAlign: "center",
-            }}
-          >
-            {successMsg}
-          </div>
-        )}
-
-        {/* === OTP VERIFICATION VIEW === */}
-        {view === "verify" && (
-          <div>
-            {/* OTP Inputs */}
-            <div style={{ display: "flex", gap: "10px", justifyContent: "center", marginBottom: "32px" }}>
-              {otpDigits.map((digit, i) => (
-                <input
-                  key={i}
-                  ref={(el) => { otpRefs.current[i] = el; }}
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  value={digit}
-                  onChange={(e) => handleOTPInput(i, e.target.value)}
-                  onKeyDown={(e) => handleOTPKeyDown(i, e)}
-                  onPaste={(e) => {
-                    e.preventDefault();
-                    const pasted = e.clipboardData.getData("text").replace(/\D/g, "");
-                    handleOTPInput(i, pasted);
-                  }}
-                  autoFocus={i === 0}
-                  style={{
-                    width: "48px",
-                    height: "56px",
-                    textAlign: "center",
-                    fontSize: "22px",
-                    fontWeight: 700,
-                    color: "#fff",
-                    background: digit ? "rgba(0,200,255,0.06)" : "rgba(255,255,255,0.04)",
-                    border: digit ? "1px solid rgba(0,200,255,0.3)" : "1px solid rgba(255,255,255,0.08)",
-                    borderRadius: "12px",
-                    outline: "none",
-                    transition: "all 0.2s",
-                    caretColor: "#00c8ff",
-                  }}
-                  onFocus={(e) => {
-                    e.currentTarget.style.borderColor = "rgba(0,200,255,0.5)";
-                    e.currentTarget.style.boxShadow = "0 0 0 4px rgba(0,200,255,0.08)";
-                  }}
-                  onBlur={(e) => {
-                    e.currentTarget.style.borderColor = digit ? "rgba(0,200,255,0.3)" : "rgba(255,255,255,0.08)";
-                    e.currentTarget.style.boxShadow = "none";
-                  }}
-                />
-              ))}
-            </div>
-
-            {/* Verify Button */}
-            <button
-              onClick={handleVerifyOTP}
-              disabled={otpDigits.join("").length !== 6 || loading}
+        {/* Content */}
+        <div style={{ padding: "32px 24px" }}>
+          {/* Error */}
+          {error && (
+            <div
               style={{
-                width: "100%",
-                padding: "16px",
-                background: "linear-gradient(135deg, #0088ff, #00c8ff)",
-                opacity: otpDigits.join("").length === 6 && !loading ? 1 : 0.4,
-                borderRadius: "14px",
-                fontSize: "15px",
-                fontWeight: 700,
-                letterSpacing: "1px",
-                color: "#fff",
-                border: "none",
-                cursor: otpDigits.join("").length === 6 && !loading ? "pointer" : "not-allowed",
-                boxShadow: otpDigits.join("").length === 6 && !loading ? "0 8px 24px rgba(0,136,255,0.3)" : "none",
-                transition: "all 0.2s",
+                background: "rgba(255,80,80,0.1)",
+                border: "1px solid rgba(255,80,80,0.2)",
+                borderRadius: "12px",
+                padding: "14px 18px",
+                marginBottom: "20px",
+                fontSize: "14px",
+                color: "#ff6b6b",
+                textAlign: "center",
               }}
             >
-              {loading ? text.verifying : text.confirmButton}
-            </button>
+              {error}
+            </div>
+          )}
 
-            {/* Resend */}
-            <div style={{ textAlign: "center", marginTop: "24px" }}>
-              <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.35)" }}>
-                {text.noCodeReceived}{" "}
-                {resendCooldown > 0 ? (
-                  <span style={{ color: "rgba(255,255,255,0.2)" }}>
-                    {text.resendIn} {resendCooldown}s
-                  </span>
-                ) : (
+          {/* Success */}
+          {successMsg && (
+            <div
+              style={{
+                background: "rgba(34,197,94,0.1)",
+                border: "1px solid rgba(34,197,94,0.2)",
+                borderRadius: "12px",
+                padding: "14px 18px",
+                marginBottom: "20px",
+                fontSize: "14px",
+                color: "#22c55e",
+                textAlign: "center",
+              }}
+            >
+              {successMsg}
+            </div>
+          )}
+
+          {/* === LOGIN VIEW === */}
+          {view === "login" && (
+            <>
+              <h1 style={{ fontSize: "28px", fontWeight: 900, color: "#fff", letterSpacing: "-0.5px", marginBottom: "24px" }}>
+                {lang === "de" ? "WILLKOMMEN" : "WELCOME"}
+              </h1>
+
+              <form onSubmit={handleLogin}>
+                <input
+                  type="text"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={lang === "de" ? "E-Mail-Adresse oder Benutzername" : "Email or username"}
+                  required
+                  autoFocus
+                  style={{ ...inputStyle, marginBottom: "12px" }}
+                  onFocus={inputFocus}
+                  onBlur={inputBlur}
+                />
+
+                <div style={{ position: "relative", marginBottom: "12px" }}>
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={text.password}
+                    required
+                    style={{ ...inputStyle, paddingRight: "50px" }}
+                    onFocus={inputFocus}
+                    onBlur={inputBlur}
+                  />
                   <button
-                    onClick={handleResendOTP}
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
                     style={{
+                      position: "absolute",
+                      right: "16px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
                       background: "none",
                       border: "none",
-                      color: "#00c8ff",
+                      color: "#555",
                       cursor: "pointer",
-                      fontSize: "13px",
-                      fontWeight: 500,
-                      padding: 0,
+                      padding: "4px",
                     }}
                   >
-                    {text.resend}
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      {showPassword ? (
+                        <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                      ) : (
+                        <>
+                          <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                          <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </>
+                      )}
+                    </svg>
                   </button>
-                )}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* === LOGIN VIEW === */}
-        {view === "login" && (
-          <form onSubmit={handleLogin}>
-            <div style={{ marginBottom: "20px" }}>
-              <label style={labelStyle}>{text.email}</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={text.emailPlaceholder}
-                required
-                autoFocus
-                style={inputStyle}
-                onFocus={focusInput}
-                onBlur={blurInput}
-              />
-            </div>
-
-            <div style={{ marginBottom: "12px" }}>
-              <label style={labelStyle}>{text.password}</label>
-              <div style={{ position: "relative" }}>
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  required
-                  style={{ ...inputStyle, paddingRight: "48px" }}
-                  onFocus={focusInput}
-                  onBlur={blurInput}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  style={{
-                    position: "absolute",
-                    right: "14px",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    background: "none",
-                    border: "none",
-                    color: "rgba(255,255,255,0.3)",
-                    cursor: "pointer",
-                    padding: "4px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {showPassword ? (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
-                    </svg>
-                  ) : (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                      <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <div style={{ textAlign: "right", marginBottom: "32px" }}>
-              <Link
-                href="/auth/forgot-password"
-                onClick={closeModal}
-                style={{ fontSize: "12px", color: "#00c8ff", textDecoration: "none" }}
-              >
-                {text.forgotPassword}
-              </Link>
-            </div>
-
-            <button
-              type="submit"
-              disabled={!isLoginValid || loading}
-              style={{
-                width: "100%",
-                padding: "16px",
-                background: "linear-gradient(135deg, #0088ff, #00c8ff)",
-                opacity: isLoginValid && !loading ? 1 : 0.4,
-                borderRadius: "14px",
-                fontSize: "15px",
-                fontWeight: 700,
-                letterSpacing: "1px",
-                color: "#fff",
-                border: "none",
-                cursor: isLoginValid && !loading ? "pointer" : "not-allowed",
-                boxShadow: isLoginValid && !loading ? "0 8px 24px rgba(0,136,255,0.3)" : "none",
-                transition: "all 0.2s",
-              }}
-              onMouseEnter={(e) => {
-                if (isLoginValid && !loading) {
-                  e.currentTarget.style.transform = "translateY(-1px)";
-                  e.currentTarget.style.boxShadow = "0 12px 32px rgba(0,136,255,0.4)";
-                }
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                if (isLoginValid && !loading) {
-                  e.currentTarget.style.boxShadow = "0 8px 24px rgba(0,136,255,0.3)";
-                }
-              }}
-            >
-              {loading ? text.loggingIn : text.loginButton}
-            </button>
-          </form>
-        )}
-
-        {/* === REGISTER VIEW === */}
-        {view === "register" && (
-          <form onSubmit={handleRegister}>
-            <div style={{ marginBottom: "20px" }}>
-              <label style={labelStyle}>{text.username}</label>
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder={text.usernamePlaceholder}
-                required
-                style={inputStyle}
-                onFocus={focusInput}
-                onBlur={blurInput}
-              />
-            </div>
-
-            <div style={{ marginBottom: "20px" }}>
-              <label style={labelStyle}>{text.email}</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={text.emailPlaceholder}
-                required
-                style={inputStyle}
-                onFocus={focusInput}
-                onBlur={blurInput}
-              />
-            </div>
-
-            <div style={{ marginBottom: "20px" }}>
-              <label style={labelStyle}>{text.password}</label>
-              <div style={{ position: "relative" }}>
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={text.passwordPlaceholder}
-                  required
-                  style={{ ...inputStyle, paddingRight: "48px" }}
-                  onFocus={focusInput}
-                  onBlur={blurInput}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  style={{
-                    position: "absolute",
-                    right: "14px",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    background: "none",
-                    border: "none",
-                    color: "rgba(255,255,255,0.3)",
-                    cursor: "pointer",
-                    padding: "4px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {showPassword ? (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
-                    </svg>
-                  ) : (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                      <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <div style={{ marginTop: "8px", marginBottom: "32px" }}>
-              <label style={{ display: "flex", alignItems: "flex-start", gap: "12px", cursor: "pointer" }}>
-                <div
-                  style={{
-                    width: "16px",
-                    height: "16px",
-                    borderRadius: "5px",
-                    background: acceptTerms ? "#00c8ff" : "rgba(255,255,255,0.04)",
-                    border: acceptTerms ? "none" : "1px solid rgba(255,255,255,0.15)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                    marginTop: "2px",
-                    transition: "all 0.15s",
-                  }}
-                >
-                  {acceptTerms && (
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="3">
-                      <path d="M5 13l4 4L19 7" />
-                    </svg>
-                  )}
                 </div>
-                <input
-                  type="checkbox"
-                  checked={acceptTerms}
-                  onChange={(e) => setAcceptTerms(e.target.checked)}
-                  style={{ display: "none" }}
-                />
-                <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.4)", lineHeight: 1.5 }}>
-                  {text.acceptTerms}{" "}
-                  <Link href="/terms" style={{ color: "#00c8ff", textDecoration: "none" }} onClick={(e) => e.stopPropagation()}>
-                    {text.termsLink}
-                  </Link>{" "}
-                  {text.and}{" "}
-                  <Link href="/privacy" style={{ color: "#00c8ff", textDecoration: "none" }} onClick={(e) => e.stopPropagation()}>
-                    {text.privacyLink}
+
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "20px" }}>
+                  <Link href="/auth/forgot-password" onClick={closeModal} style={{ fontSize: "13px", color: "#00c8ff", textDecoration: "none" }}>
+                    {text.forgotPassword}
                   </Link>
-                </span>
-              </label>
-            </div>
+                  <span style={{ fontSize: "13px", color: "#555" }}>
+                    {lang === "de" ? "Brauchen Sie Hilfe?" : "Need help?"}
+                  </span>
+                </div>
 
-            <button
-              type="submit"
-              disabled={!isRegisterValid || loading}
-              style={{
-                width: "100%",
-                padding: "16px",
-                background: "linear-gradient(135deg, #0088ff, #00c8ff)",
-                opacity: isRegisterValid && !loading ? 1 : 0.4,
-                borderRadius: "14px",
-                fontSize: "15px",
-                fontWeight: 700,
-                letterSpacing: "1px",
-                color: "#fff",
-                border: "none",
-                cursor: isRegisterValid && !loading ? "pointer" : "not-allowed",
-                boxShadow: isRegisterValid && !loading ? "0 8px 24px rgba(0,136,255,0.3)" : "none",
-                transition: "all 0.2s",
-              }}
-              onMouseEnter={(e) => {
-                if (isRegisterValid && !loading) {
-                  e.currentTarget.style.transform = "translateY(-1px)";
-                  e.currentTarget.style.boxShadow = "0 12px 32px rgba(0,136,255,0.4)";
-                }
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                if (isRegisterValid && !loading) {
-                  e.currentTarget.style.boxShadow = "0 8px 24px rgba(0,136,255,0.3)";
-                }
-              }}
-            >
-              {loading ? text.registering : text.registerButton}
-            </button>
-          </form>
-        )}
+                <button
+                  type="submit"
+                  disabled={!isLoginValid || loading}
+                  style={{
+                    width: "100%",
+                    padding: "16px",
+                    borderRadius: "12px",
+                    fontSize: "15px",
+                    fontWeight: 700,
+                    background: isLoginValid && !loading ? "#00c8ff" : "#2a2a3e",
+                    color: isLoginValid && !loading ? "#000" : "#555",
+                    border: "none",
+                    cursor: isLoginValid && !loading ? "pointer" : "not-allowed",
+                    transition: "all 0.2s",
+                  }}
+                >
+                  {loading ? text.loggingIn : text.loginButton}
+                </button>
+              </form>
 
-        {/* Divider + Switch Mode (not on verify) */}
-        {view !== "verify" && (
-          <>
-            <div style={{ display: "flex", alignItems: "center", gap: "12px", margin: "24px 0" }}>
-              <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,0.08)" }} />
-              <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.15)" }}>{text.or}</span>
-              <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,0.08)" }} />
-            </div>
+              {/* Divider */}
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", margin: "20px 0" }}>
+                <div style={{ flex: 1, height: "1px", background: "#222" }} />
+                <span style={{ fontSize: "13px", color: "#555" }}>{text.or}</span>
+                <div style={{ flex: 1, height: "1px", background: "#222" }} />
+              </div>
 
-            <p style={{ textAlign: "center", fontSize: "14px", color: "rgba(255,255,255,0.35)" }}>
-              {view === "login" ? text.noAccount : text.hasAccount}{" "}
+              {/* Social Buttons */}
               <button
-                onClick={handleSwitchMode}
+                type="button"
                 style={{
-                  background: "none",
-                  border: "none",
-                  color: "#00c8ff",
-                  cursor: "pointer",
+                  width: "100%",
+                  padding: "14px 20px",
+                  background: "transparent",
+                  border: "1px solid #2a2a3e",
+                  borderRadius: "12px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "12px",
+                  color: "#fff",
                   fontSize: "14px",
-                  fontWeight: 500,
-                  padding: 0,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  marginBottom: "8px",
                 }}
               >
-                {view === "login" ? `${text.registerLink} →` : `${text.loginLink} →`}
+                <svg width="20" height="20" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                {lang === "de" ? "Mit Google anmelden" : "Sign in with Google"}
               </button>
-            </p>
-          </>
-        )}
+
+              <button
+                type="button"
+                style={{
+                  width: "100%",
+                  padding: "14px 20px",
+                  background: "#2AABEE",
+                  border: "none",
+                  borderRadius: "12px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "12px",
+                  color: "#fff",
+                  fontSize: "14px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                  <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248l-2.008 9.46c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.48 14.697l-2.95-.924c-.64-.203-.654-.64.136-.948l11.532-4.448c.535-.194 1.002.13.364 1.87z"/>
+                </svg>
+                {lang === "de" ? "Mit Telegram einloggen" : "Sign in with Telegram"}
+              </button>
+
+              {/* Switch to Register */}
+              <p style={{ textAlign: "center", marginTop: "24px", fontSize: "14px", color: "#555" }}>
+                {text.noAccount}{" "}
+                <button
+                  onClick={() => handleSwitchMode("register")}
+                  style={{ background: "none", border: "none", color: "#00c8ff", fontWeight: 600, cursor: "pointer", fontSize: "14px", padding: 0 }}
+                >
+                  {text.registerLink}
+                </button>
+              </p>
+            </>
+          )}
+
+          {/* === REGISTER VIEW === */}
+          {view === "register" && (
+            <>
+              <form onSubmit={handleRegister}>
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder={text.username}
+                  required
+                  style={{ ...inputStyle, marginBottom: "12px" }}
+                  onFocus={inputFocus}
+                  onBlur={inputBlur}
+                />
+
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={lang === "de" ? "E-Mail-Adresse" : "Email address"}
+                  required
+                  style={{ ...inputStyle, marginBottom: "12px" }}
+                  onFocus={inputFocus}
+                  onBlur={inputBlur}
+                />
+
+                {/* Birthdate */}
+                <div style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
+                  <input
+                    type="number"
+                    value={birthDay}
+                    onChange={(e) => setBirthDay(e.target.value)}
+                    placeholder={lang === "de" ? "Tag" : "Day"}
+                    min="1"
+                    max="31"
+                    style={{ ...inputStyle, width: "80px", padding: "16px" }}
+                    onFocus={inputFocus}
+                    onBlur={inputBlur}
+                  />
+                  <select
+                    value={birthMonth}
+                    onChange={(e) => setBirthMonth(e.target.value)}
+                    style={{
+                      ...inputStyle,
+                      flex: 1,
+                      padding: "16px",
+                      appearance: "none",
+                      backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
+                      backgroundRepeat: "no-repeat",
+                      backgroundPosition: "right 16px center",
+                    }}
+                    onFocus={inputFocus}
+                    onBlur={inputBlur}
+                  >
+                    <option value="">{lang === "de" ? "Monat" : "Month"}</option>
+                    {monthList.map((m, i) => (
+                      <option key={i} value={String(i + 1)}>{m}</option>
+                    ))}
+                  </select>
+                  <input
+                    type="number"
+                    value={birthYear}
+                    onChange={(e) => setBirthYear(e.target.value)}
+                    placeholder={lang === "de" ? "Jahr" : "Year"}
+                    min="1900"
+                    max="2010"
+                    style={{ ...inputStyle, width: "100px", padding: "16px" }}
+                    onFocus={inputFocus}
+                    onBlur={inputBlur}
+                  />
+                </div>
+
+                <div style={{ position: "relative", marginBottom: "12px" }}>
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={text.password}
+                    required
+                    style={{ ...inputStyle, paddingRight: "50px" }}
+                    onFocus={inputFocus}
+                    onBlur={inputBlur}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    style={{
+                      position: "absolute",
+                      right: "16px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      background: "none",
+                      border: "none",
+                      color: "#555",
+                      cursor: "pointer",
+                      padding: "4px",
+                    }}
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      {showPassword ? (
+                        <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                      ) : (
+                        <>
+                          <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                          <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </>
+                      )}
+                    </svg>
+                  </button>
+                </div>
+
+                <div style={{ position: "relative", marginBottom: "12px" }}>
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder={lang === "de" ? "Passwort bestätigen" : "Confirm password"}
+                    required
+                    style={{ ...inputStyle, paddingRight: "50px" }}
+                    onFocus={inputFocus}
+                    onBlur={inputBlur}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    style={{
+                      position: "absolute",
+                      right: "16px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      background: "none",
+                      border: "none",
+                      color: "#555",
+                      cursor: "pointer",
+                      padding: "4px",
+                    }}
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      {showConfirmPassword ? (
+                        <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                      ) : (
+                        <>
+                          <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                          <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </>
+                      )}
+                    </svg>
+                  </button>
+                </div>
+
+                {/* Optional Fields Accordion */}
+                <button
+                  type="button"
+                  onClick={() => setShowOptional(!showOptional)}
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    padding: "12px 0",
+                    borderTop: "1px solid #222",
+                    background: "none",
+                    border: "none",
+                    borderBottom: showOptional ? "none" : "1px solid #222",
+                    color: "#555",
+                    fontSize: "14px",
+                    cursor: "pointer",
+                  }}
+                >
+                  <span>{lang === "de" ? "Optionale Felder" : "Optional fields"}</span>
+                  <span style={{ transform: showOptional ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>▼</span>
+                </button>
+
+                {showOptional && (
+                  <div style={{ paddingBottom: "12px", borderBottom: "1px solid #222" }}>
+                    <select
+                      value={country}
+                      onChange={(e) => setCountry(e.target.value)}
+                      style={{
+                        ...inputStyle,
+                        marginBottom: "12px",
+                        appearance: "none",
+                        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
+                        backgroundRepeat: "no-repeat",
+                        backgroundPosition: "right 16px center",
+                      }}
+                      onFocus={inputFocus}
+                      onBlur={inputBlur}
+                    >
+                      <option value="">{lang === "de" ? "Land wählen" : "Select country"}</option>
+                      <option value="DE">Deutschland</option>
+                      <option value="AT">Österreich</option>
+                      <option value="CH">Schweiz</option>
+                      <option value="US">United States</option>
+                      <option value="GB">United Kingdom</option>
+                    </select>
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder={lang === "de" ? "Telefonnummer" : "Phone number"}
+                      style={{ ...inputStyle, marginBottom: "12px" }}
+                      onFocus={inputFocus}
+                      onBlur={inputBlur}
+                    />
+                    <input
+                      type="text"
+                      value={bonusCode}
+                      onChange={(e) => setBonusCode(e.target.value)}
+                      placeholder={lang === "de" ? "Bonuscode" : "Bonus code"}
+                      style={inputStyle}
+                      onFocus={inputFocus}
+                      onBlur={inputBlur}
+                    />
+                  </div>
+                )}
+
+                {/* Checkboxes */}
+                <div style={{ marginTop: "16px" }}>
+                  <label style={{ display: "flex", alignItems: "flex-start", gap: "12px", cursor: "pointer", marginBottom: "12px" }}>
+                    <div
+                      onClick={() => setAcceptMarketing(!acceptMarketing)}
+                      style={{
+                        width: "18px",
+                        height: "18px",
+                        borderRadius: "4px",
+                        background: acceptMarketing ? "#00c8ff" : "transparent",
+                        border: acceptMarketing ? "2px solid #00c8ff" : "2px solid #333",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                        marginTop: "2px",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {acceptMarketing && (
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="3">
+                          <path d="M5 13l4 4L19 7" />
+                        </svg>
+                      )}
+                    </div>
+                    <span style={{ fontSize: "13px", color: "#888", lineHeight: 1.5 }}>
+                      {lang === "de"
+                        ? "Ich möchte Boni, Aktionen und exklusive Angebote erhalten"
+                        : "I want to receive bonuses, promotions and exclusive offers"}
+                    </span>
+                  </label>
+
+                  <label style={{ display: "flex", alignItems: "flex-start", gap: "12px", cursor: "pointer" }}>
+                    <div
+                      onClick={() => setAcceptTerms(!acceptTerms)}
+                      style={{
+                        width: "18px",
+                        height: "18px",
+                        borderRadius: "4px",
+                        background: acceptTerms ? "#00c8ff" : "transparent",
+                        border: acceptTerms ? "2px solid #00c8ff" : "2px solid #333",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                        marginTop: "2px",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {acceptTerms && (
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="3">
+                          <path d="M5 13l4 4L19 7" />
+                        </svg>
+                      )}
+                    </div>
+                    <span style={{ fontSize: "13px", color: "#888", lineHeight: 1.5 }}>
+                      {lang === "de"
+                        ? <>Sie müssen die <Link href="/terms" style={{ color: "#00c8ff" }}>Allgemeinen Geschäftsbedingungen</Link> akzeptieren</>
+                        : <>You must accept the <Link href="/terms" style={{ color: "#00c8ff" }}>Terms and Conditions</Link></>}
+                    </span>
+                  </label>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={!isRegisterValid || loading}
+                  style={{
+                    width: "100%",
+                    padding: "16px",
+                    borderRadius: "12px",
+                    fontSize: "15px",
+                    fontWeight: 700,
+                    marginTop: "20px",
+                    background: isRegisterValid && !loading ? "#00c8ff" : "#2a2a3e",
+                    color: isRegisterValid && !loading ? "#000" : "#555",
+                    border: "none",
+                    cursor: isRegisterValid && !loading ? "pointer" : "not-allowed",
+                    transition: "all 0.2s",
+                  }}
+                >
+                  {loading ? text.registering : text.registerButton}
+                </button>
+              </form>
+            </>
+          )}
+
+          {/* === VERIFY VIEW === */}
+          {view === "verify" && (
+            <>
+              <h1 style={{ fontSize: "28px", fontWeight: 900, color: "#fff", letterSpacing: "-0.5px", marginBottom: "12px", textAlign: "center" }}>
+                {text.verifyEmail}
+              </h1>
+              <p style={{ fontSize: "14px", color: "#888", textAlign: "center", marginBottom: "32px" }}>
+                {text.codeSentTo}<br />
+                <span style={{ color: "#00c8ff", fontWeight: 500 }}>{email}</span>
+              </p>
+
+              <div style={{ display: "flex", gap: "10px", justifyContent: "center", marginBottom: "32px" }}>
+                {otpDigits.map((digit, i) => (
+                  <input
+                    key={i}
+                    ref={(el) => { otpRefs.current[i] = el; }}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete={i === 0 ? "one-time-code" : "off"}
+                    pattern="[0-9]*"
+                    maxLength={6}
+                    value={digit}
+                    onChange={(e) => handleOTPInput(i, e.target.value)}
+                    onKeyDown={(e) => handleOTPKeyDown(i, e)}
+                    onPaste={(e) => {
+                      e.preventDefault();
+                      const pasted = e.clipboardData.getData("text").replace(/\D/g, "");
+                      handleOTPInput(i, pasted);
+                    }}
+                    autoFocus={i === 0}
+                    style={{
+                      width: "48px",
+                      height: "56px",
+                      textAlign: "center",
+                      fontSize: "22px",
+                      fontWeight: 700,
+                      color: "#fff",
+                      background: digit ? "rgba(0,200,255,0.1)" : "#1c1c2e",
+                      border: digit ? "2px solid #00c8ff" : "1px solid #2a2a3e",
+                      borderRadius: "12px",
+                      outline: "none",
+                    }}
+                  />
+                ))}
+              </div>
+
+              <button
+                onClick={handleVerifyOTP}
+                disabled={otpDigits.join("").length !== 6 || loading}
+                style={{
+                  width: "100%",
+                  padding: "16px",
+                  borderRadius: "12px",
+                  fontSize: "15px",
+                  fontWeight: 700,
+                  background: otpDigits.join("").length === 6 && !loading ? "#00c8ff" : "#2a2a3e",
+                  color: otpDigits.join("").length === 6 && !loading ? "#000" : "#555",
+                  border: "none",
+                  cursor: otpDigits.join("").length === 6 && !loading ? "pointer" : "not-allowed",
+                }}
+              >
+                {loading ? text.verifying : text.confirmButton}
+              </button>
+
+              <div style={{ textAlign: "center", marginTop: "24px" }}>
+                <p style={{ fontSize: "13px", color: "#555" }}>
+                  {text.noCodeReceived}{" "}
+                  {resendCooldown > 0 ? (
+                    <span>{text.resendIn} {resendCooldown}s</span>
+                  ) : (
+                    <button
+                      onClick={handleResendOTP}
+                      style={{ background: "none", border: "none", color: "#00c8ff", cursor: "pointer", fontSize: "13px", fontWeight: 500, padding: 0 }}
+                    >
+                      {text.resend}
+                    </button>
+                  )}
+                </p>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

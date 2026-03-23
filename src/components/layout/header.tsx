@@ -120,27 +120,39 @@ export function Header() {
                 )}
               </div>
             ) : (
-              /* Logged Out */
-              <>
-                {/* Login: icon-only on mobile, text on desktop */}
+              /* Logged Out - Both buttons on mobile and desktop */
+              <div className="flex items-center gap-2">
                 <button
                   onClick={() => openModal("login")}
-                  className="btn-ghost text-[13px] font-semibold uppercase tracking-wide"
+                  style={{
+                    background: "transparent",
+                    border: "1px solid rgba(255,255,255,0.2)",
+                    borderRadius: "20px",
+                    padding: "8px 18px",
+                    fontSize: "13px",
+                    fontWeight: 600,
+                    color: "#fff",
+                    cursor: "pointer",
+                  }}
                 >
-                  <svg className="w-5 h-5 md:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
-                    <path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                  </svg>
-                  <span className="hidden md:inline">{text.login}</span>
+                  {text.login}
                 </button>
-                {/* Register: shorter text on mobile */}
                 <button
                   onClick={() => openModal("register")}
-                  className="btn btn-primary text-[13px] px-3 py-1.5 md:px-4 md:py-2"
+                  style={{
+                    background: "#00c8ff",
+                    border: "none",
+                    borderRadius: "20px",
+                    padding: "8px 18px",
+                    fontSize: "13px",
+                    fontWeight: 700,
+                    color: "#000",
+                    cursor: "pointer",
+                  }}
                 >
-                  <span className="md:hidden">{text.start}</span>
-                  <span className="hidden md:inline">{text.register}</span>
+                  {text.register}
                 </button>
-              </>
+              </div>
             )}
           </div>
         </div>
