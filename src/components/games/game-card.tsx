@@ -95,7 +95,7 @@ export function GameCard({
           </h3>
           <div className="flex items-center justify-between">
             <span className="text-[#ff6b00] font-bold text-xs">{text.from} {minBet}€</span>
-            <span className="text-[9px] text-white/60 font-medium uppercase tracking-wide">1v1</span>
+            <span className="text-[9px] text-white/60 font-medium uppercase tracking-wide">1 vs. 1</span>
           </div>
         </div>
       </div>

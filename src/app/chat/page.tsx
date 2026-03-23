@@ -51,7 +51,7 @@ const initialMessages: Message[] = [
   {
     id: 2,
     author: "SnakeGod",
-    content: "wer will 1v1 Snake? Einsatz 5€",
+    content: "wer will 1 vs. 1 Snake? Einsatz 5€",
     timestamp: new Date(Date.now() - 1000 * 60 * 12),
     type: "normal",
   },

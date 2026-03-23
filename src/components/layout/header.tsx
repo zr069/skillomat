@@ -1,12 +1,82 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams, useRouter } from "next/navigation";
 import { MobileSidebar } from "./sidebar";
 import { useAuthModal } from "@/context/auth-modal-context";
 import { useAuth } from "@/context/auth-context";
 import { useLang } from "@/context/language-context";
 import { t } from "@/lib/translations";
+
+// Mode Switcher Component (wrapped in Suspense for SSR)
+function ModeSwitcher() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const mode = searchParams.get("mode") || "1vs1";
+
+  const setMode = (newMode: "1vs1" | "turnier") => {
+    if (newMode === "1vs1") {
+      router.push("/");
+    } else {
+      router.push("/?mode=turnier");
+    }
+  };
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        gap: "4px",
+        background: "#0b1828",
+        borderRadius: "10px",
+        padding: "4px",
+        marginLeft: "12px",
+      }}
+    >
+      <button
+        onClick={() => setMode("1vs1")}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+          padding: "6px 12px",
+          borderRadius: "7px",
+          border: "none",
+          cursor: "pointer",
+          background: mode !== "turnier" ? "#1e3a5f" : "transparent",
+          color: mode !== "turnier" ? "#00c8ff" : "#6b8aaa",
+          fontWeight: 700,
+          fontSize: "13px",
+          letterSpacing: "0.5px",
+        }}
+      >
+        <span>⚔️</span>
+        <span className="hidden sm:inline">1 vs. 1</span>
+      </button>
+      <button
+        onClick={() => setMode("turnier")}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+          padding: "6px 12px",
+          borderRadius: "7px",
+          border: "none",
+          cursor: "pointer",
+          background: mode === "turnier" ? "#1e3a5f" : "transparent",
+          color: mode === "turnier" ? "#00c8ff" : "#6b8aaa",
+          fontWeight: 700,
+          fontSize: "13px",
+          letterSpacing: "0.5px",
+        }}
+      >
+        <span>🏆</span>
+        <span className="hidden sm:inline">Turnier</span>
+      </button>
+    </div>
+  );
+}
 
 export function Header() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -41,6 +111,11 @@ export function Header() {
                 SKILLOMAT
               </span>
             </Link>
+
+            {/* Mode Switcher - 1 vs. 1 | Turnier */}
+            <Suspense fallback={<div style={{ width: "140px" }} />}>
+              <ModeSwitcher />
+            </Suspense>
           </div>
 
           {/* Right Side */}

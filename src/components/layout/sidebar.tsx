@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { useSidebar } from "@/context/sidebar-context";
 import { useLang, Language } from "@/context/language-context";
@@ -34,6 +34,78 @@ const bottomNavItems = [
   { id: "support", icon: "headphones", labelKey: "support" as const, href: "/support" },
   { id: "language", icon: "globe", labelKey: "language" as const, href: "#language" },
 ];
+
+// Mode switcher for expanded sidebar
+function SidebarModeSwitcher() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const { toggleSidebar } = useSidebar();
+  const currentMode = searchParams.get("mode") || "1vs1";
+
+  const handleModeClick = (mode: "1vs1" | "turnier") => {
+    if (mode === "1vs1") {
+      router.push("/");
+    } else {
+      router.push("/?mode=turnier");
+    }
+    toggleSidebar();
+  };
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        gap: "4px",
+        background: "#070f1a",
+        borderRadius: "10px",
+        padding: "4px",
+        margin: "12px 8px 20px",
+        width: "calc(100% - 16px)",
+      }}
+    >
+      <button
+        onClick={() => handleModeClick("1vs1")}
+        style={{
+          flex: 1,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "8px",
+          padding: "10px",
+          borderRadius: "7px",
+          border: "none",
+          cursor: "pointer",
+          background: currentMode !== "turnier" ? "#1e3a5f" : "transparent",
+          color: currentMode !== "turnier" ? "#00c8ff" : "#6b8aaa",
+          fontWeight: 700,
+          fontSize: "13px",
+        }}
+      >
+        ⚔️ 1 vs. 1
+      </button>
+      <button
+        onClick={() => handleModeClick("turnier")}
+        style={{
+          flex: 1,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "8px",
+          padding: "10px",
+          borderRadius: "7px",
+          border: "none",
+          cursor: "pointer",
+          background: currentMode === "turnier" ? "#1e3a5f" : "transparent",
+          color: currentMode === "turnier" ? "#00c8ff" : "#6b8aaa",
+          fontWeight: 700,
+          fontSize: "13px",
+        }}
+      >
+        🏆 Turnier
+      </button>
+    </div>
+  );
+}
 
 function NavIcon({ name }: { name: string }) {
   const icons: Record<string, React.ReactElement> = {
@@ -222,6 +294,13 @@ export function Sidebar() {
           <path d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
+
+      {/* Mode Switcher - only when expanded */}
+      {isExpanded && (
+        <Suspense fallback={null}>
+          <SidebarModeSwitcher />
+        </Suspense>
+      )}
 
       {/* Main Navigation */}
       <nav className="flex-1 flex flex-col gap-1 w-full" style={{ paddingTop: "16px" }}>
@@ -464,6 +543,77 @@ export function Sidebar() {
   );
 }
 
+// Mode switcher for mobile sidebar
+function MobileModeSwitcher({ onClose }: { onClose: () => void }) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const currentMode = searchParams.get("mode") || "1vs1";
+
+  const handleModeClick = (mode: "1vs1" | "turnier") => {
+    if (mode === "1vs1") {
+      router.push("/");
+    } else {
+      router.push("/?mode=turnier");
+    }
+    onClose();
+  };
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        gap: "4px",
+        background: "#070f1a",
+        borderRadius: "10px",
+        padding: "4px",
+        marginBottom: "20px",
+        width: "100%",
+      }}
+    >
+      <button
+        onClick={() => handleModeClick("1vs1")}
+        style={{
+          flex: 1,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "8px",
+          padding: "12px",
+          borderRadius: "7px",
+          border: "none",
+          cursor: "pointer",
+          background: currentMode !== "turnier" ? "#1e3a5f" : "transparent",
+          color: currentMode !== "turnier" ? "#00c8ff" : "#6b8aaa",
+          fontWeight: 700,
+          fontSize: "14px",
+        }}
+      >
+        ⚔️ 1 vs. 1
+      </button>
+      <button
+        onClick={() => handleModeClick("turnier")}
+        style={{
+          flex: 1,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "8px",
+          padding: "12px",
+          borderRadius: "7px",
+          border: "none",
+          cursor: "pointer",
+          background: currentMode === "turnier" ? "#1e3a5f" : "transparent",
+          color: currentMode === "turnier" ? "#00c8ff" : "#6b8aaa",
+          fontWeight: 700,
+          fontSize: "14px",
+        }}
+      >
+        🏆 Turnier
+      </button>
+    </div>
+  );
+}
+
 // Mobile Sidebar (overlay)
 export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const pathname = usePathname();
@@ -547,11 +697,16 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
         </button>
 
         {/* Logo */}
-        <div style={{ marginBottom: "32px" }}>
+        <div style={{ marginBottom: "16px" }}>
           <span className="font-barlow-condensed" style={{ fontSize: "22px", fontWeight: 900, color: "#fff", letterSpacing: "2px" }}>
             SKILLOMAT
           </span>
         </div>
+
+        {/* Mode Switcher */}
+        <Suspense fallback={null}>
+          <MobileModeSwitcher onClose={onClose} />
+        </Suspense>
 
         {/* Navigation */}
         <nav style={{ display: "flex", flexDirection: "column", gap: "4px" }}>

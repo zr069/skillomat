@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { GAMES, GameCategory } from "@/lib/games";
 import { GameIllustration } from "@/components/games/game-illustrations";
 import { useLang, Language } from "@/context/language-context";
@@ -12,8 +13,8 @@ import { t } from "@/lib/translations";
 const slides = [
   {
     src: "/slider/slide1.png",
-    title: "1v1 Duelle",
-    titleEn: "1v1 Duels",
+    title: "1 vs. 1 Duelle",
+    titleEn: "1 vs. 1 Duels",
     sub: "Spiel gegen echte Gegner",
     subEn: "Play against real opponents",
   },
@@ -40,7 +41,7 @@ const slides = [
   },
 ];
 
-type TabId = "alle" | "hot" | "neu" | "beliebt" | "schnell" | "aim" | "puzzle" | "speed" | "top" | "turniere";
+type TabId = "alle" | "hot" | "neu" | "beliebt" | "schnell" | "aim" | "puzzle" | "speed" | "top";
 
 // Mock winner data for ticker
 const recentWinners = [
@@ -54,21 +55,26 @@ const recentWinners = [
   { id: 8, game: "Click Master", gameId: "click-master", username: "ClickQueen", amount: 28.90 },
 ];
 
-// Mock tournament data
+// Mock tournament data with more details
 const tournaments = [
-  { id: 1, name: "Snake Championship", game: "snake-pro", prizePool: 500, participants: 32, startsIn: "2h 30m" },
-  { id: 2, name: "Aim Masters Cup", game: "aim-arena", prizePool: 250, participants: 16, startsIn: "45m" },
-  { id: 3, name: "Speed Typing League", game: "type-duel", prizePool: 150, participants: 64, startsIn: "1h 15m" },
-  { id: 4, name: "Puzzle Pro Series", game: "puzzle-clash", prizePool: 300, participants: 24, startsIn: "3h" },
+  { id: 1, name: "Snake Championship", gameId: "snake-pro", prize: "500€", players: 28, maxPlayers: 32, date: "Heute 20:00 Uhr", live: true },
+  { id: 2, name: "Aim Masters Cup", gameId: "aim-arena", prize: "250€", players: 14, maxPlayers: 16, date: "Heute 21:30 Uhr", live: true },
+  { id: 3, name: "Speed Typing League", gameId: "type-duel", prize: "150€", players: 45, maxPlayers: 64, date: "Morgen 18:00 Uhr", live: false },
+  { id: 4, name: "Puzzle Pro Series", gameId: "puzzle-clash", prize: "300€", players: 20, maxPlayers: 24, date: "Morgen 19:00 Uhr", live: false },
+  { id: 5, name: "Click Speed Masters", gameId: "click-master", prize: "200€", players: 8, maxPlayers: 16, date: "Heute 22:00 Uhr", live: true },
+  { id: 6, name: "Memory Blitz Turnier", gameId: "memory-blitz", prize: "175€", players: 12, maxPlayers: 32, date: "Morgen 20:00 Uhr", live: false },
 ];
 
 interface LobbyPageProps {
-  defaultCategory?: GameCategory | "top" | "turniere";
+  defaultCategory?: GameCategory | "top";
 }
 
-export function LobbyPage({ defaultCategory }: LobbyPageProps) {
+// Wrapper component to handle Suspense for useSearchParams
+function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
   const { lang } = useLang();
   const text = t[lang];
+  const searchParams = useSearchParams();
+  const mode = searchParams.get("mode") || "1vs1";
 
   // Map defaultCategory to TabId
   const getInitialTab = (): TabId => {
@@ -77,7 +83,6 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
     if (defaultCategory === "puzzle") return "puzzle";
     if (defaultCategory === "speed") return "speed";
     if (defaultCategory === "top") return "top";
-    if (defaultCategory === "turniere") return "turniere";
     return "alle";
   };
 
@@ -101,14 +106,13 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
     }
   };
 
-  // Tabs with translated labels
+  // Tabs with translated labels (Turniere removed - now in header mode switcher)
   const tabs: { id: TabId; label: string }[] = [
     { id: "alle", label: text.all },
     { id: "hot", label: text.hot },
     { id: "neu", label: text.new },
     { id: "beliebt", label: text.popular },
     { id: "schnell", label: text.fast },
-    { id: "turniere", label: text.tournaments },
   ];
 
   // Filter games based on activeTab
@@ -134,8 +138,6 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
         return games.filter(g => g.category === "speed");
       case "top":
         return games.sort((a, b) => b.onlinePlayers - a.onlinePlayers).slice(0, 8);
-      case "turniere":
-        return []; // Turniere shows tournament cards, not games
       default:
         return games;
     }
@@ -160,7 +162,6 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
       case "puzzle": return text.puzzleGames;
       case "speed": return text.speedGames;
       case "top": return text.topGames;
-      case "turniere": return text.activeTournaments;
       default: return text.allGames;
     }
   };
@@ -176,6 +177,203 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
     }
   };
 
+  // Turnier Mode Content
+  if (mode === "turnier") {
+    return (
+      <div className="min-h-screen pb-8">
+        {/* Turnier Hero Banner */}
+        <div
+          style={{
+            background: "linear-gradient(135deg, #0b1828 0%, #1a2f4a 100%)",
+            borderBottom: "1px solid #1e3a5f",
+            padding: "32px 16px",
+          }}
+        >
+          <div className="max-w-[1400px] mx-auto">
+            <div className="flex items-center gap-4 mb-2">
+              <span style={{ fontSize: "32px" }}>🏆</span>
+              <h1
+                style={{
+                  fontSize: "28px",
+                  fontWeight: 900,
+                  color: "#fff",
+                  letterSpacing: "1px",
+                }}
+                className="font-barlow-condensed"
+              >
+                SKILLOMAT TURNIERE
+              </h1>
+            </div>
+            <p style={{ color: "#6b8aaa", fontSize: "14px" }}>
+              {lang === "de"
+                ? "Tritt gegen andere Spieler an und gewinne Preise!"
+                : "Compete against other players and win prizes!"}
+            </p>
+          </div>
+        </div>
+
+        {/* Tournament Grid */}
+        <div style={{ padding: "24px 16px" }} className="max-w-[1400px] mx-auto">
+          <h2
+            style={{
+              fontSize: "20px",
+              fontWeight: 900,
+              color: "#fff",
+              marginBottom: "24px",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+            }}
+          >
+            <span>🏆</span> {lang === "de" ? "Aktuelle Turniere" : "Active Tournaments"}
+          </h2>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+              gap: "16px",
+            }}
+          >
+            {tournaments.map((tournament) => (
+              <div
+                key={tournament.id}
+                style={{
+                  background: "#0b1828",
+                  border: "1px solid #1e3a5f",
+                  borderRadius: "14px",
+                  overflow: "hidden",
+                }}
+              >
+                {/* Game Illustration */}
+                <div style={{ height: "140px", position: "relative", background: "#1a2f4a" }}>
+                  <GameIllustration gameId={tournament.gameId} />
+                  {tournament.live && (
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "12px",
+                        left: "12px",
+                        background: "#ff6b00",
+                        borderRadius: "6px",
+                        padding: "4px 10px",
+                        fontSize: "11px",
+                        fontWeight: 700,
+                        color: "#fff",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "4px",
+                      }}
+                    >
+                      <span
+                        style={{
+                          width: "6px",
+                          height: "6px",
+                          background: "#fff",
+                          borderRadius: "50%",
+                          animation: "pulse 1s infinite",
+                        }}
+                      />
+                      LIVE
+                    </div>
+                  )}
+                </div>
+
+                {/* Info */}
+                <div style={{ padding: "16px" }}>
+                  <div
+                    style={{
+                      fontSize: "16px",
+                      fontWeight: 900,
+                      color: "#fff",
+                      marginBottom: "4px",
+                    }}
+                  >
+                    {tournament.name}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "12px",
+                      color: "#6b8aaa",
+                      marginBottom: "16px",
+                    }}
+                  >
+                    {tournament.date}
+                  </div>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      marginBottom: "16px",
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: "11px", color: "#6b8aaa", textTransform: "uppercase" }}>
+                        {lang === "de" ? "Preisgeld" : "Prize"}
+                      </div>
+                      <div style={{ fontSize: "20px", fontWeight: 900, color: "#00c8ff" }}>
+                        {tournament.prize}
+                      </div>
+                    </div>
+                    <div style={{ textAlign: "right" }}>
+                      <div style={{ fontSize: "11px", color: "#6b8aaa", textTransform: "uppercase" }}>
+                        {lang === "de" ? "Teilnehmer" : "Players"}
+                      </div>
+                      <div style={{ fontSize: "16px", fontWeight: 700, color: "#fff" }}>
+                        {tournament.players}/{tournament.maxPlayers}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Progress Bar */}
+                  <div
+                    style={{
+                      background: "#1e3a5f",
+                      borderRadius: "4px",
+                      height: "4px",
+                      marginBottom: "16px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        background: "#00c8ff",
+                        borderRadius: "4px",
+                        height: "4px",
+                        width: `${(tournament.players / tournament.maxPlayers) * 100}%`,
+                      }}
+                    />
+                  </div>
+
+                  <button
+                    style={{
+                      width: "100%",
+                      padding: "12px",
+                      background: "linear-gradient(135deg, #0055ff, #00c8ff)",
+                      border: "none",
+                      borderRadius: "10px",
+                      color: "#fff",
+                      fontWeight: 700,
+                      fontSize: "14px",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "8px",
+                    }}
+                  >
+                    {lang === "de" ? "ANMELDEN" : "JOIN"} →
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 1 vs. 1 Mode Content (default)
   return (
     <div className="min-h-screen pb-8">
       {/* Hero Banner - Promo Card + Image Slider */}
@@ -267,106 +465,49 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
               <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
             </svg>
             {getTabTitle()}
-            {activeTab !== "turniere" && (
-              <span className="text-[#888] font-normal text-sm ml-2">
-                ({searchFilteredGames.length} {text.gamesCount})
-              </span>
-            )}
+            <span className="text-[#888] font-normal text-sm ml-2">
+              ({searchFilteredGames.length} {text.gamesCount})
+            </span>
           </h2>
         </div>
 
-        {/* Turniere Content */}
-        {activeTab === "turniere" ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-3 md:px-0">
-            {tournaments.map((tournament) => (
-              <div
-                key={tournament.id}
-                className="bg-[#0b1828] border border-[#1a2f4a] rounded-xl overflow-hidden hover:border-[#00c8ff]/30 transition-colors"
-                style={{ width: "100%", boxSizing: "border-box" }}
-              >
-                {/* Mobile: Vertical layout */}
-                <div className="md:hidden">
-                  <div className="w-full h-[120px] bg-[#1a2f4a] flex items-center justify-center">
-                    <div className="w-20 h-20">
-                      <GameIllustration gameId={tournament.game} />
-                    </div>
-                  </div>
-                  <div className="p-4">
-                    <h3 className="font-bold text-white text-base mb-2">{tournament.name}</h3>
-                    <div className="flex items-center gap-1 mb-2">
-                      <svg className="w-5 h-5 text-[#ffd700]" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                      </svg>
-                      <span className="text-[#ffd700] font-bold text-lg">{tournament.prizePool}€</span>
-                    </div>
-                    <div className="flex items-center justify-between text-sm text-[#888] mb-3">
-                      <span>{tournament.participants} Spieler</span>
-                      <span>{text.startsIn}: {tournament.startsIn}</span>
-                    </div>
-                    <button className="btn btn-primary w-full text-sm py-2">
-                      {text.join}
-                    </button>
-                  </div>
-                </div>
+        {/* Games Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
+          {searchFilteredGames.map((game) => (
+            <GameCard key={game.id} game={game} text={text} getBadgeLabel={getBadgeLabel} />
+          ))}
+          {searchFilteredGames.length === 0 && (
+            <div className="col-span-full text-center py-12 text-[#666]">
+              {text.noGamesFound}
+            </div>
+          )}
+        </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-                {/* Desktop: Horizontal layout */}
-                <div className="hidden md:block p-4">
-                  <div className="flex items-start gap-4">
-                    <div className="w-16 h-16 rounded-lg overflow-hidden bg-[#1a2f4a] flex items-center justify-center flex-shrink-0">
-                      <div className="w-12 h-12">
-                        <GameIllustration gameId={tournament.game} />
-                      </div>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-white truncate">{tournament.name}</h3>
-                      <div className="flex items-center gap-4 mt-2 text-sm">
-                        <div className="flex items-center gap-1">
-                          <svg className="w-4 h-4 text-[#ffd700]" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                          </svg>
-                          <span className="text-[#ffd700] font-bold">{tournament.prizePool}€</span>
-                        </div>
-                        <div className="flex items-center gap-1 text-[#888]">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                            <circle cx="9" cy="7" r="4"/>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                          </svg>
-                          <span>{tournament.participants}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-right flex-shrink-0">
-                      <div className="text-xs text-[#888]">{text.startsIn}</div>
-                      <div className="text-[#00c8ff] font-bold">{tournament.startsIn}</div>
-                    </div>
-                  </div>
-                  <div className="mt-4 flex gap-2">
-                    <button className="btn btn-primary flex-1 text-sm py-2">
-                      {text.join}
-                    </button>
-                    <button className="btn btn-secondary flex-1 text-sm py-2">
-                      {text.details}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          /* Games Grid */
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
-            {searchFilteredGames.map((game) => (
-              <GameCard key={game.id} game={game} text={text} getBadgeLabel={getBadgeLabel} />
-            ))}
-            {searchFilteredGames.length === 0 && (
-              <div className="col-span-full text-center py-12 text-[#666]">
-                {text.noGamesFound}
-              </div>
-            )}
-          </div>
-        )}
+// Export wrapper with Suspense for SSR compatibility
+export function LobbyPage({ defaultCategory }: LobbyPageProps) {
+  return (
+    <Suspense fallback={<LobbyPageSkeleton />}>
+      <LobbyPageContent defaultCategory={defaultCategory} />
+    </Suspense>
+  );
+}
+
+// Loading skeleton
+function LobbyPageSkeleton() {
+  return (
+    <div className="min-h-screen pb-8">
+      <div style={{ height: "280px", background: "#0b1828" }} className="animate-pulse" />
+      <div style={{ height: "60px", background: "#0e1e35" }} className="border-b border-[#1a2f4a]" />
+      <div className="max-w-[1400px] mx-auto px-3 py-8">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
+          {[...Array(16)].map((_, i) => (
+            <div key={i} className="aspect-square rounded-xl bg-[#0b1828] animate-pulse" />
+          ))}
         </div>
       </div>
     </div>

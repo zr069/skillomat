@@ -1,5 +1,5 @@
-import { LobbyPage } from "@/components/lobby/lobby-page";
+import { redirect } from "next/navigation";
 
 export default function TurnierePage() {
-  return <LobbyPage defaultCategory="turniere" />;
+  redirect("/?mode=turnier");
 }
