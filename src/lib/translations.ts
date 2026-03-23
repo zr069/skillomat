@@ -243,6 +243,739 @@ export const t = {
     error: "Error",
     success: "Success",
   },
+  fr: {
+    // Navigation
+    games: "Jeux",
+    aim: "Aim",
+    puzzle: "Puzzle",
+    speed: "Vitesse",
+    topPlayers: "Meilleurs joueurs",
+    tournaments: "Tournois",
+    chat: "Chat",
+    vip: "VIP",
+    rules: "Règles",
+    support: "Support",
+    language: "Langue",
+
+    // Header
+    login: "Connexion",
+    register: "S'inscrire",
+    start: "Démarrer",
+    balance: "Solde",
+    wallet: "Portefeuille",
+    logout: "Déconnexion",
+
+    // Home / Lobby
+    heroTitle: "DUELS SKILLOMAT",
+    heroSub: "1v1 Skill Gaming - Le meilleur gagne!",
+    fastPayouts: "Paiements rapides",
+    startPlaying: "COMMENCER",
+    tournamentsTitle: "TOURNOIS 1V1",
+    tournamentsSub: "Affrontez d'autres joueurs et gagnez des prix!",
+    startTournament: "Démarrer un tournoi",
+    setYourBet: "Définir votre mise",
+    startEarning: "Commencer à gagner",
+    playNow: "JOUER",
+
+    // Tabs
+    all: "Tous",
+    hot: "Hot",
+    new: "Nouveau",
+    popular: "Populaire",
+    fast: "Rapide",
+
+    // Search
+    searchGame: "Rechercher...",
+
+    // Winner Ticker
+    recentWinners: "Derniers gagnants",
+
+    // Section Titles
+    allGames: "Tous les jeux",
+    hotGames: "Jeux populaires",
+    newGames: "Nouveaux jeux",
+    popularGames: "Jeux les plus populaires",
+    fastGames: "Jeux rapides",
+    aimGames: "Jeux Aim",
+    puzzleGames: "Jeux Puzzle",
+    speedGames: "Jeux Vitesse",
+    topGames: "Top jeux",
+    activeTournaments: "Tournois actifs",
+    gamesCount: "Jeux",
+
+    // Game Card
+    from: "Dès",
+    online: "en ligne",
+    comingSoon: "Bientôt",
+    exclusive: "Exclusif",
+    top: "Top",
+
+    // Tournament Card
+    startsIn: "Commence dans",
+    join: "REJOINDRE",
+    details: "DÉTAILS",
+
+    // No Results
+    noGamesFound: "Aucun jeu trouvé",
+
+    // Auth Modal
+    welcomeBack: "Bon retour",
+    createAccount: "Créer un compte",
+    verifyEmail: "Vérifier l'email",
+    enterCredentials: "Entrez vos identifiants.",
+    playRealOpponents: "Jouez contre de vrais adversaires. Gagnez de l'argent réel.",
+    codeSentTo: "Nous avons envoyé un code à 6 chiffres à",
+    sent: ".",
+    email: "E-mail",
+    emailPlaceholder: "nom@exemple.fr",
+    password: "Mot de passe",
+    passwordPlaceholder: "Min. 8 caractères",
+    username: "Nom d'utilisateur",
+    usernamePlaceholder: "votre_nom",
+    forgotPassword: "Mot de passe oublié?",
+    loggingIn: "CONNEXION...",
+    loginButton: "CONNEXION",
+    registering: "INSCRIPTION...",
+    registerButton: "S'INSCRIRE",
+    verifying: "VÉRIFICATION...",
+    confirmButton: "CONFIRMER",
+    noCodeReceived: "Pas reçu de code?",
+    resendIn: "Renvoyer dans",
+    resend: "Renvoyer",
+    codeSent: "Nouveau code envoyé",
+    errorSendingCode: "Erreur d'envoi du code",
+    or: "ou",
+    noAccount: "Pas encore de compte?",
+    hasAccount: "Déjà un compte?",
+    registerLink: "S'inscrire",
+    loginLink: "Connexion",
+    acceptTerms: "J'ai 18+ ans et j'accepte les",
+    termsLink: "CGV",
+    and: "et",
+    privacyLink: "Politique de confidentialité",
+    errorOccurred: "Une erreur est survenue",
+
+    // Footer
+    terms: "CGV",
+    privacy: "Confidentialité",
+    imprint: "Mentions légales",
+
+    // Misc
+    loading: "Chargement...",
+    error: "Erreur",
+    success: "Succès",
+  },
+  it: {
+    // Navigation
+    games: "Giochi",
+    aim: "Aim",
+    puzzle: "Puzzle",
+    speed: "Velocità",
+    topPlayers: "Top giocatori",
+    tournaments: "Tornei",
+    chat: "Chat",
+    vip: "VIP",
+    rules: "Regole",
+    support: "Supporto",
+    language: "Lingua",
+
+    // Header
+    login: "Accedi",
+    register: "Registrati",
+    start: "Inizia",
+    balance: "Saldo",
+    wallet: "Portafoglio",
+    logout: "Esci",
+
+    // Home / Lobby
+    heroTitle: "DUELLI SKILLOMAT",
+    heroSub: "1v1 Skill Gaming - Il migliore vince!",
+    fastPayouts: "Pagamenti veloci",
+    startPlaying: "INIZIA",
+    tournamentsTitle: "TORNEI 1V1",
+    tournamentsSub: "Sfida altri giocatori e vinci premi!",
+    startTournament: "Inizia torneo",
+    setYourBet: "Imposta la scommessa",
+    startEarning: "Inizia a guadagnare",
+    playNow: "GIOCA ORA",
+
+    // Tabs
+    all: "Tutti",
+    hot: "Hot",
+    new: "Nuovo",
+    popular: "Popolare",
+    fast: "Veloce",
+
+    // Search
+    searchGame: "Cerca giochi...",
+
+    // Winner Ticker
+    recentWinners: "Ultimi vincitori",
+
+    // Section Titles
+    allGames: "Tutti i giochi",
+    hotGames: "Giochi hot",
+    newGames: "Nuovi giochi",
+    popularGames: "Giochi più popolari",
+    fastGames: "Giochi veloci",
+    aimGames: "Giochi Aim",
+    puzzleGames: "Giochi Puzzle",
+    speedGames: "Giochi Velocità",
+    topGames: "Top giochi",
+    activeTournaments: "Tornei attivi",
+    gamesCount: "Giochi",
+
+    // Game Card
+    from: "Da",
+    online: "online",
+    comingSoon: "Prossimamente",
+    exclusive: "Esclusivo",
+    top: "Top",
+
+    // Tournament Card
+    startsIn: "Inizia tra",
+    join: "UNISCITI",
+    details: "DETTAGLI",
+
+    // No Results
+    noGamesFound: "Nessun gioco trovato",
+
+    // Auth Modal
+    welcomeBack: "Bentornato",
+    createAccount: "Crea account",
+    verifyEmail: "Verifica email",
+    enterCredentials: "Inserisci le tue credenziali.",
+    playRealOpponents: "Gioca contro avversari reali. Vinci soldi veri.",
+    codeSentTo: "Abbiamo inviato un codice a 6 cifre a",
+    sent: ".",
+    email: "Email",
+    emailPlaceholder: "nome@esempio.it",
+    password: "Password",
+    passwordPlaceholder: "Min. 8 caratteri",
+    username: "Nome utente",
+    usernamePlaceholder: "tuo_nome",
+    forgotPassword: "Password dimenticata?",
+    loggingIn: "ACCESSO...",
+    loginButton: "ACCEDI",
+    registering: "REGISTRAZIONE...",
+    registerButton: "REGISTRATI",
+    verifying: "VERIFICA...",
+    confirmButton: "CONFERMA",
+    noCodeReceived: "Non hai ricevuto il codice?",
+    resendIn: "Reinvia tra",
+    resend: "Reinvia",
+    codeSent: "Nuovo codice inviato",
+    errorSendingCode: "Errore invio codice",
+    or: "o",
+    noAccount: "Non hai un account?",
+    hasAccount: "Hai già un account?",
+    registerLink: "Registrati",
+    loginLink: "Accedi",
+    acceptTerms: "Ho 18+ anni e accetto i",
+    termsLink: "Termini",
+    and: "e",
+    privacyLink: "Privacy",
+    errorOccurred: "Si è verificato un errore",
+
+    // Footer
+    terms: "Termini",
+    privacy: "Privacy",
+    imprint: "Note legali",
+
+    // Misc
+    loading: "Caricamento...",
+    error: "Errore",
+    success: "Successo",
+  },
+  es: {
+    // Navigation
+    games: "Juegos",
+    aim: "Aim",
+    puzzle: "Puzzle",
+    speed: "Velocidad",
+    topPlayers: "Mejores jugadores",
+    tournaments: "Torneos",
+    chat: "Chat",
+    vip: "VIP",
+    rules: "Reglas",
+    support: "Soporte",
+    language: "Idioma",
+
+    // Header
+    login: "Iniciar sesión",
+    register: "Registrarse",
+    start: "Iniciar",
+    balance: "Saldo",
+    wallet: "Cartera",
+    logout: "Cerrar sesión",
+
+    // Home / Lobby
+    heroTitle: "DUELOS SKILLOMAT",
+    heroSub: "1v1 Skill Gaming - ¡El mejor gana!",
+    fastPayouts: "Pagos rápidos",
+    startPlaying: "EMPEZAR",
+    tournamentsTitle: "TORNEOS 1V1",
+    tournamentsSub: "¡Compite contra otros y gana premios!",
+    startTournament: "Iniciar torneo",
+    setYourBet: "Establece tu apuesta",
+    startEarning: "Empieza a ganar",
+    playNow: "JUGAR AHORA",
+
+    // Tabs
+    all: "Todos",
+    hot: "Hot",
+    new: "Nuevo",
+    popular: "Popular",
+    fast: "Rápido",
+
+    // Search
+    searchGame: "Buscar juegos...",
+
+    // Winner Ticker
+    recentWinners: "Últimos ganadores",
+
+    // Section Titles
+    allGames: "Todos los juegos",
+    hotGames: "Juegos hot",
+    newGames: "Nuevos juegos",
+    popularGames: "Juegos más populares",
+    fastGames: "Juegos rápidos",
+    aimGames: "Juegos Aim",
+    puzzleGames: "Juegos Puzzle",
+    speedGames: "Juegos Velocidad",
+    topGames: "Top juegos",
+    activeTournaments: "Torneos activos",
+    gamesCount: "Juegos",
+
+    // Game Card
+    from: "Desde",
+    online: "en línea",
+    comingSoon: "Próximamente",
+    exclusive: "Exclusivo",
+    top: "Top",
+
+    // Tournament Card
+    startsIn: "Comienza en",
+    join: "UNIRSE",
+    details: "DETALLES",
+
+    // No Results
+    noGamesFound: "No se encontraron juegos",
+
+    // Auth Modal
+    welcomeBack: "Bienvenido de vuelta",
+    createAccount: "Crear cuenta",
+    verifyEmail: "Verificar email",
+    enterCredentials: "Introduce tus credenciales.",
+    playRealOpponents: "Juega contra oponentes reales. Gana dinero real.",
+    codeSentTo: "Hemos enviado un código de 6 dígitos a",
+    sent: ".",
+    email: "Correo",
+    emailPlaceholder: "nombre@ejemplo.es",
+    password: "Contraseña",
+    passwordPlaceholder: "Mín. 8 caracteres",
+    username: "Usuario",
+    usernamePlaceholder: "tu_nombre",
+    forgotPassword: "¿Olvidaste tu contraseña?",
+    loggingIn: "INICIANDO...",
+    loginButton: "INICIAR SESIÓN",
+    registering: "REGISTRANDO...",
+    registerButton: "REGISTRARSE",
+    verifying: "VERIFICANDO...",
+    confirmButton: "CONFIRMAR",
+    noCodeReceived: "¿No recibiste el código?",
+    resendIn: "Reenviar en",
+    resend: "Reenviar",
+    codeSent: "Nuevo código enviado",
+    errorSendingCode: "Error al enviar código",
+    or: "o",
+    noAccount: "¿Sin cuenta?",
+    hasAccount: "¿Ya tienes cuenta?",
+    registerLink: "Registrarse",
+    loginLink: "Iniciar sesión",
+    acceptTerms: "Tengo 18+ años y acepto los",
+    termsLink: "Términos",
+    and: "y",
+    privacyLink: "Privacidad",
+    errorOccurred: "Ha ocurrido un error",
+
+    // Footer
+    terms: "Términos",
+    privacy: "Privacidad",
+    imprint: "Aviso legal",
+
+    // Misc
+    loading: "Cargando...",
+    error: "Error",
+    success: "Éxito",
+  },
+  nl: {
+    // Navigation
+    games: "Spellen",
+    aim: "Aim",
+    puzzle: "Puzzel",
+    speed: "Snelheid",
+    topPlayers: "Top spelers",
+    tournaments: "Toernooien",
+    chat: "Chat",
+    vip: "VIP",
+    rules: "Regels",
+    support: "Support",
+    language: "Taal",
+
+    // Header
+    login: "Inloggen",
+    register: "Registreren",
+    start: "Start",
+    balance: "Saldo",
+    wallet: "Portemonnee",
+    logout: "Uitloggen",
+
+    // Home / Lobby
+    heroTitle: "SKILLOMAT DUELS",
+    heroSub: "1v1 Skill Gaming - De beste wint!",
+    fastPayouts: "Snelle uitbetalingen",
+    startPlaying: "BEGIN NU",
+    tournamentsTitle: "1V1 TOERNOOIEN",
+    tournamentsSub: "Strijd tegen anderen en win prijzen!",
+    startTournament: "Start toernooi",
+    setYourBet: "Stel je inzet in",
+    startEarning: "Begin met verdienen",
+    playNow: "SPEEL NU",
+
+    // Tabs
+    all: "Alle",
+    hot: "Hot",
+    new: "Nieuw",
+    popular: "Populair",
+    fast: "Snel",
+
+    // Search
+    searchGame: "Zoek spellen...",
+
+    // Winner Ticker
+    recentWinners: "Laatste winnaars",
+
+    // Section Titles
+    allGames: "Alle spellen",
+    hotGames: "Hot spellen",
+    newGames: "Nieuwe spellen",
+    popularGames: "Meest populaire spellen",
+    fastGames: "Snelle spellen",
+    aimGames: "Aim spellen",
+    puzzleGames: "Puzzel spellen",
+    speedGames: "Snelheid spellen",
+    topGames: "Top spellen",
+    activeTournaments: "Actieve toernooien",
+    gamesCount: "Spellen",
+
+    // Game Card
+    from: "Vanaf",
+    online: "online",
+    comingSoon: "Binnenkort",
+    exclusive: "Exclusief",
+    top: "Top",
+
+    // Tournament Card
+    startsIn: "Start over",
+    join: "DEELNEMEN",
+    details: "DETAILS",
+
+    // No Results
+    noGamesFound: "Geen spellen gevonden",
+
+    // Auth Modal
+    welcomeBack: "Welkom terug",
+    createAccount: "Account aanmaken",
+    verifyEmail: "Email verifiëren",
+    enterCredentials: "Voer je gegevens in.",
+    playRealOpponents: "Speel tegen echte tegenstanders. Win echt geld.",
+    codeSentTo: "We hebben een 6-cijferige code gestuurd naar",
+    sent: ".",
+    email: "E-mail",
+    emailPlaceholder: "naam@voorbeeld.nl",
+    password: "Wachtwoord",
+    passwordPlaceholder: "Min. 8 tekens",
+    username: "Gebruikersnaam",
+    usernamePlaceholder: "jouw_naam",
+    forgotPassword: "Wachtwoord vergeten?",
+    loggingIn: "INLOGGEN...",
+    loginButton: "INLOGGEN",
+    registering: "REGISTREREN...",
+    registerButton: "REGISTREREN",
+    verifying: "VERIFIËREN...",
+    confirmButton: "BEVESTIGEN",
+    noCodeReceived: "Geen code ontvangen?",
+    resendIn: "Opnieuw versturen in",
+    resend: "Opnieuw versturen",
+    codeSent: "Nieuwe code verstuurd",
+    errorSendingCode: "Fout bij versturen code",
+    or: "of",
+    noAccount: "Nog geen account?",
+    hasAccount: "Al een account?",
+    registerLink: "Registreren",
+    loginLink: "Inloggen",
+    acceptTerms: "Ik ben 18+ en accepteer de",
+    termsLink: "Voorwaarden",
+    and: "en",
+    privacyLink: "Privacybeleid",
+    errorOccurred: "Er is een fout opgetreden",
+
+    // Footer
+    terms: "Voorwaarden",
+    privacy: "Privacy",
+    imprint: "Colofon",
+
+    // Misc
+    loading: "Laden...",
+    error: "Fout",
+    success: "Succes",
+  },
+  pl: {
+    // Navigation
+    games: "Gry",
+    aim: "Aim",
+    puzzle: "Puzzle",
+    speed: "Szybkość",
+    topPlayers: "Najlepsi gracze",
+    tournaments: "Turnieje",
+    chat: "Chat",
+    vip: "VIP",
+    rules: "Zasady",
+    support: "Wsparcie",
+    language: "Język",
+
+    // Header
+    login: "Zaloguj się",
+    register: "Zarejestruj się",
+    start: "Start",
+    balance: "Saldo",
+    wallet: "Portfel",
+    logout: "Wyloguj się",
+
+    // Home / Lobby
+    heroTitle: "POJEDYNKI SKILLOMAT",
+    heroSub: "1v1 Skill Gaming - Lepszy wygrywa!",
+    fastPayouts: "Szybkie wypłaty",
+    startPlaying: "ZACZNIJ GRAĆ",
+    tournamentsTitle: "TURNIEJE 1V1",
+    tournamentsSub: "Rywalizuj z innymi i wygrywaj nagrody!",
+    startTournament: "Rozpocznij turniej",
+    setYourBet: "Ustaw zakład",
+    startEarning: "Zacznij zarabiać",
+    playNow: "GRAJ TERAZ",
+
+    // Tabs
+    all: "Wszystkie",
+    hot: "Hot",
+    new: "Nowe",
+    popular: "Popularne",
+    fast: "Szybkie",
+
+    // Search
+    searchGame: "Szukaj gier...",
+
+    // Winner Ticker
+    recentWinners: "Ostatni zwycięzcy",
+
+    // Section Titles
+    allGames: "Wszystkie gry",
+    hotGames: "Gorące gry",
+    newGames: "Nowe gry",
+    popularGames: "Najpopularniejsze gry",
+    fastGames: "Szybkie gry",
+    aimGames: "Gry Aim",
+    puzzleGames: "Gry Puzzle",
+    speedGames: "Gry Szybkość",
+    topGames: "Top gry",
+    activeTournaments: "Aktywne turnieje",
+    gamesCount: "Gry",
+
+    // Game Card
+    from: "Od",
+    online: "online",
+    comingSoon: "Wkrótce",
+    exclusive: "Ekskluzywne",
+    top: "Top",
+
+    // Tournament Card
+    startsIn: "Zaczyna się za",
+    join: "DOŁĄCZ",
+    details: "SZCZEGÓŁY",
+
+    // No Results
+    noGamesFound: "Nie znaleziono gier",
+
+    // Auth Modal
+    welcomeBack: "Witaj z powrotem",
+    createAccount: "Utwórz konto",
+    verifyEmail: "Zweryfikuj email",
+    enterCredentials: "Wprowadź swoje dane.",
+    playRealOpponents: "Graj przeciwko prawdziwym przeciwnikom. Wygrywaj prawdziwe pieniądze.",
+    codeSentTo: "Wysłaliśmy 6-cyfrowy kod na",
+    sent: ".",
+    email: "E-mail",
+    emailPlaceholder: "nazwa@przyklad.pl",
+    password: "Hasło",
+    passwordPlaceholder: "Min. 8 znaków",
+    username: "Nazwa użytkownika",
+    usernamePlaceholder: "twoja_nazwa",
+    forgotPassword: "Zapomniałeś hasła?",
+    loggingIn: "LOGOWANIE...",
+    loginButton: "ZALOGUJ SIĘ",
+    registering: "REJESTRACJA...",
+    registerButton: "ZAREJESTRUJ SIĘ",
+    verifying: "WERYFIKACJA...",
+    confirmButton: "POTWIERDŹ",
+    noCodeReceived: "Nie otrzymałeś kodu?",
+    resendIn: "Wyślij ponownie za",
+    resend: "Wyślij ponownie",
+    codeSent: "Nowy kod wysłany",
+    errorSendingCode: "Błąd wysyłania kodu",
+    or: "lub",
+    noAccount: "Nie masz konta?",
+    hasAccount: "Masz już konto?",
+    registerLink: "Zarejestruj się",
+    loginLink: "Zaloguj się",
+    acceptTerms: "Mam 18+ lat i akceptuję",
+    termsLink: "Regulamin",
+    and: "i",
+    privacyLink: "Politykę prywatności",
+    errorOccurred: "Wystąpił błąd",
+
+    // Footer
+    terms: "Regulamin",
+    privacy: "Prywatność",
+    imprint: "Impressum",
+
+    // Misc
+    loading: "Ładowanie...",
+    error: "Błąd",
+    success: "Sukces",
+  },
+  sv: {
+    // Navigation
+    games: "Spel",
+    aim: "Aim",
+    puzzle: "Pussel",
+    speed: "Hastighet",
+    topPlayers: "Toppspelare",
+    tournaments: "Turneringar",
+    chat: "Chatt",
+    vip: "VIP",
+    rules: "Regler",
+    support: "Support",
+    language: "Språk",
+
+    // Header
+    login: "Logga in",
+    register: "Registrera",
+    start: "Starta",
+    balance: "Saldo",
+    wallet: "Plånbok",
+    logout: "Logga ut",
+
+    // Home / Lobby
+    heroTitle: "SKILLOMAT DUELLER",
+    heroSub: "1v1 Skill Gaming - Den bästa vinner!",
+    fastPayouts: "Snabba utbetalningar",
+    startPlaying: "BÖRJA SPELA",
+    tournamentsTitle: "1V1 TURNERINGAR",
+    tournamentsSub: "Tävla mot andra och vinn priser!",
+    startTournament: "Starta turnering",
+    setYourBet: "Ställ in din insats",
+    startEarning: "Börja tjäna",
+    playNow: "SPELA NU",
+
+    // Tabs
+    all: "Alla",
+    hot: "Hot",
+    new: "Nytt",
+    popular: "Populärt",
+    fast: "Snabbt",
+
+    // Search
+    searchGame: "Sök spel...",
+
+    // Winner Ticker
+    recentWinners: "Senaste vinnare",
+
+    // Section Titles
+    allGames: "Alla spel",
+    hotGames: "Heta spel",
+    newGames: "Nya spel",
+    popularGames: "Mest populära spel",
+    fastGames: "Snabba spel",
+    aimGames: "Aim spel",
+    puzzleGames: "Pussel spel",
+    speedGames: "Hastighet spel",
+    topGames: "Topp spel",
+    activeTournaments: "Aktiva turneringar",
+    gamesCount: "Spel",
+
+    // Game Card
+    from: "Från",
+    online: "online",
+    comingSoon: "Kommer snart",
+    exclusive: "Exklusivt",
+    top: "Topp",
+
+    // Tournament Card
+    startsIn: "Startar om",
+    join: "GÅ MED",
+    details: "DETALJER",
+
+    // No Results
+    noGamesFound: "Inga spel hittades",
+
+    // Auth Modal
+    welcomeBack: "Välkommen tillbaka",
+    createAccount: "Skapa konto",
+    verifyEmail: "Verifiera email",
+    enterCredentials: "Ange dina uppgifter.",
+    playRealOpponents: "Spela mot riktiga motståndare. Vinn riktiga pengar.",
+    codeSentTo: "Vi har skickat en 6-siffrig kod till",
+    sent: ".",
+    email: "E-post",
+    emailPlaceholder: "namn@exempel.se",
+    password: "Lösenord",
+    passwordPlaceholder: "Min. 8 tecken",
+    username: "Användarnamn",
+    usernamePlaceholder: "ditt_namn",
+    forgotPassword: "Glömt lösenord?",
+    loggingIn: "LOGGAR IN...",
+    loginButton: "LOGGA IN",
+    registering: "REGISTRERAR...",
+    registerButton: "REGISTRERA",
+    verifying: "VERIFIERAR...",
+    confirmButton: "BEKRÄFTA",
+    noCodeReceived: "Fick du ingen kod?",
+    resendIn: "Skicka igen om",
+    resend: "Skicka igen",
+    codeSent: "Ny kod skickad",
+    errorSendingCode: "Fel vid sändning av kod",
+    or: "eller",
+    noAccount: "Inget konto?",
+    hasAccount: "Har du redan ett konto?",
+    registerLink: "Registrera",
+    loginLink: "Logga in",
+    acceptTerms: "Jag är 18+ och accepterar",
+    termsLink: "Villkor",
+    and: "och",
+    privacyLink: "Integritetspolicy",
+    errorOccurred: "Ett fel uppstod",
+
+    // Footer
+    terms: "Villkor",
+    privacy: "Integritet",
+    imprint: "Impressum",
+
+    // Misc
+    loading: "Laddar...",
+    error: "Fel",
+    success: "Lyckades",
+  },
 } as const;
 
+export type Language = keyof typeof t;
 export type TranslationKey = keyof typeof t.de;

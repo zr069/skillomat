@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { GAMES, GameCategory } from "@/lib/games";
 import { GameIllustration } from "@/components/games/game-illustrations";
-import { useLang } from "@/context/language-context";
+import { useLang, Language } from "@/context/language-context";
 import { t } from "@/lib/translations";
 
 // Slider data
@@ -83,6 +83,23 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
 
   const [activeTab, setActiveTab] = useState<TabId>(getInitialTab());
   const [searchQuery, setSearchQuery] = useState("");
+  const tickerRef = useRef<HTMLDivElement>(null);
+
+  // Handle tab click with scroll on mobile
+  const handleTabClick = (tabId: TabId) => {
+    setActiveTab(tabId);
+    // Only scroll on mobile
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      setTimeout(() => {
+        const tabBar = document.getElementById("tab-bar");
+        if (tabBar) {
+          const headerHeight = 64;
+          const top = tabBar.getBoundingClientRect().top + window.scrollY - headerHeight;
+          window.scrollTo({ top, behavior: "smooth" });
+        }
+      }, 50);
+    }
+  };
 
   // Tabs with translated labels
   const tabs: { id: TabId; label: string }[] = [
@@ -165,14 +182,14 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
       <HeroSection lang={lang} text={text} />
 
       {/* Tab Bar with Search */}
-      <section className="border-b border-[#1a2f4a]" style={{ marginTop: "8px" }}>
-        <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4">
+      <section id="tab-bar" className="border-b border-[#1a2f4a]" style={{ marginTop: "8px" }}>
+        <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4 px-3 md:px-0">
           {/* Tabs */}
           <div className="flex overflow-x-auto scroll-x">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => handleTabClick(tab.id)}
                 className={`px-4 py-3 text-sm font-semibold whitespace-nowrap transition-colors ${
                   activeTab === tab.id
                     ? "text-white border-b-2 border-[#00c8ff]"
@@ -209,13 +226,16 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
 
       {/* Winner Ticker */}
       <section style={{ paddingTop: "20px", paddingBottom: "20px" }} className="border-b border-[#1a2f4a] overflow-hidden">
-        <div className="max-w-[1400px] mx-auto flex items-center gap-3" style={{ marginBottom: "16px" }}>
+        <div className="max-w-[1400px] mx-auto flex items-center gap-3 px-3 md:px-0" style={{ marginBottom: "16px" }}>
           <span className="w-2 h-2 bg-[#22c55e] rounded-full animate-pulse" />
           <span className="text-sm font-semibold text-[#888]">{text.recentWinners}</span>
         </div>
 
         <div className="relative">
-          <div className="flex gap-3 animate-scroll-left">
+          <div
+            ref={tickerRef}
+            className="flex gap-3 animate-scroll-left winner-ticker"
+          >
             {/* Duplicate for seamless loop */}
             {[...recentWinners, ...recentWinners].map((winner, index) => (
               <div key={`${winner.id}-${index}`} className="winner-card">
@@ -257,50 +277,79 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
 
         {/* Turniere Content */}
         {activeTab === "turniere" ? (
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-3 md:px-0">
             {tournaments.map((tournament) => (
               <div
                 key={tournament.id}
-                className="bg-[#0b1828] border border-[#1a2f4a] rounded-xl p-4 hover:border-[#00c8ff]/30 transition-colors"
+                className="bg-[#0b1828] border border-[#1a2f4a] rounded-xl overflow-hidden hover:border-[#00c8ff]/30 transition-colors"
+                style={{ width: "100%", boxSizing: "border-box" }}
               >
-                <div className="flex items-start gap-4">
-                  <div className="w-16 h-16 rounded-lg overflow-hidden bg-[#1a2f4a] flex items-center justify-center flex-shrink-0">
-                    <div className="w-12 h-12">
+                {/* Mobile: Vertical layout */}
+                <div className="md:hidden">
+                  <div className="w-full h-[120px] bg-[#1a2f4a] flex items-center justify-center">
+                    <div className="w-20 h-20">
                       <GameIllustration gameId={tournament.game} />
                     </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-white truncate">{tournament.name}</h3>
-                    <div className="flex items-center gap-4 mt-2 text-sm">
-                      <div className="flex items-center gap-1">
-                        <svg className="w-4 h-4 text-[#ffd700]" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                        </svg>
-                        <span className="text-[#ffd700] font-bold">{tournament.prizePool}€</span>
-                      </div>
-                      <div className="flex items-center gap-1 text-[#888]">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-                          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                          <circle cx="9" cy="7" r="4"/>
-                          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                        </svg>
-                        <span>{tournament.participants}</span>
-                      </div>
+                  <div className="p-4">
+                    <h3 className="font-bold text-white text-base mb-2">{tournament.name}</h3>
+                    <div className="flex items-center gap-1 mb-2">
+                      <svg className="w-5 h-5 text-[#ffd700]" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                      </svg>
+                      <span className="text-[#ffd700] font-bold text-lg">{tournament.prizePool}€</span>
                     </div>
-                  </div>
-                  <div className="text-right flex-shrink-0">
-                    <div className="text-xs text-[#888]">{text.startsIn}</div>
-                    <div className="text-[#00c8ff] font-bold">{tournament.startsIn}</div>
+                    <div className="flex items-center justify-between text-sm text-[#888] mb-3">
+                      <span>{tournament.participants} Spieler</span>
+                      <span>{text.startsIn}: {tournament.startsIn}</span>
+                    </div>
+                    <button className="btn btn-primary w-full text-sm py-2">
+                      {text.join}
+                    </button>
                   </div>
                 </div>
-                <div className="mt-4 flex gap-2">
-                  <button className="btn btn-primary flex-1 text-sm py-2">
-                    {text.join}
-                  </button>
-                  <button className="btn btn-secondary flex-1 text-sm py-2">
-                    {text.details}
-                  </button>
+
+                {/* Desktop: Horizontal layout */}
+                <div className="hidden md:block p-4">
+                  <div className="flex items-start gap-4">
+                    <div className="w-16 h-16 rounded-lg overflow-hidden bg-[#1a2f4a] flex items-center justify-center flex-shrink-0">
+                      <div className="w-12 h-12">
+                        <GameIllustration gameId={tournament.game} />
+                      </div>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-bold text-white truncate">{tournament.name}</h3>
+                      <div className="flex items-center gap-4 mt-2 text-sm">
+                        <div className="flex items-center gap-1">
+                          <svg className="w-4 h-4 text-[#ffd700]" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                          </svg>
+                          <span className="text-[#ffd700] font-bold">{tournament.prizePool}€</span>
+                        </div>
+                        <div className="flex items-center gap-1 text-[#888]">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                          </svg>
+                          <span>{tournament.participants}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <div className="text-xs text-[#888]">{text.startsIn}</div>
+                      <div className="text-[#00c8ff] font-bold">{tournament.startsIn}</div>
+                    </div>
+                  </div>
+                  <div className="mt-4 flex gap-2">
+                    <button className="btn btn-primary flex-1 text-sm py-2">
+                      {text.join}
+                    </button>
+                    <button className="btn btn-secondary flex-1 text-sm py-2">
+                      {text.details}
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -325,7 +374,7 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
 }
 
 // Hero Section Component with Slider
-function HeroSection({ lang, text }: { lang: "de" | "en"; text: (typeof t)[keyof typeof t] }) {
+function HeroSection({ lang, text }: { lang: Language; text: (typeof t)[keyof typeof t] }) {
   // Desktop: pairs (0-1), Mobile: single slides (0-3)
   const [currentPair, setCurrentPair] = useState(0);
   const [currentSlide, setCurrentSlide] = useState(0);

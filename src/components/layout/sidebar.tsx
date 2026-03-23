@@ -5,8 +5,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { useSidebar } from "@/context/sidebar-context";
-import { useLang } from "@/context/language-context";
+import { useLang, Language } from "@/context/language-context";
 import { t } from "@/lib/translations";
+
+const languages: { code: Language; flag: string; name: string }[] = [
+  { code: "de", flag: "🇩🇪", name: "Deutsch" },
+  { code: "en", flag: "🇬🇧", name: "English" },
+  { code: "fr", flag: "🇫🇷", name: "Français" },
+  { code: "it", flag: "🇮🇹", name: "Italiano" },
+  { code: "es", flag: "🇪🇸", name: "Español" },
+  { code: "nl", flag: "🇳🇱", name: "Nederlands" },
+  { code: "pl", flag: "🇵🇱", name: "Polski" },
+  { code: "sv", flag: "🇸🇪", name: "Svenska" },
+];
 
 const mainNavItems = [
   { id: "games", icon: "gamepad", labelKey: "games" as const, href: "/" },
@@ -114,6 +125,8 @@ export function Sidebar() {
   const [activeItem, setActiveItem] = useState<string | null>(null);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const [tooltipTop, setTooltipTop] = useState(0);
+  const [showLangPicker, setShowLangPicker] = useState(false);
+  const langPickerRef = useRef<HTMLDivElement>(null);
   const { isExpanded, toggleSidebar } = useSidebar();
   const { lang, setLang } = useLang();
 
@@ -125,9 +138,27 @@ export function Sidebar() {
     }
   }, [pathname]);
 
+  // Close language picker when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (langPickerRef.current && !langPickerRef.current.contains(e.target as Node)) {
+        setShowLangPicker(false);
+      }
+    };
+    if (showLangPicker) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showLangPicker]);
+
   const handleLanguageClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    setLang(lang === "de" ? "en" : "de");
+    setShowLangPicker(!showLangPicker);
+  };
+
+  const selectLanguage = (code: Language) => {
+    setLang(code);
+    setShowLangPicker(false);
   };
 
   const handleMouseEnter = (id: string, e: React.MouseEvent) => {
@@ -286,44 +317,104 @@ export function Sidebar() {
           const displayLabel = isLanguageItem ? `${label} (${lang.toUpperCase()})` : label;
 
           if (isLanguageItem) {
+            const currentLangData = languages.find(l => l.code === lang);
             return (
-              <button
-                key={item.id}
-                onClick={handleLanguageClick}
-                onMouseEnter={(e) => handleMouseEnter(item.id, e)}
-                onMouseLeave={handleMouseLeave}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "12px",
-                  padding: isExpanded ? "12px 20px" : "12px 0",
-                  justifyContent: isExpanded ? "flex-start" : "center",
-                  color: "#8aa4c0",
-                  background: "transparent",
-                  border: "none",
-                  borderRadius: "8px",
-                  margin: "0 8px",
-                  transition: "all 0.15s",
-                  cursor: "pointer",
-                  width: isExpanded ? "calc(100% - 16px)" : "auto",
-                }}
-              >
-                <span style={{ flexShrink: 0 }}>
-                  <NavIcon name={item.icon} />
-                </span>
-                {isExpanded ? (
-                  <span
+              <div key={item.id} style={{ position: "relative" }} ref={langPickerRef}>
+                <button
+                  onClick={handleLanguageClick}
+                  onMouseEnter={(e) => handleMouseEnter(item.id, e)}
+                  onMouseLeave={handleMouseLeave}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    padding: isExpanded ? "12px 20px" : "12px 0",
+                    justifyContent: isExpanded ? "flex-start" : "center",
+                    color: "#8aa4c0",
+                    background: showLangPicker ? "rgba(0, 200, 255, 0.1)" : "transparent",
+                    border: "none",
+                    borderRadius: "8px",
+                    margin: "0 8px",
+                    transition: "all 0.15s",
+                    cursor: "pointer",
+                    width: isExpanded ? "calc(100% - 16px)" : "auto",
+                  }}
+                >
+                  <span style={{ flexShrink: 0, fontSize: "18px" }}>
+                    {currentLangData?.flag}
+                  </span>
+                  {isExpanded ? (
+                    <span
+                      style={{
+                        fontSize: "14px",
+                        fontWeight: 600,
+                        color: "#8aa4c0",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {currentLangData?.name}
+                    </span>
+                  ) : null}
+                </button>
+
+                {/* Language Picker Popup */}
+                {showLangPicker && (
+                  <div
                     style={{
-                      fontSize: "14px",
-                      fontWeight: 600,
-                      color: "#8aa4c0",
-                      whiteSpace: "nowrap",
+                      position: "absolute",
+                      left: isExpanded ? "0" : "80px",
+                      bottom: "100%",
+                      marginBottom: "8px",
+                      background: "#0b1828",
+                      border: "1px solid #1a2f4a",
+                      borderRadius: "12px",
+                      padding: "12px",
+                      boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
+                      zIndex: 9999,
+                      minWidth: "200px",
                     }}
                   >
-                    {displayLabel}
-                  </span>
-                ) : null}
-              </button>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(4, 1fr)",
+                        gap: "8px",
+                      }}
+                    >
+                      {languages.map((l) => (
+                        <button
+                          key={l.code}
+                          onClick={() => selectLanguage(l.code)}
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            gap: "4px",
+                            padding: "10px 8px",
+                            borderRadius: "8px",
+                            background: lang === l.code ? "rgba(0, 200, 255, 0.15)" : "transparent",
+                            border: lang === l.code ? "1px solid #00c8ff" : "1px solid transparent",
+                            cursor: "pointer",
+                            transition: "all 0.15s",
+                          }}
+                        >
+                          <span style={{ fontSize: "24px" }}>{l.flag}</span>
+                          <span
+                            style={{
+                              fontSize: "10px",
+                              fontWeight: 600,
+                              color: lang === l.code ? "#00c8ff" : "#8aa4c0",
+                              textTransform: "uppercase",
+                            }}
+                          >
+                            {l.code}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             );
           }
 
@@ -378,6 +469,7 @@ export function Sidebar() {
 export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const pathname = usePathname();
   const [activeItem, setActiveItem] = useState<string | null>(null);
+  const [showLangPicker, setShowLangPicker] = useState(false);
   const { lang, setLang } = useLang();
 
   // Set active item based on pathname
@@ -400,13 +492,25 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
     };
   }, [isOpen]);
 
+  // Reset language picker when sidebar closes
+  useEffect(() => {
+    if (!isOpen) {
+      setShowLangPicker(false);
+    }
+  }, [isOpen]);
+
   const handleItemClick = (itemId: string) => {
     setActiveItem(itemId);
     onClose();
   };
 
   const handleLanguageClick = () => {
-    setLang(lang === "de" ? "en" : "de");
+    setShowLangPicker(!showLangPicker);
+  };
+
+  const selectLanguage = (code: Language) => {
+    setLang(code);
+    setShowLangPicker(false);
   };
 
   return (
@@ -510,26 +614,88 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
             const isLanguageItem = item.id === "language";
 
             if (isLanguageItem) {
+              const currentLangData = languages.find(l => l.code === lang);
               return (
-                <button
-                  key={item.id}
-                  onClick={handleLanguageClick}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "14px",
-                    padding: "14px 16px",
-                    borderRadius: "12px",
-                    color: "#888",
-                    background: "transparent",
-                    border: "none",
-                    cursor: "pointer",
-                    textAlign: "left",
-                  }}
-                >
-                  <NavIcon name={item.icon} />
-                  <span style={{ fontWeight: 600, fontSize: "15px" }}>{label} ({lang.toUpperCase()})</span>
-                </button>
+                <div key={item.id}>
+                  <button
+                    onClick={handleLanguageClick}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "14px",
+                      padding: "14px 16px",
+                      borderRadius: "12px",
+                      color: showLangPicker ? "#00c8ff" : "#888",
+                      background: showLangPicker ? "rgba(0, 200, 255, 0.1)" : "transparent",
+                      border: "none",
+                      cursor: "pointer",
+                      textAlign: "left",
+                      width: "100%",
+                    }}
+                  >
+                    <span style={{ fontSize: "20px" }}>{currentLangData?.flag}</span>
+                    <span style={{ fontWeight: 600, fontSize: "15px" }}>{currentLangData?.name}</span>
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      strokeWidth="2"
+                      style={{
+                        marginLeft: "auto",
+                        transform: showLangPicker ? "rotate(180deg)" : "rotate(0deg)",
+                        transition: "transform 0.2s",
+                      }}
+                    >
+                      <path d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+
+                  {/* Language Grid */}
+                  {showLangPicker && (
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(4, 1fr)",
+                        gap: "8px",
+                        padding: "12px 8px",
+                        marginTop: "8px",
+                        background: "rgba(0,0,0,0.2)",
+                        borderRadius: "12px",
+                      }}
+                    >
+                      {languages.map((l) => (
+                        <button
+                          key={l.code}
+                          onClick={() => selectLanguage(l.code)}
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            gap: "4px",
+                            padding: "10px 6px",
+                            borderRadius: "8px",
+                            background: lang === l.code ? "rgba(0, 200, 255, 0.15)" : "transparent",
+                            border: lang === l.code ? "1px solid #00c8ff" : "1px solid transparent",
+                            cursor: "pointer",
+                          }}
+                        >
+                          <span style={{ fontSize: "24px" }}>{l.flag}</span>
+                          <span
+                            style={{
+                              fontSize: "10px",
+                              fontWeight: 600,
+                              color: lang === l.code ? "#00c8ff" : "#888",
+                              textTransform: "uppercase",
+                            }}
+                          >
+                            {l.code}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               );
             }
 

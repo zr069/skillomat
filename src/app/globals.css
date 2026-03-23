@@ -250,8 +250,18 @@ a {
   animation: scroll-left 30s linear infinite;
 }
 
-.animate-scroll-left:hover {
-  animation-play-state: paused;
+/* Desktop: pause on hover */
+@media (min-width: 768px) {
+  .animate-scroll-left:hover {
+    animation-play-state: paused;
+  }
+}
+
+/* Mobile: faster ticker, no pause on hover */
+@media (max-width: 767px) {
+  .winner-ticker {
+    animation-duration: 15s !important;
+  }
 }
 
 /* ============================================
