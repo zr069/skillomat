@@ -278,6 +278,11 @@ a {
   50% { box-shadow: 0 0 40px var(--color-primary-glow); }
 }
 
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }

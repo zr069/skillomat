@@ -1,46 +1,173 @@
 "use client";
 
 import React, { Suspense } from "react";
-import Link from "next/link";
-import { usePathname, useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { useSidebar } from "@/context/sidebar-context";
 import { useLang, Language } from "@/context/language-context";
 import { t } from "@/lib/translations";
 
-const languages: { code: Language; flag: string; name: string }[] = [
-  { code: "de", flag: "🇩🇪", name: "Deutsch" },
-  { code: "en", flag: "🇬🇧", name: "English" },
-  { code: "fr", flag: "🇫🇷", name: "Français" },
-  { code: "it", flag: "🇮🇹", name: "Italiano" },
-  { code: "es", flag: "🇪🇸", name: "Español" },
-  { code: "nl", flag: "🇳🇱", name: "Nederlands" },
-  { code: "pl", flag: "🇵🇱", name: "Polski" },
-  { code: "sv", flag: "🇸🇪", name: "Svenska" },
+// Language options (no flag emojis - using text labels)
+const languages: { code: Language | "be"; label: string; name: string }[] = [
+  { code: "de", label: "DE", name: "Deutsch" },
+  { code: "en", label: "EN", name: "English" },
+  { code: "fr", label: "FR", name: "Français" },
+  { code: "it", label: "IT", name: "Italiano" },
+  { code: "es", label: "ES", name: "Español" },
+  { code: "nl", label: "NL", name: "Nederlands" },
+  { code: "pl", label: "PL", name: "Polski" },
+  { code: "sv", label: "SV", name: "Svenska" },
+  { code: "be", label: "BE", name: "België" },
 ];
 
-const mainNavItems = [
-  { id: "games", icon: "gamepad", labelKey: "games" as const, href: "/" },
-  { id: "aim", icon: "target", labelKey: "aim" as const, href: "/aim" },
-  { id: "puzzle", icon: "puzzle", labelKey: "puzzle" as const, href: "/puzzle" },
-  { id: "speed", icon: "zap", labelKey: "speed" as const, href: "/speed" },
-  { id: "top", icon: "star", labelKey: "topPlayers" as const, href: "/top" },
-  { id: "tournaments", icon: "trophy", labelKey: "tournaments" as const, href: "/turniere" },
-  { id: "chat", icon: "chat", labelKey: "chat" as const, href: "/chat" },
+// 1vs1 Mode Navigation Items
+const navItems1vs1 = [
+  { id: "spiele", icon: "spiele", label: "Alle Spiele", href: "/" },
+  { id: "aim", icon: "aim", label: "Aim Games", href: "/aim" },
+  { id: "puzzle", icon: "puzzle", label: "Puzzle", href: "/puzzle" },
+  { id: "speed", icon: "speed", label: "Speed", href: "/speed" },
+  { id: "top", icon: "top", label: "Top Spieler", href: "/top" },
+  { id: "chat", icon: "chat", label: "Chat", href: "/chat" },
 ];
 
+// Tournament Mode Navigation Items
+const navItemsTurnier = [
+  { id: "alle", icon: "trophy", label: "Alle Turniere", href: "/?mode=turnier" },
+  { id: "live", icon: "live", label: "Laufend", href: "/?mode=turnier&filter=live" },
+  { id: "open", icon: "clipboard", label: "Anmeldung offen", href: "/?mode=turnier&filter=open" },
+  { id: "upcoming", icon: "clock", label: "Demnächst", href: "/?mode=turnier&filter=upcoming" },
+  { id: "meine", icon: "person", label: "Meine Turniere", href: "/?mode=turnier&filter=mine" },
+  { id: "rangliste", icon: "rangliste", label: "Rangliste", href: "/?mode=turnier&filter=ranking" },
+  { id: "regeln", icon: "regeln", label: "Regeln", href: "/regeln" },
+  { id: "support", icon: "support", label: "Support", href: "/support" },
+];
+
+// Bottom Navigation Items (shared)
 const bottomNavItems = [
-  { id: "rules", icon: "clipboard", labelKey: "rules" as const, href: "/rules" },
-  { id: "support", icon: "headphones", labelKey: "support" as const, href: "/support" },
-  { id: "language", icon: "globe", labelKey: "language" as const, href: "#language" },
+  { id: "regeln", icon: "regeln", label: "Regeln", href: "/regeln" },
+  { id: "support", icon: "support", label: "Support", href: "/support" },
 ];
 
-// Mode switcher for expanded sidebar
+// SVG Icons Component
+function NavIcon({ name }: { name: string }) {
+  const icons: Record<string, React.ReactElement> = {
+    spiele: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <rect x="2" y="3" width="20" height="14" rx="2"/>
+        <path d="M8 21h8M12 17v4"/>
+      </svg>
+    ),
+    aim: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <circle cx="12" cy="12" r="10"/>
+        <circle cx="12" cy="12" r="6"/>
+        <circle cx="12" cy="12" r="2"/>
+      </svg>
+    ),
+    puzzle: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/>
+        <line x1="7" y1="7" x2="7.01" y2="7"/>
+      </svg>
+    ),
+    speed: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+    ),
+    top: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      </svg>
+    ),
+    trophy: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M6 9H4.5a2.5 2.5 0 010-5H6"/>
+        <path d="M18 9h1.5a2.5 2.5 0 000-5H18"/>
+        <path d="M4 22h16"/>
+        <path d="M18 2H6v7a6 6 0 0012 0V2z"/>
+      </svg>
+    ),
+    chat: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+      </svg>
+    ),
+    regeln: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+    ),
+    support: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M3 18v-6a9 9 0 0118 0v6"/>
+        <path d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"/>
+      </svg>
+    ),
+    globe: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="2" y1="12" x2="22" y2="12"/>
+        <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+      </svg>
+    ),
+    rangliste: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <line x1="18" y1="20" x2="18" y2="10"/>
+        <line x1="12" y1="20" x2="12" y2="4"/>
+        <line x1="6" y1="20" x2="6" y2="14"/>
+      </svg>
+    ),
+    live: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <circle cx="12" cy="12" r="10"/>
+        <polygon points="10 8 16 12 10 16 10 8"/>
+      </svg>
+    ),
+    clock: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+    ),
+    person: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+    ),
+    clipboard: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/>
+        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+      </svg>
+    ),
+    swords: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M14.5 17.5L3 6V3h3l11.5 11.5"/>
+        <path d="M13 19l6-6"/>
+        <path d="M16 16l4 4"/>
+        <path d="M19 21l2-2"/>
+        <path d="M9.5 6.5L21 18v3h-3L6.5 9.5"/>
+        <path d="M5 8l6 6"/>
+        <path d="M8 8L4 4"/>
+        <path d="M3 5l2 2"/>
+      </svg>
+    ),
+  };
+
+  return icons[name] || null;
+}
+
+// Mode Switcher Component
 function SidebarModeSwitcher() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { toggleSidebar } = useSidebar();
   const currentMode = searchParams.get("mode") || "1vs1";
+  const [hoveredMode, setHoveredMode] = useState<string | null>(null);
 
   const handleModeClick = (mode: "1vs1" | "turnier") => {
     if (mode === "1vs1") {
@@ -48,7 +175,30 @@ function SidebarModeSwitcher() {
     } else {
       router.push("/?mode=turnier");
     }
-    toggleSidebar();
+    // Sidebar bleibt offen beim Mode-Wechsel
+  };
+
+  const getButtonStyle = (mode: "1vs1" | "turnier") => {
+    const isActive = mode === "turnier" ? currentMode === "turnier" : currentMode !== "turnier";
+    const isHovered = hoveredMode === mode;
+
+    return {
+      flex: 1,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "8px",
+      padding: "10px",
+      borderRadius: "7px",
+      border: "none",
+      cursor: "pointer",
+      background: isActive ? "#1e3a5f" : isHovered ? "rgba(255,255,255,0.1)" : "transparent",
+      color: isActive ? "#00c8ff" : isHovered ? "#fff" : "#6b8aaa",
+      fontWeight: 700,
+      fontSize: "13px",
+      transition: "background 0.15s ease, color 0.15s ease",
+      whiteSpace: "nowrap" as const,
+    };
   };
 
   return (
@@ -61,110 +211,153 @@ function SidebarModeSwitcher() {
         padding: "4px",
         margin: "12px 8px 20px",
         width: "calc(100% - 16px)",
+        whiteSpace: "nowrap",
+        overflow: "hidden",
       }}
     >
       <button
         onClick={() => handleModeClick("1vs1")}
-        style={{
-          flex: 1,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "8px",
-          padding: "10px",
-          borderRadius: "7px",
-          border: "none",
-          cursor: "pointer",
-          background: currentMode !== "turnier" ? "#1e3a5f" : "transparent",
-          color: currentMode !== "turnier" ? "#00c8ff" : "#6b8aaa",
-          fontWeight: 700,
-          fontSize: "13px",
-        }}
+        onMouseEnter={() => setHoveredMode("1vs1")}
+        onMouseLeave={() => setHoveredMode(null)}
+        style={getButtonStyle("1vs1")}
       >
-        ⚔️ 1 vs. 1
+        <NavIcon name="swords" />
+        1 vs. 1
       </button>
       <button
         onClick={() => handleModeClick("turnier")}
-        style={{
-          flex: 1,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "8px",
-          padding: "10px",
-          borderRadius: "7px",
-          border: "none",
-          cursor: "pointer",
-          background: currentMode === "turnier" ? "#1e3a5f" : "transparent",
-          color: currentMode === "turnier" ? "#00c8ff" : "#6b8aaa",
-          fontWeight: 700,
-          fontSize: "13px",
-        }}
+        onMouseEnter={() => setHoveredMode("turnier")}
+        onMouseLeave={() => setHoveredMode(null)}
+        style={getButtonStyle("turnier")}
       >
-        🏆 Turnier
+        <NavIcon name="trophy" />
+        Turnier
       </button>
     </div>
   );
 }
 
-function NavIcon({ name }: { name: string }) {
-  const icons: Record<string, React.ReactElement> = {
-    gamepad: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
-        <path d="M14.25 6.087c0-.355.186-.676.401-.959.221-.29.349-.634.349-1.003 0-1.036-1.007-1.875-2.25-1.875s-2.25.84-2.25 1.875c0 .369.128.713.349 1.003.215.283.401.604.401.959v0a.64.64 0 01-.657.643 48.39 48.39 0 01-4.163-.3c.186 1.613.293 3.25.315 4.907a.656.656 0 01-.658.663v0c-.355 0-.676-.186-.959-.401a1.647 1.647 0 00-1.003-.349c-1.036 0-1.875 1.007-1.875 2.25s.84 2.25 1.875 2.25c.369 0 .713-.128 1.003-.349.283-.215.604-.401.959-.401v0c.31 0 .555.26.532.57a48.039 48.039 0 01-.642 5.056c1.518.19 3.058.309 4.616.354a.64.64 0 00.657-.643v0c0-.355-.186-.676-.401-.959a1.647 1.647 0 01-.349-1.003c0-1.035 1.008-1.875 2.25-1.875 1.243 0 2.25.84 2.25 1.875 0 .369-.128.713-.349 1.003-.215.283-.4.604-.4.959v0c0 .333.277.599.61.58a48.1 48.1 0 005.427-.63 48.05 48.05 0 00.582-4.717.532.532 0 00-.533-.57v0c-.355 0-.676.186-.959.401-.29.221-.634.349-1.003.349-1.035 0-1.875-1.007-1.875-2.25s.84-2.25 1.875-2.25c.37 0 .713.128 1.003.349.283.215.604.401.96.401v0a.656.656 0 00.658-.663 48.422 48.422 0 00-.37-5.36c-1.886.342-3.81.574-5.766.689a.578.578 0 01-.61-.58v0z" />
-      </svg>
-    ),
-    target: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
-        <circle cx="12" cy="12" r="9" />
-        <circle cx="12" cy="12" r="5" />
-        <circle cx="12" cy="12" r="1" fill="currentColor" />
-      </svg>
-    ),
-    puzzle: (
-      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M20 14h-3.5a2.5 2.5 0 010-5H20V4h-5v3.5a2.5 2.5 0 01-5 0V4H4v6h3.5a2.5 2.5 0 010 5H4v5h6v-3.5a2.5 2.5 0 015 0V20h5v-6z"/>
-      </svg>
-    ),
-    zap: (
-      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-      </svg>
-    ),
-    star: (
-      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-      </svg>
-    ),
-    trophy: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
-        <path d="M16.5 18h-9M12 14.25V18M8.25 2.25h7.5v4.5a3.75 3.75 0 11-7.5 0v-4.5zM4.5 2.25h3.75v3a6 6 0 006 6h0M15.75 2.25h3.75v3a3 3 0 01-3 3h0"/>
-        <path d="M8.25 18h7.5v1.5a1.5 1.5 0 01-1.5 1.5h-4.5a1.5 1.5 0 01-1.5-1.5V18z"/>
-      </svg>
-    ),
-    chat: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
-        <path d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/>
-      </svg>
-    ),
-    clipboard: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
-        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
-      </svg>
-    ),
-    headphones: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
-        <path d="M19 14v4a2 2 0 01-2 2h-1a2 2 0 01-2-2v-2a2 2 0 012-2h3zM5 14v4a2 2 0 002 2h1a2 2 0 002-2v-2a2 2 0 00-2-2H5zM5 14V9a7 7 0 0114 0v5"/>
-      </svg>
-    ),
-    globe: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
-        <path d="M12 21a9 9 0 100-18 9 9 0 000 18zM3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 000 18M12.5 3a17 17 0 010 18"/>
-      </svg>
-    ),
+// Desktop Sidebar Navigation Content (mode-aware)
+function DesktopNavContent({
+  isExpanded,
+  showContent,
+  toggleSidebar,
+  onHover,
+  onLeave,
+}: {
+  isExpanded: boolean;
+  showContent: boolean;
+  toggleSidebar: () => void;
+  onHover: (id: string, e: React.MouseEvent) => void;
+  onLeave: () => void;
+}) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const mode = searchParams.get("mode") || "1vs1";
+  const filter = searchParams.get("filter");
+  const activeNavItems = mode === "turnier" ? navItemsTurnier : navItems1vs1;
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  // Active state based on pathname and searchParams
+  const isActive = (item: typeof activeNavItems[0]) => {
+    // For regular path-based items (regeln, support, chat, etc.)
+    if (!item.href.includes("?")) {
+      if (item.href === "/") return pathname === "/" && mode !== "turnier";
+      return pathname === item.href || pathname.startsWith(item.href + "/");
+    }
+
+    // For turnier mode items
+    if (mode === "turnier") {
+      const filterMap: Record<string, string | null> = {
+        alle: null,
+        live: "live",
+        open: "open",
+        upcoming: "upcoming",
+        meine: "mine",
+        rangliste: "ranking",
+      };
+      if (item.id in filterMap) {
+        return filter === filterMap[item.id];
+      }
+    }
+
+    return false;
   };
 
-  return icons[name] || null;
+  const handleNavClick = (item: typeof activeNavItems[0]) => {
+    router.push(item.href);
+    if (isExpanded) {
+      toggleSidebar();
+    }
+  };
+
+  const handleMouseEnter = (item: typeof activeNavItems[0], e: React.MouseEvent) => {
+    setHoveredId(item.id);
+    onHover(item.id, e);
+  };
+
+  const handleMouseLeave = () => {
+    setHoveredId(null);
+    onLeave();
+  };
+
+  return (
+    <>
+      {activeNavItems.map((item) => {
+        const active = isActive(item);
+        const isHovered = hoveredId === item.id;
+
+        return (
+          <button
+            key={item.id}
+            onClick={() => handleNavClick(item)}
+            onMouseEnter={(e) => handleMouseEnter(item, e)}
+            onMouseLeave={handleMouseLeave}
+            style={{
+              position: "relative",
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+              padding: isExpanded ? "10px 12px" : "0",
+              justifyContent: isExpanded ? "flex-start" : "center",
+              background: active ? "rgba(0,200,255,0.1)" : "transparent",
+              color: active
+                ? "#00c8ff"
+                : isHovered
+                ? "rgba(255,255,255,0.45)"
+                : "rgba(255,255,255,0.28)",
+              transition: "color 0.18s ease, background 0.18s ease",
+              borderRadius: "8px",
+              margin: isExpanded ? "0 8px" : "0 auto",
+              border: "none",
+              cursor: "pointer",
+              textAlign: "left",
+              width: isExpanded ? "calc(100% - 16px)" : "44px",
+              height: isExpanded ? "auto" : "44px",
+            }}
+          >
+            <span style={{ flexShrink: 0 }}>
+              <NavIcon name={item.icon} />
+            </span>
+            {isExpanded && (
+              <span
+                style={{
+                  fontSize: "14px",
+                  fontWeight: 600,
+                  whiteSpace: "nowrap",
+                  opacity: showContent ? 1 : 0,
+                  transition: "opacity 0.1s ease",
+                }}
+              >
+                {item.label}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </>
+  );
 }
 
 // Tooltip component for hover state
@@ -175,15 +368,17 @@ function Tooltip({ label, top }: { label: string; top: number }) {
         position: "fixed",
         left: "88px",
         top: `${top}px`,
-        background: "#1a2f4a",
+        background: "#0d1f3c",
         border: "1px solid #1e3a5f",
         borderRadius: "6px",
         padding: "6px 12px",
         fontSize: "13px",
+        fontWeight: 600,
         color: "#fff",
         whiteSpace: "nowrap",
         zIndex: 9999,
         pointerEvents: "none",
+        boxShadow: "0 4px 16px rgba(0,0,0,0.4)",
       }}
     >
       {label}
@@ -193,22 +388,27 @@ function Tooltip({ label, top }: { label: string; top: number }) {
 
 // Desktop Icon Sidebar (fixed left)
 export function Sidebar() {
-  const pathname = usePathname();
-  const [activeItem, setActiveItem] = useState<string | null>(null);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const [tooltipTop, setTooltipTop] = useState(0);
   const [showLangPicker, setShowLangPicker] = useState(false);
+  const [hoveredLang, setHoveredLang] = useState<string | null>(null);
+  const [showContent, setShowContent] = useState(false);
   const langPickerRef = useRef<HTMLDivElement>(null);
   const { isExpanded, toggleSidebar } = useSidebar();
-  const { lang, setLang } = useLang();
+  const { lang, changeLang } = useLang();
+  const router = useRouter();
 
-  // Set active item based on pathname
+  // Delay showing expanded content until sidebar animation completes
   useEffect(() => {
-    const item = mainNavItems.find(i => i.href === pathname);
-    if (item) {
-      setActiveItem(item.id);
+    if (isExpanded) {
+      const timer = setTimeout(() => {
+        setShowContent(true);
+      }, 220); // slightly longer than sidebar animation (200ms)
+      return () => clearTimeout(timer);
+    } else {
+      setShowContent(false);
     }
-  }, [pathname]);
+  }, [isExpanded]);
 
   // Close language picker when clicking outside
   useEffect(() => {
@@ -228,20 +428,20 @@ export function Sidebar() {
     setShowLangPicker(!showLangPicker);
   };
 
-  const selectLanguage = (code: Language) => {
-    setLang(code);
+  const selectLanguage = (code: Language | "be") => {
+    changeLang(code === "be" ? "fr" : code);
     setShowLangPicker(false);
   };
 
-  const handleMouseEnter = (id: string, e: React.MouseEvent) => {
+  const handleMouseEnterTooltip = (id: string, e: React.MouseEvent) => {
     if (!isExpanded) {
       const rect = e.currentTarget.getBoundingClientRect();
-      setTooltipTop(rect.top + rect.height / 2 - 12);
+      setTooltipTop(rect.top + 12);
       setHoveredItem(id);
     }
   };
 
-  const handleMouseLeave = () => {
+  const handleMouseLeaveTooltip = () => {
     setHoveredItem(null);
   };
 
@@ -249,16 +449,27 @@ export function Sidebar() {
   const getHoveredLabel = () => {
     if (!hoveredItem) return "";
 
-    if (hoveredItem === "vip") return t[lang].vip;
     if (hoveredItem === "language") return `${t[lang].language} (${lang.toUpperCase()})`;
 
-    const mainItem = mainNavItems.find(i => i.id === hoveredItem);
-    if (mainItem) return t[lang][mainItem.labelKey];
+    const item1vs1 = navItems1vs1.find(i => i.id === hoveredItem);
+    if (item1vs1) return item1vs1.label;
+
+    const itemTurnier = navItemsTurnier.find(i => i.id === hoveredItem);
+    if (itemTurnier) return itemTurnier.label;
 
     const bottomItem = bottomNavItems.find(i => i.id === hoveredItem);
-    if (bottomItem) return t[lang][bottomItem.labelKey];
+    if (bottomItem) return bottomItem.label;
 
     return "";
+  };
+
+  const currentLangData = languages.find(l => l.code === lang);
+
+  const handleBottomNavClick = (href: string) => {
+    router.push(href);
+    if (isExpanded) {
+      toggleSidebar();
+    }
   };
 
   return (
@@ -271,118 +482,71 @@ export function Sidebar() {
         paddingBottom: "16px",
       }}
     >
-      {/* Hamburger Toggle */}
-      <button
-        onClick={toggleSidebar}
-        style={{
-          background: "transparent",
-          border: "none",
-          color: "#8aa4c0",
-          fontSize: "20px",
-          padding: "16px",
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: isExpanded ? "flex-start" : "center",
-          width: "100%",
-          transition: "color 0.15s",
-        }}
-        onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
-        onMouseLeave={(e) => (e.currentTarget.style.color = "#8aa4c0")}
-      >
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-          <path d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
+      {/* Toggle Button - X when expanded, Hamburger when collapsed */}
+      <div style={{ display: "flex", justifyContent: isExpanded ? "flex-start" : "center", padding: "12px 0" }}>
+        <button
+          onClick={toggleSidebar}
+          onMouseEnter={() => setHoveredItem("hamburger")}
+          onMouseLeave={() => setHoveredItem(null)}
+          style={{
+            background: "transparent",
+            border: "none",
+            cursor: "pointer",
+            padding: "8px",
+            borderRadius: "0",
+            color: hoveredItem === "hamburger"
+              ? "rgba(255,255,255,0.5)"
+              : "rgba(255,255,255,0.35)",
+            transition: "color 0.15s ease",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            marginLeft: isExpanded ? "8px" : "0",
+            marginTop: isExpanded ? "8px" : "0",
+          }}
+        >
+          {isExpanded ? (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          ) : (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          )}
+        </button>
+      </div>
 
       {/* Mode Switcher - only when expanded */}
       {isExpanded && (
-        <Suspense fallback={null}>
-          <SidebarModeSwitcher />
-        </Suspense>
+        <div
+          style={{
+            opacity: showContent ? 1 : 0,
+            transition: "opacity 0.1s ease",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+          }}
+        >
+          <Suspense fallback={null}>
+            <SidebarModeSwitcher />
+          </Suspense>
+        </div>
       )}
 
       {/* Main Navigation */}
       <nav className="flex-1 flex flex-col gap-1 w-full" style={{ paddingTop: "16px" }}>
-        {mainNavItems.map((item) => {
-          const isActive = activeItem === item.id;
-          const label = t[lang][item.labelKey];
-
-          return (
-            <Link
-              key={item.id}
-              href={item.href}
-              onClick={() => setActiveItem(item.id)}
-              onMouseEnter={(e) => handleMouseEnter(item.id, e)}
-              onMouseLeave={handleMouseLeave}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "12px",
-                padding: isExpanded ? "12px 20px" : "12px 0",
-                justifyContent: isExpanded ? "flex-start" : "center",
-                color: isActive ? "#00c8ff" : "#8aa4c0",
-                background: isActive ? "rgba(0, 200, 255, 0.1)" : "transparent",
-                borderRadius: "8px",
-                margin: "0 8px",
-                transition: "all 0.15s",
-                textDecoration: "none",
-              }}
-            >
-              <span style={{ flexShrink: 0 }}>
-                <NavIcon name={item.icon} />
-              </span>
-              {isExpanded ? (
-                <span
-                  style={{
-                    fontSize: "14px",
-                    fontWeight: 600,
-                    color: isActive ? "#00c8ff" : "#8aa4c0",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {label}
-                </span>
-              ) : null}
-            </Link>
-          );
-        })}
-
-        {/* Separator */}
-        <div style={{ width: isExpanded ? "calc(100% - 40px)" : "32px", height: "1px", background: "#1a2f4a", margin: "12px auto" }} />
-
-        {/* VIP Badge */}
-        <Link
-          href="/vip"
-          onMouseEnter={(e) => handleMouseEnter("vip", e)}
-          onMouseLeave={handleMouseLeave}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-            padding: isExpanded ? "12px 20px" : "12px 0",
-            justifyContent: isExpanded ? "flex-start" : "center",
-            color: "#8aa4c0",
-            borderRadius: "8px",
-            margin: "0 8px",
-            transition: "all 0.15s",
-            textDecoration: "none",
-          }}
-        >
-          <span className="vip-badge">VIP</span>
-          {isExpanded ? (
-            <span
-              style={{
-                fontSize: "14px",
-                fontWeight: 600,
-                color: "#8aa4c0",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {t[lang].vip}
-            </span>
-          ) : null}
-        </Link>
+        <Suspense fallback={null}>
+          <DesktopNavContent
+            isExpanded={isExpanded}
+            showContent={showContent}
+            toggleSidebar={toggleSidebar}
+            onHover={(id, e) => handleMouseEnterTooltip(id, e)}
+            onLeave={handleMouseLeaveTooltip}
+          />
+        </Suspense>
 
         {/* Separator */}
         <div style={{ width: isExpanded ? "calc(100% - 40px)" : "32px", height: "1px", background: "#1a2f4a", margin: "12px auto" }} />
@@ -391,148 +555,199 @@ export function Sidebar() {
       {/* Bottom Navigation */}
       <nav className="flex flex-col gap-1 pb-4 w-full">
         {bottomNavItems.map((item) => {
-          const label = t[lang][item.labelKey];
-          const isLanguageItem = item.id === "language";
-          const displayLabel = isLanguageItem ? `${label} (${lang.toUpperCase()})` : label;
-
-          if (isLanguageItem) {
-            const currentLangData = languages.find(l => l.code === lang);
-            return (
-              <div key={item.id} style={{ position: "relative" }} ref={langPickerRef}>
-                <button
-                  onClick={handleLanguageClick}
-                  onMouseEnter={(e) => handleMouseEnter(item.id, e)}
-                  onMouseLeave={handleMouseLeave}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "12px",
-                    padding: isExpanded ? "12px 20px" : "12px 0",
-                    justifyContent: isExpanded ? "flex-start" : "center",
-                    color: "#8aa4c0",
-                    background: showLangPicker ? "rgba(0, 200, 255, 0.1)" : "transparent",
-                    border: "none",
-                    borderRadius: "8px",
-                    margin: "0 8px",
-                    transition: "all 0.15s",
-                    cursor: "pointer",
-                    width: isExpanded ? "calc(100% - 16px)" : "calc(100% - 16px)",
-                  }}
-                >
-                  <span style={{ flexShrink: 0, width: "20px", height: "20px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px" }}>
-                    {currentLangData?.flag}
-                  </span>
-                  {isExpanded ? (
-                    <span
-                      style={{
-                        fontSize: "14px",
-                        fontWeight: 600,
-                        color: "#8aa4c0",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {currentLangData?.name}
-                    </span>
-                  ) : null}
-                </button>
-
-                {/* Language Picker Popup */}
-                {showLangPicker && (
-                  <div
-                    style={{
-                      position: "fixed",
-                      left: isExpanded ? "240px" : "88px",
-                      bottom: "80px",
-                      background: "#0b1828",
-                      border: "1px solid #1a2f4a",
-                      borderRadius: "12px",
-                      padding: "12px",
-                      boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
-                      zIndex: 9999,
-                      minWidth: "200px",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(4, 1fr)",
-                        gap: "8px",
-                      }}
-                    >
-                      {languages.map((l) => (
-                        <button
-                          key={l.code}
-                          onClick={() => selectLanguage(l.code)}
-                          style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            alignItems: "center",
-                            gap: "4px",
-                            padding: "10px 8px",
-                            borderRadius: "8px",
-                            background: lang === l.code ? "rgba(0, 200, 255, 0.15)" : "transparent",
-                            border: lang === l.code ? "1px solid #00c8ff" : "1px solid transparent",
-                            cursor: "pointer",
-                            transition: "all 0.15s",
-                          }}
-                        >
-                          <span style={{ fontSize: "24px" }}>{l.flag}</span>
-                          <span
-                            style={{
-                              fontSize: "10px",
-                              fontWeight: 600,
-                              color: lang === l.code ? "#00c8ff" : "#8aa4c0",
-                              textTransform: "uppercase",
-                            }}
-                          >
-                            {l.code}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          }
+          const isHovered = hoveredItem === item.id;
 
           return (
-            <Link
+            <button
               key={item.id}
-              href={item.href}
-              onMouseEnter={(e) => handleMouseEnter(item.id, e)}
-              onMouseLeave={handleMouseLeave}
+              onClick={() => handleBottomNavClick(item.href)}
+              onMouseEnter={(e) => {
+                setHoveredItem(item.id);
+                handleMouseEnterTooltip(item.id, e);
+              }}
+              onMouseLeave={() => {
+                setHoveredItem(null);
+                handleMouseLeaveTooltip();
+              }}
               style={{
+                position: "relative",
                 display: "flex",
                 alignItems: "center",
                 gap: "12px",
-                padding: isExpanded ? "12px 20px" : "12px 0",
+                padding: isExpanded ? "10px 12px" : "0",
                 justifyContent: isExpanded ? "flex-start" : "center",
-                color: "#8aa4c0",
+                background: "transparent",
+                color: isHovered
+                  ? "rgba(255,255,255,0.45)"
+                  : "rgba(255,255,255,0.28)",
+                transition: "color 0.18s ease",
                 borderRadius: "8px",
-                margin: "0 8px",
-                transition: "all 0.15s",
-                textDecoration: "none",
+                margin: isExpanded ? "0 8px" : "0 auto",
+                border: "none",
+                cursor: "pointer",
+                textAlign: "left",
+                width: isExpanded ? "calc(100% - 16px)" : "44px",
+                height: isExpanded ? "auto" : "44px",
               }}
             >
               <span style={{ flexShrink: 0 }}>
                 <NavIcon name={item.icon} />
               </span>
-              {isExpanded ? (
+              {isExpanded && (
                 <span
                   style={{
                     fontSize: "14px",
                     fontWeight: 600,
-                    color: "#8aa4c0",
                     whiteSpace: "nowrap",
+                    opacity: showContent ? 1 : 0,
+                    transition: "opacity 0.1s ease",
                   }}
                 >
-                  {label}
+                  {item.label}
                 </span>
-              ) : null}
-            </Link>
+              )}
+            </button>
           );
         })}
+
+        {/* Language Picker */}
+        <div style={{ position: "relative" }} ref={langPickerRef}>
+          <button
+            onClick={handleLanguageClick}
+            onMouseEnter={(e) => {
+              setHoveredItem("language");
+              handleMouseEnterTooltip("language", e);
+            }}
+            onMouseLeave={() => {
+              setHoveredItem(null);
+              handleMouseLeaveTooltip();
+            }}
+            style={{
+              position: "relative",
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+              padding: isExpanded ? "10px 12px" : "0",
+              justifyContent: isExpanded ? "flex-start" : "center",
+              color: hoveredItem === "language" || showLangPicker
+                ? "rgba(255,255,255,0.45)"
+                : "rgba(255,255,255,0.28)",
+              background: "transparent",
+              border: "none",
+              borderRadius: "8px",
+              margin: isExpanded ? "0 8px" : "0 auto",
+              transition: "color 0.18s ease",
+              cursor: "pointer",
+              width: isExpanded ? "calc(100% - 16px)" : "44px",
+              height: isExpanded ? "auto" : "44px",
+              textAlign: "left",
+            }}
+          >
+            <span
+              style={{
+                flexShrink: 0,
+                width: "18px",
+                height: "18px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "11px",
+                fontWeight: 700,
+                border: "1px solid currentColor",
+                borderRadius: "3px",
+              }}
+            >
+              {currentLangData?.label}
+            </span>
+            {isExpanded && (
+              <span
+                style={{
+                  fontSize: "14px",
+                  fontWeight: 600,
+                  whiteSpace: "nowrap",
+                  opacity: showContent ? 1 : 0,
+                  transition: "opacity 0.1s ease",
+                }}
+              >
+                {currentLangData?.name}
+              </span>
+            )}
+          </button>
+
+          {/* Language Picker Popup */}
+          {showLangPicker && (
+            <div
+              style={{
+                position: "fixed",
+                left: isExpanded ? "240px" : "88px",
+                bottom: "80px",
+                background: "#0b1828",
+                border: "1px solid #1a2f4a",
+                borderRadius: "12px",
+                padding: "12px",
+                boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
+                zIndex: 9999,
+                minWidth: "200px",
+              }}
+            >
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(3, 1fr)",
+                  gap: "8px",
+                }}
+              >
+                {languages.map((l) => {
+                  const isSelected = lang === l.code || (l.code === "be" && lang === "fr");
+                  const isLangHovered = hoveredLang === l.code;
+
+                  return (
+                    <button
+                      key={l.code}
+                      onClick={() => selectLanguage(l.code)}
+                      onMouseEnter={() => setHoveredLang(l.code)}
+                      onMouseLeave={() => setHoveredLang(null)}
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        gap: "4px",
+                        padding: "10px 8px",
+                        borderRadius: "8px",
+                        background: isSelected
+                          ? "rgba(0, 200, 255, 0.15)"
+                          : isLangHovered
+                          ? "rgba(255, 255, 255, 0.1)"
+                          : "transparent",
+                        border: isSelected ? "1px solid #00c8ff" : "1px solid transparent",
+                        cursor: "pointer",
+                        transition: "all 0.15s",
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: "14px",
+                          fontWeight: 700,
+                          color: isSelected ? "#00c8ff" : isLangHovered ? "#fff" : "#8aa4c0",
+                        }}
+                      >
+                        {l.label}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: "10px",
+                          color: isSelected ? "#00c8ff" : isLangHovered ? "#fff" : "#6b8aaa",
+                        }}
+                      >
+                        {l.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
       </nav>
 
       {/* Tooltip - only shown when collapsed and hovering */}
@@ -543,11 +758,15 @@ export function Sidebar() {
   );
 }
 
-// Mode switcher for mobile sidebar
+// Mobile Mode Switcher
 function MobileModeSwitcher({ onClose }: { onClose: () => void }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const currentMode = searchParams.get("mode") || "1vs1";
+  const [hoveredMode, setHoveredMode] = useState<string | null>(null);
+
+  // onClose wird nicht mehr verwendet, aber Prop bleibt für Konsistenz
+  void onClose;
 
   const handleModeClick = (mode: "1vs1" | "turnier") => {
     if (mode === "1vs1") {
@@ -555,7 +774,29 @@ function MobileModeSwitcher({ onClose }: { onClose: () => void }) {
     } else {
       router.push("/?mode=turnier");
     }
-    onClose();
+    // Sidebar bleibt offen beim Mode-Wechsel
+  };
+
+  const getButtonStyle = (mode: "1vs1" | "turnier") => {
+    const isActive = mode === "turnier" ? currentMode === "turnier" : currentMode !== "turnier";
+    const isHovered = hoveredMode === mode;
+
+    return {
+      flex: 1,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "8px",
+      padding: "12px",
+      borderRadius: "7px",
+      border: "none",
+      cursor: "pointer",
+      background: isActive ? "#1e3a5f" : isHovered ? "rgba(255,255,255,0.1)" : "transparent",
+      color: isActive ? "#00c8ff" : isHovered ? "#fff" : "#6b8aaa",
+      fontWeight: 700,
+      fontSize: "14px",
+      transition: "background 0.15s ease, color 0.15s ease",
+    };
   };
 
   return (
@@ -572,62 +813,122 @@ function MobileModeSwitcher({ onClose }: { onClose: () => void }) {
     >
       <button
         onClick={() => handleModeClick("1vs1")}
-        style={{
-          flex: 1,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "8px",
-          padding: "12px",
-          borderRadius: "7px",
-          border: "none",
-          cursor: "pointer",
-          background: currentMode !== "turnier" ? "#1e3a5f" : "transparent",
-          color: currentMode !== "turnier" ? "#00c8ff" : "#6b8aaa",
-          fontWeight: 700,
-          fontSize: "14px",
-        }}
+        onMouseEnter={() => setHoveredMode("1vs1")}
+        onMouseLeave={() => setHoveredMode(null)}
+        style={getButtonStyle("1vs1")}
       >
-        ⚔️ 1 vs. 1
+        <NavIcon name="swords" />
+        1 vs. 1
       </button>
       <button
         onClick={() => handleModeClick("turnier")}
-        style={{
-          flex: 1,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "8px",
-          padding: "12px",
-          borderRadius: "7px",
-          border: "none",
-          cursor: "pointer",
-          background: currentMode === "turnier" ? "#1e3a5f" : "transparent",
-          color: currentMode === "turnier" ? "#00c8ff" : "#6b8aaa",
-          fontWeight: 700,
-          fontSize: "14px",
-        }}
+        onMouseEnter={() => setHoveredMode("turnier")}
+        onMouseLeave={() => setHoveredMode(null)}
+        style={getButtonStyle("turnier")}
       >
-        🏆 Turnier
+        <NavIcon name="trophy" />
+        Turnier
       </button>
     </div>
   );
 }
 
+// Mobile Navigation Content (mode-aware)
+function MobileNavContent({
+  onClose,
+}: {
+  onClose: () => void;
+}) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const mode = searchParams.get("mode") || "1vs1";
+  const filter = searchParams.get("filter");
+  const activeNavItems = mode === "turnier" ? navItemsTurnier : navItems1vs1;
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  // Active state based on pathname and searchParams
+  const isActive = (item: typeof activeNavItems[0]) => {
+    // For regular path-based items
+    if (!item.href.includes("?")) {
+      if (item.href === "/") return pathname === "/" && mode !== "turnier";
+      return pathname === item.href || pathname.startsWith(item.href + "/");
+    }
+
+    // For turnier mode items
+    if (mode === "turnier") {
+      const filterMap: Record<string, string | null> = {
+        alle: null,
+        live: "live",
+        open: "open",
+        upcoming: "upcoming",
+        meine: "mine",
+        rangliste: "ranking",
+      };
+      if (item.id in filterMap) {
+        return filter === filterMap[item.id];
+      }
+    }
+
+    return false;
+  };
+
+  const handleItemClick = (item: typeof activeNavItems[0]) => {
+    router.push(item.href);
+    onClose();
+  };
+
+  return (
+    <>
+      {activeNavItems.map((item) => {
+        const active = isActive(item);
+        const isHovered = hoveredId === item.id;
+
+        return (
+          <button
+            key={item.id}
+            onClick={() => handleItemClick(item)}
+            onMouseEnter={() => setHoveredId(item.id)}
+            onMouseLeave={() => setHoveredId(null)}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "14px",
+              padding: "14px 16px",
+              borderRadius: "12px",
+              transition: "background 0.15s ease, color 0.15s ease",
+              background: active
+                ? "rgba(0,200,255,0.12)"
+                : isHovered
+                ? "rgba(255, 255, 255, 0.1)"
+                : "transparent",
+              color: active
+                ? "#00c8ff"
+                : isHovered
+                ? "#ffffff"
+                : "#888",
+              border: "none",
+              cursor: "pointer",
+              textAlign: "left",
+              width: "100%",
+            }}
+          >
+            <NavIcon name={item.icon} />
+            <span style={{ fontWeight: 600, fontSize: "15px" }}>{item.label}</span>
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
 // Mobile Sidebar (overlay)
 export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const pathname = usePathname();
-  const [activeItem, setActiveItem] = useState<string | null>(null);
   const [showLangPicker, setShowLangPicker] = useState(false);
-  const { lang, setLang } = useLang();
-
-  // Set active item based on pathname
-  useEffect(() => {
-    const item = mainNavItems.find(i => i.href === pathname);
-    if (item) {
-      setActiveItem(item.id);
-    }
-  }, [pathname]);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [hoveredLang, setHoveredLang] = useState<string | null>(null);
+  const { lang, changeLang } = useLang();
+  const router = useRouter();
 
   // Prevent body scroll when sidebar is open
   useEffect(() => {
@@ -648,19 +949,21 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
     }
   }, [isOpen]);
 
-  const handleItemClick = (itemId: string) => {
-    setActiveItem(itemId);
-    onClose();
-  };
-
   const handleLanguageClick = () => {
     setShowLangPicker(!showLangPicker);
   };
 
-  const selectLanguage = (code: Language) => {
-    setLang(code);
+  const selectLanguage = (code: Language | "be") => {
+    changeLang(code === "be" ? "fr" : code);
     setShowLangPicker(false);
   };
+
+  const handleBottomNavClick = (href: string) => {
+    router.push(href);
+    onClose();
+  };
+
+  const currentLangData = languages.find(l => l.code === lang);
 
   return (
     <>
@@ -691,7 +994,7 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
             cursor: "pointer",
           }}
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -710,53 +1013,12 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
 
         {/* Navigation */}
         <nav style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-          {mainNavItems.map((item) => {
-            const isActive = activeItem === item.id;
-            const label = t[lang][item.labelKey];
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                onClick={() => handleItemClick(item.id)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "14px",
-                  padding: "14px 16px",
-                  borderRadius: "12px",
-                  transition: "all 0.15s",
-                  background: isActive ? "rgba(0,200,255,0.12)" : "transparent",
-                  color: isActive ? "#00c8ff" : "#888",
-                  textDecoration: "none",
-                }}
-              >
-                <NavIcon name={item.icon} />
-                <span style={{ fontWeight: 600, fontSize: "15px" }}>{label}</span>
-              </Link>
-            );
-          })}
+          <Suspense fallback={null}>
+            <MobileNavContent
+              onClose={onClose}
+            />
+          </Suspense>
         </nav>
-
-        {/* Separator */}
-        <div style={{ height: "1px", background: "#1a2f4a", margin: "20px 0" }} />
-
-        {/* VIP */}
-        <Link
-          href="/vip"
-          onClick={onClose}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "14px",
-            padding: "14px 16px",
-            borderRadius: "12px",
-            color: "#888",
-            textDecoration: "none",
-          }}
-        >
-          <span className="vip-badge">VIP</span>
-          <span style={{ fontWeight: 600, fontSize: "15px" }}>{t[lang].vip}</span>
-        </Link>
 
         {/* Separator */}
         <div style={{ height: "1px", background: "#1a2f4a", margin: "20px 0" }} />
@@ -764,73 +1026,89 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
         {/* Bottom Links */}
         <nav style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
           {bottomNavItems.map((item) => {
-            const label = t[lang][item.labelKey];
-            const isLanguageItem = item.id === "language";
-
-            if (isLanguageItem) {
-              const currentLangData = languages.find(l => l.code === lang);
-              return (
-                <button
-                  key={item.id}
-                  onClick={handleLanguageClick}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "14px",
-                    padding: "14px 16px",
-                    borderRadius: "12px",
-                    color: showLangPicker ? "#00c8ff" : "#888",
-                    background: showLangPicker ? "rgba(0, 200, 255, 0.1)" : "transparent",
-                    border: "none",
-                    cursor: "pointer",
-                    textAlign: "left",
-                    width: "100%",
-                  }}
-                >
-                  <span style={{ fontSize: "20px" }}>{currentLangData?.flag}</span>
-                  <span style={{ fontWeight: 600, fontSize: "15px" }}>{currentLangData?.name}</span>
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    strokeWidth="2"
-                    style={{ marginLeft: "auto" }}
-                  >
-                    <path d="M9 5l7 7-7 7" />
-                  </svg>
-                </button>
-              );
-            }
+            const isHovered = hoveredId === item.id;
 
             return (
-              <Link
+              <button
                 key={item.id}
-                href={item.href}
-                onClick={onClose}
+                onClick={() => handleBottomNavClick(item.href)}
+                onMouseEnter={() => setHoveredId(item.id)}
+                onMouseLeave={() => setHoveredId(null)}
                 style={{
                   display: "flex",
                   alignItems: "center",
                   gap: "14px",
                   padding: "14px 16px",
                   borderRadius: "12px",
-                  color: "#888",
-                  textDecoration: "none",
+                  color: isHovered ? "#ffffff" : "#888",
+                  background: isHovered ? "rgba(255, 255, 255, 0.1)" : "transparent",
+                  border: "none",
+                  cursor: "pointer",
+                  textAlign: "left",
+                  width: "100%",
+                  transition: "background 0.15s ease, color 0.15s ease",
                 }}
               >
                 <NavIcon name={item.icon} />
-                <span style={{ fontWeight: 600, fontSize: "15px" }}>{label}</span>
-              </Link>
+                <span style={{ fontWeight: 600, fontSize: "15px" }}>{item.label}</span>
+              </button>
             );
           })}
-        </nav>
 
+          {/* Language Button */}
+          <button
+            onClick={handleLanguageClick}
+            onMouseEnter={() => setHoveredId("language")}
+            onMouseLeave={() => setHoveredId(null)}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "14px",
+              padding: "14px 16px",
+              borderRadius: "12px",
+              color: hoveredId === "language" || showLangPicker ? "#ffffff" : "#888",
+              background: hoveredId === "language" || showLangPicker ? "rgba(255, 255, 255, 0.1)" : "transparent",
+              border: "none",
+              cursor: "pointer",
+              textAlign: "left",
+              width: "100%",
+              transition: "background 0.15s ease, color 0.15s ease",
+            }}
+          >
+            <span
+              style={{
+                width: "18px",
+                height: "18px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "11px",
+                fontWeight: 700,
+                border: "1px solid currentColor",
+                borderRadius: "3px",
+              }}
+            >
+              {currentLangData?.label}
+            </span>
+            <span style={{ fontWeight: 600, fontSize: "15px" }}>{currentLangData?.name}</span>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              style={{ marginLeft: "auto" }}
+            >
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </nav>
       </aside>
 
-      {/* Language Picker Overlay - opens upward above bottom nav */}
+      {/* Language Picker Overlay */}
       {showLangPicker && (
         <>
-          {/* Backdrop */}
           <div
             onClick={() => setShowLangPicker(false)}
             style={{
@@ -840,7 +1118,6 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
               background: "rgba(0,0,0,0.5)",
             }}
           />
-          {/* Language Grid */}
           <div
             style={{
               position: "fixed",
@@ -853,33 +1130,45 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
               padding: "16px",
               zIndex: 9999,
               display: "grid",
-              gridTemplateColumns: "repeat(4, 1fr)",
+              gridTemplateColumns: "repeat(3, 1fr)",
               gap: "8px",
               boxShadow: "0 -8px 32px rgba(0,0,0,0.5)",
             }}
           >
-            {languages.map((l) => (
-              <button
-                key={l.code}
-                onClick={() => selectLanguage(l.code)}
-                style={{
-                  padding: "12px 8px",
-                  borderRadius: "8px",
-                  border: lang === l.code ? "1px solid #00c8ff" : "1px solid #1e3a5f",
-                  background: lang === l.code ? "rgba(0, 200, 255, 0.1)" : "transparent",
-                  color: lang === l.code ? "#00c8ff" : "#888",
-                  fontSize: "13px",
-                  cursor: "pointer",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "4px",
-                }}
-              >
-                <span style={{ fontSize: "24px" }}>{l.flag}</span>
-                <span style={{ fontWeight: 600 }}>{l.code.toUpperCase()}</span>
-              </button>
-            ))}
+            {languages.map((l) => {
+              const isSelected = lang === l.code || (l.code === "be" && lang === "fr");
+              const isLangHovered = hoveredLang === l.code;
+
+              return (
+                <button
+                  key={l.code}
+                  onClick={() => selectLanguage(l.code)}
+                  onMouseEnter={() => setHoveredLang(l.code)}
+                  onMouseLeave={() => setHoveredLang(null)}
+                  style={{
+                    padding: "12px 8px",
+                    borderRadius: "8px",
+                    border: isSelected ? "1px solid #00c8ff" : "1px solid #1e3a5f",
+                    background: isSelected
+                      ? "rgba(0, 200, 255, 0.1)"
+                      : isLangHovered
+                      ? "rgba(255, 255, 255, 0.1)"
+                      : "transparent",
+                    color: isSelected ? "#00c8ff" : isLangHovered ? "#fff" : "#888",
+                    fontSize: "13px",
+                    cursor: "pointer",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "4px",
+                    transition: "all 0.15s",
+                  }}
+                >
+                  <span style={{ fontSize: "14px", fontWeight: 700 }}>{l.label}</span>
+                  <span style={{ fontSize: "10px" }}>{l.name}</span>
+                </button>
+              );
+            })}
           </div>
         </>
       )}

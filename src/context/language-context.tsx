@@ -1,71 +1,49 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 
 export type Language = "de" | "en" | "fr" | "it" | "es" | "nl" | "pl" | "sv";
 
-interface LanguageContextType {
+interface LangContextType {
   lang: Language;
-  setLang: (lang: Language) => void;
-  mounted: boolean;
+  changeLang: (l: Language) => void;
 }
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+const LangContext = createContext<LangContextType>({
+  lang: "de",
+  changeLang: () => {},
+});
 
-const validLanguages: Language[] = ["de", "en", "fr", "it", "es", "nl", "pl", "sv"];
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const [lang, setLang] = useState<Language>("de");
 
-function detectLanguage(): Language {
-  if (typeof window === "undefined") return "de";
-
-  // Check saved preference first
-  const saved = localStorage.getItem("skiller1-lang");
-  if (saved && validLanguages.includes(saved as Language)) {
-    return saved as Language;
-  }
-
-  // Auto-detect from browser
-  const browserLang = navigator.language?.toLowerCase();
-
-  if (browserLang?.startsWith("de")) return "de";
-  // Belgium (nl-BE) defaults to French
-  if (browserLang?.startsWith("fr") || browserLang === "nl-be") return "fr";
-  if (browserLang?.startsWith("it")) return "it";
-  if (browserLang?.startsWith("es")) return "es";
-  if (browserLang?.startsWith("nl")) return "nl";
-  if (browserLang?.startsWith("pl")) return "pl";
-  if (browserLang?.startsWith("sv")) return "sv";
-
-  // Default fallback
-  return "en";
-}
-
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Language>("de");
-  const [mounted, setMounted] = useState(false);
-
-  // Load saved language or detect from browser on mount
   useEffect(() => {
-    const detectedLang = detectLanguage();
-    setLangState(detectedLang);
-    setMounted(true);
+    const saved = localStorage.getItem("skiller1-lang");
+    if (saved) {
+      setLang(saved as Language);
+      return;
+    }
+    const b = navigator.language?.toLowerCase();
+    if (b?.startsWith("de")) setLang("de");
+    else if (b?.startsWith("fr") || b === "nl-be") setLang("fr");
+    else if (b?.startsWith("it")) setLang("it");
+    else if (b?.startsWith("es")) setLang("es");
+    else if (b?.startsWith("nl")) setLang("nl");
+    else if (b?.startsWith("pl")) setLang("pl");
+    else if (b?.startsWith("sv")) setLang("sv");
+    else setLang("en");
   }, []);
 
-  const setLang = (newLang: Language) => {
-    setLangState(newLang);
-    localStorage.setItem("skiller1-lang", newLang);
+  const changeLang = (l: Language) => {
+    setLang(l);
+    localStorage.setItem("skiller1-lang", l);
   };
 
   return (
-    <LanguageContext.Provider value={{ lang, setLang, mounted }}>
+    <LangContext.Provider value={{ lang, changeLang }}>
       {children}
-    </LanguageContext.Provider>
+    </LangContext.Provider>
   );
 }
 
-export function useLang() {
-  const context = useContext(LanguageContext);
-  if (context === undefined) {
-    throw new Error("useLang must be used within a LanguageProvider");
-  }
-  return context;
-}
+export const useLang = () => useContext(LangContext);
