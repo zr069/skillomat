@@ -243,18 +243,21 @@ export function AuthModal() {
 
   return (
     <div
+      className="auth-modal-overlay"
       style={{
         position: "fixed",
         inset: 0,
         zIndex: 1000,
         display: "flex",
-        alignItems: "center",
+        alignItems: "flex-start",
         justifyContent: "center",
         background: "rgba(0,0,0,0.75)",
         backdropFilter: "blur(16px)",
+        overflowY: "auto",
+        padding: "24px 0",
       }}
     >
-      <div style={{ position: "absolute", inset: 0 }} onClick={closeModal} />
+      <div style={{ position: "fixed", inset: 0, zIndex: -1 }} onClick={closeModal} />
 
       <div
         className="auth-modal-content"
@@ -263,8 +266,9 @@ export function AuthModal() {
           width: "440px",
           background: "#0a1628",
           border: "1px solid rgba(255,255,255,0.07)",
-          borderRadius: "28px",
+          borderRadius: "20px",
           boxShadow: "0 0 0 1px rgba(0,200,255,0.05), 0 50px 100px rgba(0,0,0,0.7), 0 20px 40px rgba(0,150,255,0.08)",
+          margin: "auto",
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -273,8 +277,8 @@ export function AuthModal() {
           onClick={closeModal}
           style={{
             position: "absolute",
-            top: "20px",
-            right: "20px",
+            top: "16px",
+            right: "16px",
             width: "32px",
             height: "32px",
             borderRadius: "50%",
@@ -296,32 +300,11 @@ export function AuthModal() {
           </svg>
         </button>
 
-        {/* Icon */}
-        <div style={{ display: "flex", justifyContent: "center", marginBottom: "24px" }}>
-          <div
-            style={{
-              width: "52px",
-              height: "52px",
-              borderRadius: "14px",
-              background: view === "verify"
-                ? "linear-gradient(135deg, rgba(34,197,94,0.13), rgba(0,200,255,0.13))"
-                : "linear-gradient(135deg, rgba(0,200,255,0.13), rgba(0,85,255,0.13))",
-              border: view === "verify"
-                ? "1px solid rgba(34,197,94,0.2)"
-                : "1px solid rgba(0,200,255,0.2)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "22px",
-              color: view === "verify" ? "#22c55e" : "#00c8ff",
-            }}
-          >
-            {view === "verify" ? (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-            ) : "⚡"}
-          </div>
+        {/* Logo */}
+        <div style={{ textAlign: "center", marginBottom: "20px" }}>
+          <span style={{ fontFamily: "var(--font-barlow-condensed)", fontSize: "24px", fontWeight: 900, color: "#fff", letterSpacing: "2px" }}>
+            SKILLOMAT
+          </span>
         </div>
 
         {/* Headline */}
@@ -332,7 +315,7 @@ export function AuthModal() {
             color: "#fff",
             textAlign: "center",
             letterSpacing: "-0.5px",
-            marginBottom: "8px",
+            marginBottom: "6px",
           }}
         >
           {view === "login" && "Willkommen zurück"}

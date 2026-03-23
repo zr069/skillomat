@@ -187,22 +187,36 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-[#888] hover:text-white"
+          style={{
+            position: "absolute",
+            top: "20px",
+            right: "20px",
+            width: "36px",
+            height: "36px",
+            borderRadius: "10px",
+            background: "rgba(255,255,255,0.05)",
+            border: "1px solid rgba(255,255,255,0.08)",
+            color: "#888",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+          }}
         >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
             <path d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
 
         {/* Logo */}
-        <div className="mb-8">
-          <span className="font-barlow-condensed text-xl font-black text-white tracking-wider">
+        <div style={{ marginBottom: "32px" }}>
+          <span className="font-barlow-condensed" style={{ fontSize: "22px", fontWeight: 900, color: "#fff", letterSpacing: "2px" }}>
             SKILLOMAT
           </span>
         </div>
 
         {/* Navigation */}
-        <nav className="space-y-1">
+        <nav style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
           {mainNavItems.map((item) => {
             const isActive = activeItem === item.id;
             return (
@@ -210,56 +224,78 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
                 key={item.id}
                 href={item.href}
                 onClick={() => handleItemClick(item.id)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
-                  isActive
-                    ? "bg-[rgba(0,200,255,0.15)] text-[#00c8ff]"
-                    : "text-[#888] hover:text-white hover:bg-white/5"
-                }`}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "14px",
+                  padding: "14px 16px",
+                  borderRadius: "12px",
+                  transition: "all 0.15s",
+                  background: isActive ? "rgba(0,200,255,0.12)" : "transparent",
+                  color: isActive ? "#00c8ff" : "#888",
+                  textDecoration: "none",
+                }}
               >
                 <NavIcon name={item.icon} />
-                <span className="font-semibold">{item.label}</span>
+                <span style={{ fontWeight: 600, fontSize: "15px" }}>{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
         {/* Separator */}
-        <div className="h-px bg-[#1a2f4a] my-6" />
+        <div style={{ height: "1px", background: "#1a2f4a", margin: "20px 0" }} />
 
         {/* VIP */}
         <Link
           href="/vip"
           onClick={onClose}
-          className="flex items-center gap-3 px-3 py-2.5 text-[#888] hover:text-white"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "14px",
+            padding: "14px 16px",
+            borderRadius: "12px",
+            color: "#888",
+            textDecoration: "none",
+          }}
         >
           <span className="vip-badge">VIP</span>
-          <span className="font-semibold">VIP Programm</span>
+          <span style={{ fontWeight: 600, fontSize: "15px" }}>VIP Programm</span>
         </Link>
 
         {/* Separator */}
-        <div className="h-px bg-[#1a2f4a] my-6" />
+        <div style={{ height: "1px", background: "#1a2f4a", margin: "20px 0" }} />
 
         {/* Bottom Links */}
-        <nav className="space-y-1">
+        <nav style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
           {bottomNavItems.map((item) => (
             <Link
               key={item.id}
               href={item.href}
               onClick={onClose}
-              className="flex items-center gap-3 px-3 py-2.5 text-[#888] hover:text-white"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "14px",
+                padding: "14px 16px",
+                borderRadius: "12px",
+                color: "#888",
+                textDecoration: "none",
+              }}
             >
               <NavIcon name={item.icon} />
-              <span className="font-semibold">{item.label}</span>
+              <span style={{ fontWeight: 600, fontSize: "15px" }}>{item.label}</span>
             </Link>
           ))}
         </nav>
 
         {/* Footer */}
-        <div className="absolute bottom-4 left-5 right-5">
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#555]">
-            <Link href="/terms" className="hover:text-white">AGB</Link>
-            <Link href="/privacy" className="hover:text-white">Datenschutz</Link>
-            <Link href="/imprint" className="hover:text-white">Impressum</Link>
+        <div style={{ position: "absolute", bottom: "24px", left: "24px", right: "24px" }}>
+          <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", fontSize: "12px", color: "#555" }}>
+            <Link href="/terms" style={{ color: "inherit", textDecoration: "none" }}>AGB</Link>
+            <Link href="/privacy" style={{ color: "inherit", textDecoration: "none" }}>Datenschutz</Link>
+            <Link href="/imprint" style={{ color: "inherit", textDecoration: "none" }}>Impressum</Link>
           </div>
         </div>
       </aside>

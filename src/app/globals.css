@@ -553,24 +553,32 @@ a {
    MOBILE RESPONSIVE OPTIMIZATIONS
    ============================================ */
 
-/* Auth modal responsive padding */
+/* Auth modal responsive */
 .auth-modal-content {
-  padding: 32px 24px;
-  max-width: calc(100% - 24px);
+  padding: 28px 24px;
+  max-width: calc(100% - 32px);
 }
 
 .auth-modal-title {
-  font-size: 22px;
+  font-size: 20px;
+}
+
+.auth-modal-overlay {
+  align-items: flex-start !important;
 }
 
 @media (min-width: 768px) {
   .auth-modal-content {
-    padding: 56px 52px;
+    padding: 44px 48px;
     max-width: calc(100% - 32px);
   }
 
   .auth-modal-title {
-    font-size: 26px;
+    font-size: 24px;
+  }
+
+  .auth-modal-overlay {
+    align-items: center !important;
   }
 }
 
