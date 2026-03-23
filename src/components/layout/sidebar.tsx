@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSidebar } from "@/context/sidebar-context";
 import { useLang } from "@/context/language-context";
 import { t } from "@/lib/translations";
@@ -84,10 +84,36 @@ function NavIcon({ name }: { name: string }) {
   return icons[name] || null;
 }
 
+// Tooltip component for hover state
+function Tooltip({ label, top }: { label: string; top: number }) {
+  return (
+    <div
+      style={{
+        position: "fixed",
+        left: "88px",
+        top: `${top}px`,
+        background: "#1a2f4a",
+        border: "1px solid #1e3a5f",
+        borderRadius: "6px",
+        padding: "6px 12px",
+        fontSize: "13px",
+        color: "#fff",
+        whiteSpace: "nowrap",
+        zIndex: 9999,
+        pointerEvents: "none",
+      }}
+    >
+      {label}
+    </div>
+  );
+}
+
 // Desktop Icon Sidebar (fixed left)
 export function Sidebar() {
   const pathname = usePathname();
   const [activeItem, setActiveItem] = useState<string | null>(null);
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  const [tooltipTop, setTooltipTop] = useState(0);
   const { isExpanded, toggleSidebar } = useSidebar();
   const { lang, setLang } = useLang();
 
@@ -102,6 +128,34 @@ export function Sidebar() {
   const handleLanguageClick = (e: React.MouseEvent) => {
     e.preventDefault();
     setLang(lang === "de" ? "en" : "de");
+  };
+
+  const handleMouseEnter = (id: string, e: React.MouseEvent) => {
+    if (!isExpanded) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      setTooltipTop(rect.top + rect.height / 2 - 12);
+      setHoveredItem(id);
+    }
+  };
+
+  const handleMouseLeave = () => {
+    setHoveredItem(null);
+  };
+
+  // Get label for hovered item
+  const getHoveredLabel = () => {
+    if (!hoveredItem) return "";
+
+    if (hoveredItem === "vip") return t[lang].vip;
+    if (hoveredItem === "language") return `${t[lang].language} (${lang.toUpperCase()})`;
+
+    const mainItem = mainNavItems.find(i => i.id === hoveredItem);
+    if (mainItem) return t[lang][mainItem.labelKey];
+
+    const bottomItem = bottomNavItems.find(i => i.id === hoveredItem);
+    if (bottomItem) return t[lang][bottomItem.labelKey];
+
+    return "";
   };
 
   return (
@@ -149,7 +203,8 @@ export function Sidebar() {
               key={item.id}
               href={item.href}
               onClick={() => setActiveItem(item.id)}
-              className={`sidebar-nav-item ${isActive ? "active" : ""}`}
+              onMouseEnter={(e) => handleMouseEnter(item.id, e)}
+              onMouseLeave={handleMouseLeave}
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -162,13 +217,12 @@ export function Sidebar() {
                 margin: "0 8px",
                 transition: "all 0.15s",
                 textDecoration: "none",
-                position: "relative",
               }}
             >
               <span style={{ flexShrink: 0 }}>
                 <NavIcon name={item.icon} />
               </span>
-              {isExpanded && (
+              {isExpanded ? (
                 <span
                   style={{
                     fontSize: "14px",
@@ -179,8 +233,7 @@ export function Sidebar() {
                 >
                   {label}
                 </span>
-              )}
-              {!isExpanded && <span className="tooltip">{label}</span>}
+              ) : null}
             </Link>
           );
         })}
@@ -191,7 +244,8 @@ export function Sidebar() {
         {/* VIP Badge */}
         <Link
           href="/vip"
-          className="sidebar-nav-item"
+          onMouseEnter={(e) => handleMouseEnter("vip", e)}
+          onMouseLeave={handleMouseLeave}
           style={{
             display: "flex",
             alignItems: "center",
@@ -203,11 +257,10 @@ export function Sidebar() {
             margin: "0 8px",
             transition: "all 0.15s",
             textDecoration: "none",
-            position: "relative",
           }}
         >
           <span className="vip-badge">VIP</span>
-          {isExpanded && (
+          {isExpanded ? (
             <span
               style={{
                 fontSize: "14px",
@@ -218,8 +271,7 @@ export function Sidebar() {
             >
               {t[lang].vip}
             </span>
-          )}
-          {!isExpanded && <span className="tooltip">{t[lang].vip}</span>}
+          ) : null}
         </Link>
 
         {/* Separator */}
@@ -231,13 +283,15 @@ export function Sidebar() {
         {bottomNavItems.map((item) => {
           const label = t[lang][item.labelKey];
           const isLanguageItem = item.id === "language";
+          const displayLabel = isLanguageItem ? `${label} (${lang.toUpperCase()})` : label;
 
           if (isLanguageItem) {
             return (
               <button
                 key={item.id}
                 onClick={handleLanguageClick}
-                className="sidebar-nav-item"
+                onMouseEnter={(e) => handleMouseEnter(item.id, e)}
+                onMouseLeave={handleMouseLeave}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -251,14 +305,13 @@ export function Sidebar() {
                   margin: "0 8px",
                   transition: "all 0.15s",
                   cursor: "pointer",
-                  position: "relative",
                   width: isExpanded ? "calc(100% - 16px)" : "auto",
                 }}
               >
                 <span style={{ flexShrink: 0 }}>
                   <NavIcon name={item.icon} />
                 </span>
-                {isExpanded && (
+                {isExpanded ? (
                   <span
                     style={{
                       fontSize: "14px",
@@ -267,10 +320,9 @@ export function Sidebar() {
                       whiteSpace: "nowrap",
                     }}
                   >
-                    {label} ({lang.toUpperCase()})
+                    {displayLabel}
                   </span>
-                )}
-                {!isExpanded && <span className="tooltip">{label} ({lang.toUpperCase()})</span>}
+                ) : null}
               </button>
             );
           }
@@ -279,7 +331,8 @@ export function Sidebar() {
             <Link
               key={item.id}
               href={item.href}
-              className="sidebar-nav-item"
+              onMouseEnter={(e) => handleMouseEnter(item.id, e)}
+              onMouseLeave={handleMouseLeave}
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -291,13 +344,12 @@ export function Sidebar() {
                 margin: "0 8px",
                 transition: "all 0.15s",
                 textDecoration: "none",
-                position: "relative",
               }}
             >
               <span style={{ flexShrink: 0 }}>
                 <NavIcon name={item.icon} />
               </span>
-              {isExpanded && (
+              {isExpanded ? (
                 <span
                   style={{
                     fontSize: "14px",
@@ -308,12 +360,16 @@ export function Sidebar() {
                 >
                   {label}
                 </span>
-              )}
-              {!isExpanded && <span className="tooltip">{label}</span>}
+              ) : null}
             </Link>
           );
         })}
       </nav>
+
+      {/* Tooltip - only shown when collapsed and hovering */}
+      {hoveredItem && !isExpanded && (
+        <Tooltip label={getHoveredLabel()} top={tooltipTop} />
+      )}
     </aside>
   );
 }
