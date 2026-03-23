@@ -325,7 +325,7 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
 }
 
 // Hero Section Component with Slider
-function HeroSection({ lang, text }: { lang: "de" | "en"; text: typeof t.de }) {
+function HeroSection({ lang, text }: { lang: "de" | "en"; text: (typeof t)[keyof typeof t] }) {
   const [currentPair, setCurrentPair] = useState(0);
   const pairs = [[0, 1], [2, 3]];
 
