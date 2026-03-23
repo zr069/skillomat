@@ -73,7 +73,7 @@ export function BottomNav() {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-[#091520] border-t border-[#1a2f4a]" style={{ height: "60px", paddingBottom: "env(safe-area-inset-bottom)" }}>
+    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-[#0b1828] border-t border-[#1e3a5f]" style={{ height: "60px", paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div className="flex items-center justify-around h-full">
         {tabs.map((tab) => {
           const active = isActive(tab);

@@ -326,97 +326,253 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
 
 // Hero Section Component with Slider
 function HeroSection({ lang, text }: { lang: "de" | "en"; text: (typeof t)[keyof typeof t] }) {
+  // Desktop: pairs (0-1), Mobile: single slides (0-3)
   const [currentPair, setCurrentPair] = useState(0);
+  const [currentSlide, setCurrentSlide] = useState(0);
 
-  // Auto-play
+  // Auto-play for both
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentPair((p) => (p + 1) % 2);
+      setCurrentSlide((s) => (s + 1) % 4);
     }, 4000);
     return () => clearInterval(timer);
   }, []);
 
-  const goToPrev = () => setCurrentPair((p) => (p - 1 + 2) % 2);
-  const goToNext = () => setCurrentPair((p) => (p + 1) % 2);
+  const goToPrevDesktop = () => setCurrentPair((p) => (p - 1 + 2) % 2);
+  const goToNextDesktop = () => setCurrentPair((p) => (p + 1) % 2);
+  const goToPrevMobile = () => setCurrentSlide((s) => (s - 1 + 4) % 4);
+  const goToNextMobile = () => setCurrentSlide((s) => (s + 1) % 4);
+
+  // Promo Card Content (shared between mobile and desktop)
+  const PromoCardContent = () => (
+    <>
+      {/* Background Pattern */}
+      <div className="absolute inset-0 opacity-10">
+        <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+            <path d="M 10 0 L 0 0 0 10" fill="none" stroke="white" strokeWidth="0.5"/>
+          </pattern>
+          <rect width="100" height="100" fill="url(#grid)" />
+        </svg>
+      </div>
+
+      <div className="relative z-10">
+        <h2 className="text-xl md:text-3xl font-barlow-condensed font-black text-white" style={{ marginBottom: "8px" }}>
+          {text.heroTitle}
+        </h2>
+        <p className="text-white/80 text-xs md:text-sm" style={{ marginBottom: "12px" }}>
+          {text.heroSub}
+        </p>
+
+        {/* Payment Methods */}
+        <div className="flex items-center gap-1.5 md:gap-2 mb-3 md:mb-5">
+          {[
+            { src: "/payment/paypal.png", alt: "PayPal" },
+            { src: "/payment/klarna.png?v=4", alt: "Klarna" },
+            { src: "/payment/visa.png", alt: "Visa" },
+            { src: "/payment/google-pay.png", alt: "Google Pay" },
+            { src: "/payment/apple-pay.png", alt: "Apple Pay" },
+          ].map((method) => (
+            <div
+              key={method.alt}
+              className="bg-white/20 rounded-md flex items-center justify-center"
+              style={{ width: "40px", height: "26px", padding: "3px" }}
+            >
+              <Image
+                src={method.src}
+                alt={method.alt}
+                width={34}
+                height={20}
+                style={{ maxWidth: "34px", maxHeight: "20px", width: "auto", height: "auto" }}
+                className="object-contain"
+              />
+            </div>
+          ))}
+        </div>
+
+        <p className="text-white/60 text-[10px] md:text-xs" style={{ marginBottom: "12px" }}>{text.fastPayouts}</p>
+
+        <Link href="/auth/register" className="btn-cta inline-flex text-xs md:text-sm">
+          {text.startPlaying}
+        </Link>
+      </div>
+
+      {/* Decorative Element */}
+      <div className="absolute -right-6 -bottom-6 w-24 h-24 md:w-48 md:h-48 opacity-20">
+        <svg viewBox="0 0 100 100" className="w-full h-full">
+          <circle cx="50" cy="50" r="45" fill="none" stroke="white" strokeWidth="2"/>
+          <circle cx="50" cy="50" r="30" fill="none" stroke="white" strokeWidth="2"/>
+          <circle cx="50" cy="50" r="15" fill="white"/>
+        </svg>
+      </div>
+    </>
+  );
 
   return (
-    <section className="py-3 md:py-6">
+    <section className="py-3 md:py-6 px-3 md:px-0">
+      {/* Mobile Layout: Vertical Stack */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {/* Promo Card - Mobile */}
+        <div
+          className="promo-card promo-card-blue relative overflow-hidden"
+          style={{ height: "200px", borderRadius: "12px" }}
+        >
+          <PromoCardContent />
+        </div>
+
+        {/* Mobile Slider - 1 image at a time */}
+        <div
+          style={{
+            height: "180px",
+            position: "relative",
+            overflow: "hidden",
+            borderRadius: "12px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              width: `${slides.length * 100}%`,
+              transform: `translateX(-${currentSlide * (100 / slides.length)}%)`,
+              transition: "transform 0.4s ease",
+              height: "100%",
+            }}
+          >
+            {slides.map((slide, i) => (
+              <div
+                key={i}
+                style={{
+                  width: `${100 / slides.length}%`,
+                  flexShrink: 0,
+                  position: "relative",
+                  height: "100%",
+                }}
+              >
+                <Image
+                  src={slide.src}
+                  alt={lang === "de" ? slide.title : slide.titleEn}
+                  fill
+                  style={{ objectFit: "cover" }}
+                />
+                <div
+                  style={{
+                    position: "absolute",
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    padding: "12px",
+                    background: "linear-gradient(transparent, rgba(0,0,0,0.8))",
+                  }}
+                >
+                  <div style={{ color: "#fff", fontWeight: 700, fontSize: "14px" }}>
+                    {lang === "de" ? slide.title : slide.titleEn}
+                  </div>
+                  <div style={{ color: "rgba(255,255,255,0.7)", fontSize: "12px" }}>
+                    {lang === "de" ? slide.sub : slide.subEn}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Mobile Arrow Left */}
+          <button
+            onClick={goToPrevMobile}
+            style={{
+              position: "absolute",
+              left: "8px",
+              top: "50%",
+              transform: "translateY(-50%)",
+              background: "rgba(0,0,0,0.5)",
+              border: "none",
+              color: "#fff",
+              width: "28px",
+              height: "28px",
+              borderRadius: "50%",
+              cursor: "pointer",
+              fontSize: "14px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 10,
+            }}
+          >
+            ‹
+          </button>
+
+          {/* Mobile Arrow Right */}
+          <button
+            onClick={goToNextMobile}
+            style={{
+              position: "absolute",
+              right: "8px",
+              top: "50%",
+              transform: "translateY(-50%)",
+              background: "rgba(0,0,0,0.5)",
+              border: "none",
+              color: "#fff",
+              width: "28px",
+              height: "28px",
+              borderRadius: "50%",
+              cursor: "pointer",
+              fontSize: "14px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 10,
+            }}
+          >
+            ›
+          </button>
+
+          {/* Mobile Dots - 4 dots */}
+          <div
+            style={{
+              position: "absolute",
+              bottom: "8px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              display: "flex",
+              gap: "5px",
+              zIndex: 10,
+            }}
+          >
+            {slides.map((_, i) => (
+              <div
+                key={i}
+                onClick={() => setCurrentSlide(i)}
+                style={{
+                  width: "6px",
+                  height: "6px",
+                  borderRadius: "50%",
+                  background: currentSlide === i ? "#00c8ff" : "#555",
+                  cursor: "pointer",
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop Layout: Side by Side */}
       <div
-        className="max-w-[1400px] mx-auto"
+        className="hidden md:grid max-w-[1400px] mx-auto"
         style={{
-          display: "grid",
           gridTemplateColumns: "1fr 1fr",
           gap: "16px",
           height: "260px",
         }}
       >
-        {/* Left: Skillomat Duelle Promo Card */}
+        {/* Left: Promo Card - Desktop */}
         <div
           className="promo-card promo-card-blue relative overflow-hidden"
           style={{ height: "260px", borderRadius: "12px" }}
         >
-          {/* Background Pattern */}
-          <div className="absolute inset-0 opacity-10">
-            <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-              <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
-                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="white" strokeWidth="0.5"/>
-              </pattern>
-              <rect width="100" height="100" fill="url(#grid)" />
-            </svg>
-          </div>
-
-          <div className="relative z-10">
-            <h2 className="text-2xl md:text-3xl font-barlow-condensed font-black text-white" style={{ marginBottom: "8px" }}>
-              {text.heroTitle}
-            </h2>
-            <p className="text-white/80 text-sm" style={{ marginBottom: "16px" }}>
-              {text.heroSub}
-            </p>
-
-            {/* Payment Methods */}
-            <div className="flex items-center gap-2 mb-5">
-              {[
-                { src: "/payment/paypal.png", alt: "PayPal" },
-                { src: "/payment/klarna.png?v=4", alt: "Klarna" },
-                { src: "/payment/visa.png", alt: "Visa" },
-                { src: "/payment/google-pay.png", alt: "Google Pay" },
-                { src: "/payment/apple-pay.png", alt: "Apple Pay" },
-              ].map((method) => (
-                <div
-                  key={method.alt}
-                  className="bg-white/20 rounded-md flex items-center justify-center"
-                  style={{ width: "52px", height: "32px", padding: "4px" }}
-                >
-                  <Image
-                    src={method.src}
-                    alt={method.alt}
-                    width={44}
-                    height={24}
-                    style={{ maxWidth: "44px", maxHeight: "24px", width: "auto", height: "auto" }}
-                    className="object-contain"
-                  />
-                </div>
-              ))}
-            </div>
-
-            <p className="text-white/60 text-xs" style={{ marginBottom: "16px" }}>{text.fastPayouts}</p>
-
-            <Link href="/auth/register" className="btn-cta inline-flex">
-              {text.startPlaying}
-            </Link>
-          </div>
-
-          {/* Decorative Element */}
-          <div className="absolute -right-8 -bottom-8 w-32 h-32 md:w-48 md:h-48 opacity-20">
-            <svg viewBox="0 0 100 100" className="w-full h-full">
-              <circle cx="50" cy="50" r="45" fill="none" stroke="white" strokeWidth="2"/>
-              <circle cx="50" cy="50" r="30" fill="none" stroke="white" strokeWidth="2"/>
-              <circle cx="50" cy="50" r="15" fill="white"/>
-            </svg>
-          </div>
+          <PromoCardContent />
         </div>
 
-        {/* Right: Image Slider */}
+        {/* Right: Desktop Slider - 2 images at a time */}
         <div
           style={{
             height: "260px",
@@ -425,7 +581,6 @@ function HeroSection({ lang, text }: { lang: "de" | "en"; text: (typeof t)[keyof
             borderRadius: "12px",
           }}
         >
-          {/* Slides Track */}
           <div
             style={{
               display: "flex",
@@ -492,9 +647,9 @@ function HeroSection({ lang, text }: { lang: "de" | "en"; text: (typeof t)[keyof
             </div>
           </div>
 
-          {/* Left Arrow Button */}
+          {/* Desktop Arrow Left */}
           <button
-            onClick={goToPrev}
+            onClick={goToPrevDesktop}
             style={{
               position: "absolute",
               top: "50%",
@@ -517,9 +672,9 @@ function HeroSection({ lang, text }: { lang: "de" | "en"; text: (typeof t)[keyof
             ‹
           </button>
 
-          {/* Right Arrow Button */}
+          {/* Desktop Arrow Right */}
           <button
-            onClick={goToNext}
+            onClick={goToNextDesktop}
             style={{
               position: "absolute",
               top: "50%",
@@ -542,7 +697,7 @@ function HeroSection({ lang, text }: { lang: "de" | "en"; text: (typeof t)[keyof
             ›
           </button>
 
-          {/* Dot Indicators */}
+          {/* Desktop Dots - 2 dots */}
           <div
             style={{
               position: "absolute",
