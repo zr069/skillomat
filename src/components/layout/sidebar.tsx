@@ -4,21 +4,24 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
+import { useSidebar } from "@/context/sidebar-context";
+import { useLang } from "@/context/language-context";
+import { t } from "@/lib/translations";
 
 const mainNavItems = [
-  { id: "games", icon: "gamepad", label: "Spiele", href: "/" },
-  { id: "aim", icon: "target", label: "Aim Games", href: "/aim" },
-  { id: "puzzle", icon: "puzzle", label: "Puzzle", href: "/puzzle" },
-  { id: "speed", icon: "zap", label: "Speed", href: "/speed" },
-  { id: "top", icon: "star", label: "Top Spiele", href: "/top" },
-  { id: "tournaments", icon: "trophy", label: "Turniere", href: "/turniere" },
-  { id: "chat", icon: "chat", label: "Chat", href: "/chat" },
+  { id: "games", icon: "gamepad", labelKey: "games" as const, href: "/" },
+  { id: "aim", icon: "target", labelKey: "aim" as const, href: "/aim" },
+  { id: "puzzle", icon: "puzzle", labelKey: "puzzle" as const, href: "/puzzle" },
+  { id: "speed", icon: "zap", labelKey: "speed" as const, href: "/speed" },
+  { id: "top", icon: "star", labelKey: "topPlayers" as const, href: "/top" },
+  { id: "tournaments", icon: "trophy", labelKey: "tournaments" as const, href: "/turniere" },
+  { id: "chat", icon: "chat", labelKey: "chat" as const, href: "/chat" },
 ];
 
 const bottomNavItems = [
-  { id: "rules", icon: "clipboard", label: "Regeln", href: "/rules" },
-  { id: "support", icon: "headphones", label: "Support", href: "/support" },
-  { id: "language", icon: "globe", label: "Sprache", href: "#language" },
+  { id: "rules", icon: "clipboard", labelKey: "rules" as const, href: "/rules" },
+  { id: "support", icon: "headphones", labelKey: "support" as const, href: "/support" },
+  { id: "language", icon: "globe", labelKey: "language" as const, href: "#language" },
 ];
 
 function NavIcon({ name }: { name: string }) {
@@ -85,6 +88,8 @@ function NavIcon({ name }: { name: string }) {
 export function Sidebar() {
   const pathname = usePathname();
   const [activeItem, setActiveItem] = useState<string | null>(null);
+  const { isExpanded, toggleSidebar } = useSidebar();
+  const { lang, setLang } = useLang();
 
   // Set active item based on pathname
   useEffect(() => {
@@ -94,51 +99,220 @@ export function Sidebar() {
     }
   }, [pathname]);
 
+  const handleLanguageClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setLang(lang === "de" ? "en" : "de");
+  };
+
   return (
-    <aside className="hidden md:flex fixed left-0 top-0 bottom-0 w-[80px] bg-[#091520] border-r border-[#1a2f4a] flex-col items-center z-50" style={{paddingBottom:"16px"}}>
+    <aside
+      className="hidden md:flex fixed left-0 top-0 bottom-0 bg-[#091520] border-r border-[#1a2f4a] flex-col z-50"
+      style={{
+        width: isExpanded ? "240px" : "80px",
+        transition: "width 0.25s ease",
+        overflow: "hidden",
+        paddingBottom: "16px",
+      }}
+    >
+      {/* Hamburger Toggle */}
+      <button
+        onClick={toggleSidebar}
+        style={{
+          background: "transparent",
+          border: "none",
+          color: "#8aa4c0",
+          fontSize: "20px",
+          padding: "16px",
+          cursor: "pointer",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: isExpanded ? "flex-start" : "center",
+          width: "100%",
+          transition: "color 0.15s",
+        }}
+        onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
+        onMouseLeave={(e) => (e.currentTarget.style.color = "#8aa4c0")}
+      >
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
       {/* Main Navigation */}
-      <nav className="flex-1 flex flex-col items-center gap-1 w-full" style={{paddingTop:"80px"}}>
+      <nav className="flex-1 flex flex-col gap-1 w-full" style={{ paddingTop: "16px" }}>
         {mainNavItems.map((item) => {
           const isActive = activeItem === item.id;
+          const label = t[lang][item.labelKey];
 
           return (
             <Link
               key={item.id}
               href={item.href}
               onClick={() => setActiveItem(item.id)}
-              className={`sidebar-icon ${isActive ? "active" : ""}`}
+              className={`sidebar-nav-item ${isActive ? "active" : ""}`}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                padding: isExpanded ? "12px 20px" : "12px 0",
+                justifyContent: isExpanded ? "flex-start" : "center",
+                color: isActive ? "#00c8ff" : "#8aa4c0",
+                background: isActive ? "rgba(0, 200, 255, 0.1)" : "transparent",
+                borderRadius: "8px",
+                margin: "0 8px",
+                transition: "all 0.15s",
+                textDecoration: "none",
+                position: "relative",
+              }}
             >
-              <NavIcon name={item.icon} />
-              <span className="tooltip">{item.label}</span>
+              <span style={{ flexShrink: 0 }}>
+                <NavIcon name={item.icon} />
+              </span>
+              {isExpanded && (
+                <span
+                  style={{
+                    fontSize: "14px",
+                    fontWeight: 600,
+                    color: isActive ? "#00c8ff" : "#8aa4c0",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {label}
+                </span>
+              )}
+              {!isExpanded && <span className="tooltip">{label}</span>}
             </Link>
           );
         })}
 
         {/* Separator */}
-        <div className="w-8 h-px bg-[#1a2f4a] my-3" />
+        <div style={{ width: isExpanded ? "calc(100% - 40px)" : "32px", height: "1px", background: "#1a2f4a", margin: "12px auto" }} />
 
         {/* VIP Badge */}
-        <Link href="/vip" className="sidebar-icon">
+        <Link
+          href="/vip"
+          className="sidebar-nav-item"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+            padding: isExpanded ? "12px 20px" : "12px 0",
+            justifyContent: isExpanded ? "flex-start" : "center",
+            color: "#8aa4c0",
+            borderRadius: "8px",
+            margin: "0 8px",
+            transition: "all 0.15s",
+            textDecoration: "none",
+            position: "relative",
+          }}
+        >
           <span className="vip-badge">VIP</span>
-          <span className="tooltip">VIP Programm</span>
+          {isExpanded && (
+            <span
+              style={{
+                fontSize: "14px",
+                fontWeight: 600,
+                color: "#8aa4c0",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {t[lang].vip}
+            </span>
+          )}
+          {!isExpanded && <span className="tooltip">{t[lang].vip}</span>}
         </Link>
 
         {/* Separator */}
-        <div className="w-8 h-px bg-[#1a2f4a] my-3" />
+        <div style={{ width: isExpanded ? "calc(100% - 40px)" : "32px", height: "1px", background: "#1a2f4a", margin: "12px auto" }} />
       </nav>
 
       {/* Bottom Navigation */}
-      <nav className="flex flex-col items-center gap-1 pb-4 w-full">
-        {bottomNavItems.map((item) => (
-          <Link
-            key={item.id}
-            href={item.href}
-            className="sidebar-icon"
-          >
-            <NavIcon name={item.icon} />
-            <span className="tooltip">{item.label}</span>
-          </Link>
-        ))}
+      <nav className="flex flex-col gap-1 pb-4 w-full">
+        {bottomNavItems.map((item) => {
+          const label = t[lang][item.labelKey];
+          const isLanguageItem = item.id === "language";
+
+          if (isLanguageItem) {
+            return (
+              <button
+                key={item.id}
+                onClick={handleLanguageClick}
+                className="sidebar-nav-item"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "12px",
+                  padding: isExpanded ? "12px 20px" : "12px 0",
+                  justifyContent: isExpanded ? "flex-start" : "center",
+                  color: "#8aa4c0",
+                  background: "transparent",
+                  border: "none",
+                  borderRadius: "8px",
+                  margin: "0 8px",
+                  transition: "all 0.15s",
+                  cursor: "pointer",
+                  position: "relative",
+                  width: isExpanded ? "calc(100% - 16px)" : "auto",
+                }}
+              >
+                <span style={{ flexShrink: 0 }}>
+                  <NavIcon name={item.icon} />
+                </span>
+                {isExpanded && (
+                  <span
+                    style={{
+                      fontSize: "14px",
+                      fontWeight: 600,
+                      color: "#8aa4c0",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {label} ({lang.toUpperCase()})
+                  </span>
+                )}
+                {!isExpanded && <span className="tooltip">{label} ({lang.toUpperCase()})</span>}
+              </button>
+            );
+          }
+
+          return (
+            <Link
+              key={item.id}
+              href={item.href}
+              className="sidebar-nav-item"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                padding: isExpanded ? "12px 20px" : "12px 0",
+                justifyContent: isExpanded ? "flex-start" : "center",
+                color: "#8aa4c0",
+                borderRadius: "8px",
+                margin: "0 8px",
+                transition: "all 0.15s",
+                textDecoration: "none",
+                position: "relative",
+              }}
+            >
+              <span style={{ flexShrink: 0 }}>
+                <NavIcon name={item.icon} />
+              </span>
+              {isExpanded && (
+                <span
+                  style={{
+                    fontSize: "14px",
+                    fontWeight: 600,
+                    color: "#8aa4c0",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {label}
+                </span>
+              )}
+              {!isExpanded && <span className="tooltip">{label}</span>}
+            </Link>
+          );
+        })}
       </nav>
     </aside>
   );
@@ -148,6 +322,7 @@ export function Sidebar() {
 export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const pathname = usePathname();
   const [activeItem, setActiveItem] = useState<string | null>(null);
+  const { lang, setLang } = useLang();
 
   // Set active item based on pathname
   useEffect(() => {
@@ -172,6 +347,10 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
   const handleItemClick = (itemId: string) => {
     setActiveItem(itemId);
     onClose();
+  };
+
+  const handleLanguageClick = () => {
+    setLang(lang === "de" ? "en" : "de");
   };
 
   return (
@@ -219,6 +398,7 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
         <nav style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
           {mainNavItems.map((item) => {
             const isActive = activeItem === item.id;
+            const label = t[lang][item.labelKey];
             return (
               <Link
                 key={item.id}
@@ -237,7 +417,7 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
                 }}
               >
                 <NavIcon name={item.icon} />
-                <span style={{ fontWeight: 600, fontSize: "15px" }}>{item.label}</span>
+                <span style={{ fontWeight: 600, fontSize: "15px" }}>{label}</span>
               </Link>
             );
           })}
@@ -261,7 +441,7 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
           }}
         >
           <span className="vip-badge">VIP</span>
-          <span style={{ fontWeight: 600, fontSize: "15px" }}>VIP Programm</span>
+          <span style={{ fontWeight: 600, fontSize: "15px" }}>{t[lang].vip}</span>
         </Link>
 
         {/* Separator */}
@@ -269,33 +449,62 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
 
         {/* Bottom Links */}
         <nav style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-          {bottomNavItems.map((item) => (
-            <Link
-              key={item.id}
-              href={item.href}
-              onClick={onClose}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "14px",
-                padding: "14px 16px",
-                borderRadius: "12px",
-                color: "#888",
-                textDecoration: "none",
-              }}
-            >
-              <NavIcon name={item.icon} />
-              <span style={{ fontWeight: 600, fontSize: "15px" }}>{item.label}</span>
-            </Link>
-          ))}
+          {bottomNavItems.map((item) => {
+            const label = t[lang][item.labelKey];
+            const isLanguageItem = item.id === "language";
+
+            if (isLanguageItem) {
+              return (
+                <button
+                  key={item.id}
+                  onClick={handleLanguageClick}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "14px",
+                    padding: "14px 16px",
+                    borderRadius: "12px",
+                    color: "#888",
+                    background: "transparent",
+                    border: "none",
+                    cursor: "pointer",
+                    textAlign: "left",
+                  }}
+                >
+                  <NavIcon name={item.icon} />
+                  <span style={{ fontWeight: 600, fontSize: "15px" }}>{label} ({lang.toUpperCase()})</span>
+                </button>
+              );
+            }
+
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                onClick={onClose}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "14px",
+                  padding: "14px 16px",
+                  borderRadius: "12px",
+                  color: "#888",
+                  textDecoration: "none",
+                }}
+              >
+                <NavIcon name={item.icon} />
+                <span style={{ fontWeight: 600, fontSize: "15px" }}>{label}</span>
+              </Link>
+            );
+          })}
         </nav>
 
         {/* Footer */}
         <div style={{ position: "absolute", bottom: "24px", left: "24px", right: "24px" }}>
           <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", fontSize: "12px", color: "#555" }}>
-            <Link href="/terms" style={{ color: "inherit", textDecoration: "none" }}>AGB</Link>
-            <Link href="/privacy" style={{ color: "inherit", textDecoration: "none" }}>Datenschutz</Link>
-            <Link href="/imprint" style={{ color: "inherit", textDecoration: "none" }}>Impressum</Link>
+            <Link href="/terms" style={{ color: "inherit", textDecoration: "none" }}>{t[lang].terms}</Link>
+            <Link href="/privacy" style={{ color: "inherit", textDecoration: "none" }}>{t[lang].privacy}</Link>
+            <Link href="/imprint" style={{ color: "inherit", textDecoration: "none" }}>{t[lang].imprint}</Link>
           </div>
         </div>
       </aside>

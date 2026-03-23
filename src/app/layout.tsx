@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { Header } from "@/components/layout/header";
 import { Sidebar } from "@/components/layout/sidebar";
 import { BottomNav } from "@/components/layout/bottom-nav";
+import { MainContent } from "@/components/layout/main-content";
 import { AuthModalProvider } from "@/context/auth-modal-context";
 import { AuthProvider } from "@/context/auth-context";
+import { SidebarProvider } from "@/context/sidebar-context";
+import { LanguageProvider } from "@/context/language-context";
 import { AuthModal } from "@/components/auth/auth-modal";
 import "./globals.css";
 
@@ -21,17 +24,21 @@ export default function RootLayout({
   return (
     <html lang="de">
       <body className="min-h-screen bg-[#0e1e35] overflow-x-hidden">
-        <AuthProvider>
-          <AuthModalProvider>
-            <Header />
-            <Sidebar />
-            <main className="main-content">
-              {children}
-            </main>
-            <BottomNav />
-            <AuthModal />
-          </AuthModalProvider>
-        </AuthProvider>
+        <LanguageProvider>
+          <SidebarProvider>
+            <AuthProvider>
+              <AuthModalProvider>
+                <Header />
+                <Sidebar />
+                <MainContent>
+                  {children}
+                </MainContent>
+                <BottomNav />
+                <AuthModal />
+              </AuthModalProvider>
+            </AuthProvider>
+          </SidebarProvider>
+        </LanguageProvider>
       </body>
     </html>
   );
