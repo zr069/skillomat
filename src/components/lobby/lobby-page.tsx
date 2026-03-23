@@ -408,7 +408,7 @@ function GameCard({
 }: {
   game: typeof GAMES[number];
   comingSoon?: boolean;
-  text: typeof t.de;
+  text: (typeof t)[keyof typeof t];
   getBadgeLabel: (badge: string) => string;
 }) {
   return (
