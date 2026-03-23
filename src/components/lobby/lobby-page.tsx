@@ -1,12 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { GAMES, GameCategory } from "@/lib/games";
 import { GameIllustration } from "@/components/games/game-illustrations";
 import { useLang } from "@/context/language-context";
 import { t } from "@/lib/translations";
+
+// Slider data
+const slides = [
+  {
+    src: "/slider/slide1.png",
+    title: "1v1 Duelle",
+    titleEn: "1v1 Duels",
+    sub: "Spiel gegen echte Gegner",
+    subEn: "Play against real opponents",
+  },
+  {
+    src: "/slider/slide2.png",
+    title: "Kein Glücksspiel",
+    titleEn: "No Gambling",
+    sub: "100% Skill entscheidet",
+    subEn: "100% Skill decides",
+  },
+  {
+    src: "/slider/slide3.png",
+    title: "Echtes Geld gewinnen",
+    titleEn: "Win Real Money",
+    sub: "Dein Skill, dein Gewinn",
+    subEn: "Your skill, your win",
+  },
+  {
+    src: "/slider/slide4.png",
+    title: "100% Legal & Fair",
+    titleEn: "100% Legal & Fair",
+    sub: "Geprüft und sicher",
+    subEn: "Verified and secure",
+  },
+];
 
 type TabId = "alle" | "hot" | "neu" | "beliebt" | "schnell" | "aim" | "puzzle" | "speed" | "top" | "turniere";
 
@@ -129,115 +161,8 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
 
   return (
     <div className="min-h-screen pb-8">
-      {/* Hero Banner - Two Promo Cards */}
-      <section className="py-3 md:py-6">
-        <div className="max-w-[1400px] mx-auto grid md:grid-cols-2 gap-4">
-          {/* Promo Card 1 - Skillomat Duelle */}
-          <div className="promo-card promo-card-blue relative overflow-hidden min-h-[220px] md:min-h-[260px]">
-            {/* Background Pattern */}
-            <div className="absolute inset-0 opacity-10">
-              <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
-                  <path d="M 10 0 L 0 0 0 10" fill="none" stroke="white" strokeWidth="0.5"/>
-                </pattern>
-                <rect width="100" height="100" fill="url(#grid)" />
-              </svg>
-            </div>
-
-            <div className="relative z-10">
-              <h2 className="text-2xl md:text-3xl font-barlow-condensed font-black text-white" style={{ marginBottom: "8px" }}>
-                {text.heroTitle}
-              </h2>
-              <p className="text-white/80 text-sm" style={{ marginBottom: "16px" }}>
-                {text.heroSub}
-              </p>
-
-              {/* Payment Methods */}
-              <div className="flex items-center gap-2 mb-5">
-                {[
-                  { src: "/payment/paypal.png", alt: "PayPal" },
-                  { src: "/payment/klarna.png?v=4", alt: "Klarna" },
-                  { src: "/payment/visa.png", alt: "Visa" },
-                  { src: "/payment/google-pay.png", alt: "Google Pay" },
-                  { src: "/payment/apple-pay.png", alt: "Apple Pay" },
-                ].map((method) => (
-                  <div
-                    key={method.alt}
-                    className="bg-white/20 rounded-md flex items-center justify-center"
-                    style={{ width: "52px", height: "32px", padding: "4px" }}
-                  >
-                    <Image
-                      src={method.src}
-                      alt={method.alt}
-                      width={44}
-                      height={24}
-                      style={{ maxWidth: "44px", maxHeight: "24px", width: "auto", height: "auto" }}
-                      className="object-contain"
-                    />
-                  </div>
-                ))}
-              </div>
-
-              <p className="text-white/60 text-xs" style={{ marginBottom: "16px" }}>{text.fastPayouts}</p>
-
-              <Link href="/auth/register" className="btn-cta inline-flex">
-                {text.startPlaying}
-              </Link>
-            </div>
-
-            {/* Decorative Element */}
-            <div className="absolute -right-8 -bottom-8 w-32 h-32 md:w-48 md:h-48 opacity-20">
-              <svg viewBox="0 0 100 100" className="w-full h-full">
-                <circle cx="50" cy="50" r="45" fill="none" stroke="white" strokeWidth="2"/>
-                <circle cx="50" cy="50" r="30" fill="none" stroke="white" strokeWidth="2"/>
-                <circle cx="50" cy="50" r="15" fill="white"/>
-              </svg>
-            </div>
-          </div>
-
-          {/* Promo Card 2 - 1v1 Turniere */}
-          <div className="promo-card relative overflow-hidden min-h-[220px] md:min-h-[260px]">
-            <div className="relative z-10">
-              <h2 className="text-2xl md:text-3xl font-barlow-condensed font-black text-white" style={{ marginBottom: "8px" }}>
-                {text.tournamentsTitle}
-              </h2>
-              <p className="text-[#888] text-sm" style={{ marginBottom: "16px" }}>
-                {text.tournamentsSub}
-              </p>
-
-              {/* Features */}
-              <div className="space-y-2" style={{ marginBottom: "20px" }}>
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="text-[#00c8ff]">+</span>
-                  <span className="text-white/80">{text.startTournament}</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="text-[#00c8ff]">+</span>
-                  <span className="text-white/80">{text.setYourBet}</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="text-[#00c8ff]">+</span>
-                  <span className="text-white/80">{text.startEarning}</span>
-                </div>
-              </div>
-
-              <button
-                onClick={() => setActiveTab("turniere")}
-                className="btn btn-primary inline-flex"
-              >
-                {text.playNow}
-              </button>
-            </div>
-
-            {/* Trophy Illustration */}
-            <div className="absolute right-4 bottom-4 w-24 h-24 md:w-32 md:h-32 opacity-30">
-              <svg viewBox="0 0 100 100" className="w-full h-full text-[#ffd700]">
-                <path fill="currentColor" d="M50 10 L65 35 L90 35 L70 55 L80 85 L50 70 L20 85 L30 55 L10 35 L35 35 Z"/>
-              </svg>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Hero Banner - Promo Card + Image Slider */}
+      <HeroSection lang={lang} text={text} />
 
       {/* Tab Bar with Search */}
       <section className="border-b border-[#1a2f4a]" style={{ marginTop: "8px" }}>
@@ -396,6 +321,263 @@ export function LobbyPage({ defaultCategory }: LobbyPageProps) {
         </div>
       </div>
     </div>
+  );
+}
+
+// Hero Section Component with Slider
+function HeroSection({ lang, text }: { lang: "de" | "en"; text: typeof t.de }) {
+  const [currentPair, setCurrentPair] = useState(0);
+  const pairs = [[0, 1], [2, 3]];
+
+  // Auto-play
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentPair((p) => (p + 1) % 2);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const goToPrev = () => setCurrentPair((p) => (p - 1 + 2) % 2);
+  const goToNext = () => setCurrentPair((p) => (p + 1) % 2);
+
+  return (
+    <section className="py-3 md:py-6">
+      <div className="max-w-[1400px] mx-auto grid md:grid-cols-3 gap-4">
+        {/* Left (1/3): Skiller1 Duelle Promo Card */}
+        <div className="promo-card promo-card-blue relative overflow-hidden min-h-[220px] md:min-h-[260px]">
+          {/* Background Pattern */}
+          <div className="absolute inset-0 opacity-10">
+            <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="white" strokeWidth="0.5"/>
+              </pattern>
+              <rect width="100" height="100" fill="url(#grid)" />
+            </svg>
+          </div>
+
+          <div className="relative z-10">
+            <h2 className="text-2xl md:text-3xl font-barlow-condensed font-black text-white" style={{ marginBottom: "8px" }}>
+              {text.heroTitle}
+            </h2>
+            <p className="text-white/80 text-sm" style={{ marginBottom: "16px" }}>
+              {text.heroSub}
+            </p>
+
+            {/* Payment Methods */}
+            <div className="flex items-center gap-2 mb-5">
+              {[
+                { src: "/payment/paypal.png", alt: "PayPal" },
+                { src: "/payment/klarna.png?v=4", alt: "Klarna" },
+                { src: "/payment/visa.png", alt: "Visa" },
+                { src: "/payment/google-pay.png", alt: "Google Pay" },
+                { src: "/payment/apple-pay.png", alt: "Apple Pay" },
+              ].map((method) => (
+                <div
+                  key={method.alt}
+                  className="bg-white/20 rounded-md flex items-center justify-center"
+                  style={{ width: "52px", height: "32px", padding: "4px" }}
+                >
+                  <Image
+                    src={method.src}
+                    alt={method.alt}
+                    width={44}
+                    height={24}
+                    style={{ maxWidth: "44px", maxHeight: "24px", width: "auto", height: "auto" }}
+                    className="object-contain"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <p className="text-white/60 text-xs" style={{ marginBottom: "16px" }}>{text.fastPayouts}</p>
+
+            <Link href="/auth/register" className="btn-cta inline-flex">
+              {text.startPlaying}
+            </Link>
+          </div>
+
+          {/* Decorative Element */}
+          <div className="absolute -right-8 -bottom-8 w-32 h-32 md:w-48 md:h-48 opacity-20">
+            <svg viewBox="0 0 100 100" className="w-full h-full">
+              <circle cx="50" cy="50" r="45" fill="none" stroke="white" strokeWidth="2"/>
+              <circle cx="50" cy="50" r="30" fill="none" stroke="white" strokeWidth="2"/>
+              <circle cx="50" cy="50" r="15" fill="white"/>
+            </svg>
+          </div>
+        </div>
+
+        {/* Right (2/3): Image Slider */}
+        <div className="md:col-span-2 relative">
+          {/* Slider Container */}
+          <div
+            className="relative overflow-hidden rounded-xl"
+            style={{ minHeight: "220px", height: "100%" }}
+          >
+            {/* Slides Track */}
+            <div
+              style={{
+                display: "flex",
+                transform: `translateX(-${currentPair * 100}%)`,
+                transition: "transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
+                height: "100%",
+              }}
+            >
+              {pairs.map((pair, pairIndex) => (
+                <div
+                  key={pairIndex}
+                  style={{
+                    minWidth: "100%",
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: "16px",
+                    height: "100%",
+                  }}
+                >
+                  {pair.map((slideIndex) => {
+                    const slide = slides[slideIndex];
+                    return (
+                      <div
+                        key={slideIndex}
+                        style={{
+                          borderRadius: "12px",
+                          overflow: "hidden",
+                          position: "relative",
+                          aspectRatio: "1/1",
+                          cursor: "pointer",
+                          background: "#1a2f4a",
+                        }}
+                      >
+                        <Image
+                          src={slide.src}
+                          alt={lang === "de" ? slide.title : slide.titleEn}
+                          fill
+                          style={{ objectFit: "cover" }}
+                        />
+                        {/* Text Overlay */}
+                        <div
+                          style={{
+                            position: "absolute",
+                            bottom: 0,
+                            left: 0,
+                            right: 0,
+                            background: "linear-gradient(transparent, rgba(0,0,0,0.8))",
+                            padding: "16px",
+                          }}
+                        >
+                          <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>
+                            {lang === "de" ? slide.title : slide.titleEn}
+                          </div>
+                          <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>
+                            {lang === "de" ? slide.sub : slide.subEn}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+
+            {/* Left Arrow Button */}
+            <button
+              onClick={goToPrev}
+              style={{
+                position: "absolute",
+                top: "50%",
+                left: "-18px",
+                transform: "translateY(-50%)",
+                width: "36px",
+                height: "36px",
+                borderRadius: "50%",
+                background: "rgba(0,0,0,0.5)",
+                border: "1px solid rgba(255,255,255,0.15)",
+                color: "#fff",
+                fontSize: "18px",
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                zIndex: 10,
+                transition: "all 0.2s",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = "rgba(0,200,255,0.2)";
+                e.currentTarget.style.borderColor = "#00c8ff";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = "rgba(0,0,0,0.5)";
+                e.currentTarget.style.borderColor = "rgba(255,255,255,0.15)";
+              }}
+            >
+              ‹
+            </button>
+
+            {/* Right Arrow Button */}
+            <button
+              onClick={goToNext}
+              style={{
+                position: "absolute",
+                top: "50%",
+                right: "-18px",
+                transform: "translateY(-50%)",
+                width: "36px",
+                height: "36px",
+                borderRadius: "50%",
+                background: "rgba(0,0,0,0.5)",
+                border: "1px solid rgba(255,255,255,0.15)",
+                color: "#fff",
+                fontSize: "18px",
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                zIndex: 10,
+                transition: "all 0.2s",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = "rgba(0,200,255,0.2)";
+                e.currentTarget.style.borderColor = "#00c8ff";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = "rgba(0,0,0,0.5)";
+                e.currentTarget.style.borderColor = "rgba(255,255,255,0.15)";
+              }}
+            >
+              ›
+            </button>
+
+            {/* Dot Indicators */}
+            <div
+              style={{
+                position: "absolute",
+                bottom: "12px",
+                left: "50%",
+                transform: "translateX(-50%)",
+                display: "flex",
+                gap: "6px",
+                zIndex: 10,
+              }}
+            >
+              {pairs.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setCurrentPair(index)}
+                  style={{
+                    width: "8px",
+                    height: "8px",
+                    borderRadius: "50%",
+                    background: currentPair === index ? "#00c8ff" : "#333",
+                    border: "none",
+                    cursor: "pointer",
+                    transition: "background 0.2s",
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
