@@ -166,36 +166,100 @@ export function Header() {
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setShowDropdown(false)} />
                     <div
-                      className="absolute right-0 top-full mt-2 z-50 w-48 rounded-xl overflow-hidden"
+                      className="absolute right-0 top-full z-50"
                       style={{
-                        background: "#0b1828",
-                        border: "1px solid #1a2f4a",
-                        boxShadow: "0 20px 40px rgba(0,0,0,0.5)",
+                        marginTop: "8px",
+                        width: "220px",
+                        background: "#111827",
+                        border: "1px solid #1e3a5f",
+                        borderRadius: "14px",
+                        boxShadow: "0 20px 50px rgba(0,0,0,0.6)",
+                        overflow: "hidden",
                       }}
                     >
-                      <Link
-                        href="/wallet"
-                        onClick={() => setShowDropdown(false)}
-                        className="flex items-center gap-3 px-4 py-3 text-sm text-[#888] hover:text-white hover:bg-white/5 transition-colors"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
-                          <path d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 110-6h.75A2.25 2.25 0 0118 6v0a2.25 2.25 0 01-2.25 2.25H15M3 12h18M3 12a2.25 2.25 0 01-2.25-2.25V6A2.25 2.25 0 013 3.75h18A2.25 2.25 0 0123.25 6v3.75A2.25 2.25 0 0121 12M3 12v6.75A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V12" />
-                        </svg>
-                        {text.wallet}
-                      </Link>
-                      <div className="h-px bg-[#1a2f4a]" />
-                      <button
-                        onClick={async () => {
-                          setShowDropdown(false);
-                          await logout();
-                        }}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#888] hover:text-[#ef4444] hover:bg-white/5 transition-colors"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
-                          <path d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3-3h-9m9 0l-3-3m3 3l-3 3" />
-                        </svg>
-                        {text.logout}
-                      </button>
+                      {/* User info */}
+                      <div style={{ padding: "16px 18px", borderBottom: "1px solid #1e3a5f" }}>
+                        <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff", marginBottom: "4px" }}>{user.username}</div>
+                        <div style={{ fontSize: "13px", color: "#6b8aaa" }}>{user.email}</div>
+                      </div>
+
+                      {/* Balance */}
+                      <div style={{ padding: "14px 18px", borderBottom: "1px solid #1e3a5f", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <span style={{ fontSize: "12px", color: "#6b8aaa", textTransform: "uppercase", letterSpacing: "0.5px" }}>{text.wallet}</span>
+                        <span style={{ fontSize: "16px", fontWeight: 800, color: "#00c8ff" }}>{user.balance.toFixed(2)}€</span>
+                      </div>
+
+                      {/* Menu items */}
+                      <div style={{ padding: "6px 0" }}>
+                        <Link
+                          href="/wallet"
+                          onClick={() => setShowDropdown(false)}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "12px",
+                            padding: "12px 18px",
+                            fontSize: "14px",
+                            color: "#8aa4c0",
+                            textDecoration: "none",
+                            transition: "all 0.15s",
+                          }}
+                        >
+                          <svg style={{ width: "18px", height: "18px" }} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+                            <path d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 110-6h.75A2.25 2.25 0 0118 6v0a2.25 2.25 0 01-2.25 2.25H15M3 12h18M3 12v6.75A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V12" />
+                          </svg>
+                          {lang === "de" ? "Einzahlen" : "Deposit"}
+                        </Link>
+
+                        <Link
+                          href="/wallet"
+                          onClick={() => setShowDropdown(false)}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "12px",
+                            padding: "12px 18px",
+                            fontSize: "14px",
+                            color: "#8aa4c0",
+                            textDecoration: "none",
+                            transition: "all 0.15s",
+                          }}
+                        >
+                          <svg style={{ width: "18px", height: "18px" }} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+                            <path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                          </svg>
+                          {lang === "de" ? "Transaktionen" : "Transactions"}
+                        </Link>
+                      </div>
+
+                      {/* Logout */}
+                      <div style={{ borderTop: "1px solid #1e3a5f", padding: "6px 0" }}>
+                        <button
+                          onClick={async () => {
+                            setShowDropdown(false);
+                            await logout();
+                          }}
+                          style={{
+                            width: "100%",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "12px",
+                            padding: "12px 18px",
+                            fontSize: "14px",
+                            color: "#ef4444",
+                            background: "transparent",
+                            border: "none",
+                            cursor: "pointer",
+                            transition: "all 0.15s",
+                            textAlign: "left",
+                          }}
+                        >
+                          <svg style={{ width: "18px", height: "18px" }} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
+                            <path d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3-3h-9m9 0l-3-3m3 3l-3 3" />
+                          </svg>
+                          {text.logout}
+                        </button>
+                      </div>
                     </div>
                   </>
                 )}

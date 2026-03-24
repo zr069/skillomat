@@ -1,189 +1,318 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
-import { formatCurrency } from "@/lib/utils";
-import { cn } from "@/lib/utils";
+import { useLang } from "@/context/language-context";
+import { t } from "@/lib/translations";
 
 type Tab = "deposit" | "withdraw" | "history";
 
 const quickAmounts = [10, 25, 50, 100];
 
+const mockTransactions = [
+  { date: "2024-01-15", type: "deposit", amount: 50, status: "completed" },
+  { date: "2024-01-14", type: "payout", amount: 19, status: "completed" },
+  { date: "2024-01-14", type: "hold_capture", amount: -10, status: "completed" },
+  { date: "2024-01-13", type: "payout", amount: 47.5, status: "completed" },
+  { date: "2024-01-12", type: "deposit", amount: 100, status: "completed" },
+];
+
 export default function WalletPage() {
   const [activeTab, setActiveTab] = useState<Tab>("deposit");
   const [amount, setAmount] = useState("");
-  const [balance] = useState(150.0); // Mock balance
+  const [balance] = useState(150.0);
+  const { lang } = useLang();
+  const text = t[lang];
 
-  const handleQuickAmount = (value: number) => {
-    setAmount(value.toString());
+  const tabs: { id: Tab; label: string }[] = [
+    { id: "deposit", label: lang === "de" ? "Einzahlen" : "Deposit" },
+    { id: "withdraw", label: lang === "de" ? "Auszahlen" : "Withdraw" },
+    { id: "history", label: lang === "de" ? "Verlauf" : "History" },
+  ];
+
+  const getTypeLabel = (type: string) => {
+    const labels: Record<string, Record<string, string>> = {
+      deposit: { de: "Einzahlung", en: "Deposit" },
+      withdrawal: { de: "Auszahlung", en: "Withdrawal" },
+      payout: { de: "Gewinn", en: "Win" },
+      hold_capture: { de: "Einsatz", en: "Bet" },
+      refund: { de: "Erstattung", en: "Refund" },
+      fee: { de: "Gebühr", en: "Fee" },
+    };
+    return labels[type]?.[lang] || labels[type]?.en || type;
+  };
+
+  const getTypeColor = (type: string) => {
+    if (type === "deposit" || type === "payout" || type === "refund") return "#22c55e";
+    if (type === "hold_capture" || type === "fee" || type === "withdrawal") return "#ef4444";
+    return "#888";
   };
 
   return (
-    <div className="min-h-screen py-12">
-      <div className="container mx-auto px-4 max-w-4xl">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl md:text-5xl font-barlow-condensed font-bold mb-4">Wallet</h1>
-          <p className="text-muted text-lg">Verwalte dein Guthaben.</p>
-        </div>
+    <div style={{ maxWidth: "800px", margin: "0 auto", padding: "32px 0" }}>
+      {/* Header */}
+      <div style={{ marginBottom: "32px" }}>
+        <h1 style={{ fontSize: "32px", fontWeight: 900, color: "#fff", marginBottom: "8px", fontFamily: "var(--font-barlow-condensed)" }}>
+          {text.wallet}
+        </h1>
+        <p style={{ fontSize: "15px", color: "#6b8aaa" }}>
+          {lang === "de" ? "Verwalte dein Guthaben" : "Manage your balance"}
+        </p>
+      </div>
 
-        {/* Balance Card */}
-        <Card className="mb-8 text-center py-8">
-          <p className="text-muted uppercase tracking-wide text-sm mb-2">Aktuelles Guthaben</p>
-          <p className="text-5xl font-barlow-condensed font-bold text-accent">
-            {formatCurrency(balance)}
-          </p>
-        </Card>
+      {/* Balance Card */}
+      <div
+        style={{
+          background: "linear-gradient(135deg, #0d2240, #132d50)",
+          border: "1px solid #1e3a5f",
+          borderRadius: "16px",
+          padding: "32px",
+          marginBottom: "32px",
+          textAlign: "center",
+        }}
+      >
+        <p style={{ fontSize: "13px", color: "#6b8aaa", textTransform: "uppercase", letterSpacing: "1.5px", marginBottom: "8px" }}>
+          {lang === "de" ? "Verfügbares Guthaben" : "Available Balance"}
+        </p>
+        <p style={{ fontSize: "48px", fontWeight: 900, color: "#fff", fontFamily: "var(--font-barlow-condensed)", letterSpacing: "-1px" }}>
+          {balance.toFixed(2)}<span style={{ fontSize: "28px", color: "#00c8ff" }}>€</span>
+        </p>
+      </div>
 
-        {/* Tabs */}
-        <div className="flex border-b border-border mb-8">
-          {(["deposit", "withdraw", "history"] as Tab[]).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={cn(
-                "px-6 py-3 text-sm font-semibold uppercase tracking-wide transition-colors border-b-2 -mb-px",
-                activeTab === tab
-                  ? "text-accent border-accent"
-                  : "text-muted border-transparent hover:text-white"
-              )}
-            >
-              {tab === "deposit" && "Einzahlen"}
-              {tab === "withdraw" && "Auszahlen"}
-              {tab === "history" && "Verlauf"}
-            </button>
-          ))}
-        </div>
+      {/* Tabs */}
+      <div style={{ display: "flex", gap: "0", borderBottom: "1px solid #1e3a5f", marginBottom: "32px" }}>
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => { setActiveTab(tab.id); setAmount(""); }}
+            style={{
+              padding: "14px 24px",
+              fontSize: "14px",
+              fontWeight: 700,
+              color: activeTab === tab.id ? "#00c8ff" : "#6b8aaa",
+              background: "transparent",
+              border: "none",
+              borderBottom: activeTab === tab.id ? "2px solid #00c8ff" : "2px solid transparent",
+              cursor: "pointer",
+              transition: "all 0.15s",
+              textTransform: "uppercase",
+              letterSpacing: "0.5px",
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
-        {/* Deposit Tab */}
-        {activeTab === "deposit" && (
-          <div className="max-w-md">
-            <div className="mb-6">
-              <Input
-                label="Betrag"
+      {/* Deposit */}
+      {activeTab === "deposit" && (
+        <div style={{ maxWidth: "400px" }}>
+          <div style={{ marginBottom: "20px" }}>
+            <label style={{ display: "block", fontSize: "13px", color: "#6b8aaa", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px", fontWeight: 600 }}>
+              {lang === "de" ? "Betrag" : "Amount"}
+            </label>
+            <div style={{ position: "relative" }}>
+              <input
                 type="number"
                 placeholder="0.00"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 min="5"
                 step="0.01"
+                style={{
+                  width: "100%",
+                  background: "#111827",
+                  border: "1px solid #1e3a5f",
+                  borderRadius: "12px",
+                  padding: "16px 50px 16px 20px",
+                  fontSize: "18px",
+                  fontWeight: 700,
+                  color: "#fff",
+                  outline: "none",
+                  boxSizing: "border-box",
+                }}
               />
-              <p className="text-sm text-muted mt-2">Minimum: 5.00€</p>
+              <span style={{ position: "absolute", right: "20px", top: "50%", transform: "translateY(-50%)", fontSize: "18px", color: "#6b8aaa", fontWeight: 700 }}>€</span>
             </div>
-
-            {/* Quick amounts */}
-            <div className="flex gap-2 mb-6">
-              {quickAmounts.map((value) => (
-                <Button
-                  key={value}
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => handleQuickAmount(value)}
-                  className="flex-1"
-                >
-                  {value}€
-                </Button>
-              ))}
-            </div>
-
-            <Button className="w-full" size="lg" disabled={!amount || parseFloat(amount) < 5}>
-              Mit Stripe bezahlen
-            </Button>
-
-            <p className="text-xs text-muted text-center mt-4">
-              Sichere Zahlung über Stripe. Keine Kreditkartendaten werden gespeichert.
-            </p>
+            <p style={{ fontSize: "12px", color: "#4a5a6a", marginTop: "8px" }}>Minimum: 5.00€</p>
           </div>
-        )}
 
-        {/* Withdraw Tab */}
-        {activeTab === "withdraw" && (
-          <div className="max-w-md">
-            <Card className="mb-6 bg-warning/10 border-warning">
-              <p className="text-sm text-warning">
-                Auszahlungen sind nur für verifizierte Accounts möglich. Bitte schließe zuerst die
-                KYC-Verifizierung ab.
-              </p>
-            </Card>
+          {/* Quick amounts */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "8px", marginBottom: "24px" }}>
+            {quickAmounts.map((val) => (
+              <button
+                key={val}
+                onClick={() => setAmount(val.toString())}
+                style={{
+                  padding: "12px",
+                  borderRadius: "10px",
+                  fontSize: "15px",
+                  fontWeight: 700,
+                  background: amount === val.toString() ? "rgba(0,200,255,0.15)" : "#111827",
+                  border: amount === val.toString() ? "1px solid #00c8ff" : "1px solid #1e3a5f",
+                  color: amount === val.toString() ? "#00c8ff" : "#fff",
+                  cursor: "pointer",
+                  transition: "all 0.15s",
+                }}
+              >
+                {val}€
+              </button>
+            ))}
+          </div>
 
-            <div className="mb-6">
-              <Input
-                label="Auszahlungsbetrag"
+          <button
+            disabled={!amount || parseFloat(amount) < 5}
+            style={{
+              width: "100%",
+              padding: "16px",
+              borderRadius: "12px",
+              fontSize: "15px",
+              fontWeight: 700,
+              background: amount && parseFloat(amount) >= 5 ? "#00c8ff" : "#1e3a5f",
+              color: amount && parseFloat(amount) >= 5 ? "#000" : "#4a5a6a",
+              border: "none",
+              cursor: amount && parseFloat(amount) >= 5 ? "pointer" : "not-allowed",
+              transition: "all 0.2s",
+            }}
+          >
+            {lang === "de" ? "Einzahlung bestätigen" : "Confirm Deposit"}
+          </button>
+
+          <p style={{ fontSize: "12px", color: "#3a4a5a", textAlign: "center", marginTop: "16px" }}>
+            {lang === "de" ? "Sichere Zahlung. Keine Kreditkartendaten werden gespeichert." : "Secure payment. No credit card data is stored."}
+          </p>
+        </div>
+      )}
+
+      {/* Withdraw */}
+      {activeTab === "withdraw" && (
+        <div style={{ maxWidth: "400px" }}>
+          <div
+            style={{
+              background: "rgba(255,180,0,0.08)",
+              border: "1px solid rgba(255,180,0,0.2)",
+              borderRadius: "12px",
+              padding: "16px 20px",
+              marginBottom: "24px",
+              fontSize: "13px",
+              color: "#f0b000",
+              lineHeight: 1.6,
+            }}
+          >
+            {lang === "de"
+              ? "Auszahlungen sind nur für verifizierte Accounts möglich. Bitte schließe zuerst die KYC-Verifizierung ab."
+              : "Withdrawals are only available for verified accounts. Please complete KYC verification first."}
+          </div>
+
+          <div style={{ marginBottom: "20px" }}>
+            <label style={{ display: "block", fontSize: "13px", color: "#6b8aaa", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px", fontWeight: 600 }}>
+              {lang === "de" ? "Auszahlungsbetrag" : "Withdrawal Amount"}
+            </label>
+            <div style={{ position: "relative" }}>
+              <input
                 type="number"
                 placeholder="0.00"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                max={balance}
                 min="10"
+                max={balance}
                 step="0.01"
+                style={{
+                  width: "100%",
+                  background: "#111827",
+                  border: "1px solid #1e3a5f",
+                  borderRadius: "12px",
+                  padding: "16px 50px 16px 20px",
+                  fontSize: "18px",
+                  fontWeight: 700,
+                  color: "#fff",
+                  outline: "none",
+                  boxSizing: "border-box",
+                }}
               />
-              <p className="text-sm text-muted mt-2">
-                Minimum: 10.00€ | Verfügbar: {formatCurrency(balance)}
-              </p>
+              <span style={{ position: "absolute", right: "20px", top: "50%", transform: "translateY(-50%)", fontSize: "18px", color: "#6b8aaa", fontWeight: 700 }}>€</span>
             </div>
-
-            <Button className="w-full" size="lg" disabled>
-              Auszahlung beantragen
-            </Button>
-
-            <p className="text-xs text-muted text-center mt-4">
-              Auszahlungen werden innerhalb von 1-3 Werktagen bearbeitet.
+            <p style={{ fontSize: "12px", color: "#4a5a6a", marginTop: "8px" }}>
+              Minimum: 10.00€ | {lang === "de" ? "Verfügbar" : "Available"}: {balance.toFixed(2)}€
             </p>
           </div>
-        )}
 
-        {/* History Tab */}
-        {activeTab === "history" && (
-          <div className="bg-card border border-border">
-            <div className="grid grid-cols-4 gap-4 p-4 border-b border-border text-sm text-muted uppercase tracking-wide">
-              <div>Datum</div>
-              <div>Typ</div>
-              <div>Betrag</div>
-              <div>Status</div>
-            </div>
+          <button
+            disabled
+            style={{
+              width: "100%",
+              padding: "16px",
+              borderRadius: "12px",
+              fontSize: "15px",
+              fontWeight: 700,
+              background: "#1e3a5f",
+              color: "#4a5a6a",
+              border: "none",
+              cursor: "not-allowed",
+            }}
+          >
+            {lang === "de" ? "Auszahlung beantragen" : "Request Withdrawal"}
+          </button>
 
-            {/* Sample transactions */}
-            {[
-              { date: "2024-01-15", type: "DEPOSIT", amount: 50, status: "COMPLETED" },
-              { date: "2024-01-14", type: "WIN", amount: 19, status: "COMPLETED" },
-              { date: "2024-01-14", type: "LOSS", amount: -10, status: "COMPLETED" },
-              { date: "2024-01-13", type: "WIN", amount: 47.5, status: "COMPLETED" },
-              { date: "2024-01-12", type: "DEPOSIT", amount: 100, status: "COMPLETED" },
-            ].map((tx, i) => (
-              <div
-                key={i}
-                className="grid grid-cols-4 gap-4 p-4 border-b border-border last:border-b-0"
-              >
-                <div className="text-muted">{tx.date}</div>
-                <div>
-                  <span
-                    className={cn(
-                      "text-xs px-2 py-1 uppercase",
-                      tx.type === "DEPOSIT" && "bg-accent/20 text-accent",
-                      tx.type === "WIN" && "bg-success/20 text-success",
-                      tx.type === "LOSS" && "bg-error/20 text-error"
-                    )}
-                  >
-                    {tx.type}
-                  </span>
-                </div>
-                <div
-                  className={cn(
-                    "font-semibold",
-                    tx.amount > 0 ? "text-success" : "text-error"
-                  )}
-                >
-                  {tx.amount > 0 ? "+" : ""}
-                  {formatCurrency(tx.amount)}
-                </div>
-                <div className="text-success text-sm">{tx.status}</div>
-              </div>
-            ))}
+          <p style={{ fontSize: "12px", color: "#3a4a5a", textAlign: "center", marginTop: "16px" }}>
+            {lang === "de" ? "Auszahlungen werden innerhalb von 1-3 Werktagen bearbeitet." : "Withdrawals are processed within 1-3 business days."}
+          </p>
+        </div>
+      )}
+
+      {/* History */}
+      {activeTab === "history" && (
+        <div style={{ background: "#111827", border: "1px solid #1e3a5f", borderRadius: "12px", overflow: "hidden" }}>
+          {/* Table header */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", padding: "14px 20px", borderBottom: "1px solid #1e3a5f" }}>
+            <span style={{ fontSize: "12px", color: "#4a5a6a", textTransform: "uppercase", letterSpacing: "1px", fontWeight: 600 }}>
+              {lang === "de" ? "Datum" : "Date"}
+            </span>
+            <span style={{ fontSize: "12px", color: "#4a5a6a", textTransform: "uppercase", letterSpacing: "1px", fontWeight: 600 }}>
+              {lang === "de" ? "Typ" : "Type"}
+            </span>
+            <span style={{ fontSize: "12px", color: "#4a5a6a", textTransform: "uppercase", letterSpacing: "1px", fontWeight: 600 }}>
+              {lang === "de" ? "Betrag" : "Amount"}
+            </span>
+            <span style={{ fontSize: "12px", color: "#4a5a6a", textTransform: "uppercase", letterSpacing: "1px", fontWeight: 600 }}>
+              Status
+            </span>
           </div>
-        )}
-      </div>
+
+          {/* Rows */}
+          {mockTransactions.map((tx, i) => (
+            <div
+              key={i}
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr 1fr 1fr",
+                padding: "16px 20px",
+                borderBottom: i < mockTransactions.length - 1 ? "1px solid #1a2535" : "none",
+                alignItems: "center",
+              }}
+            >
+              <span style={{ fontSize: "14px", color: "#6b8aaa" }}>{tx.date}</span>
+              <span>
+                <span style={{
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  padding: "4px 10px",
+                  borderRadius: "6px",
+                  background: `${getTypeColor(tx.type)}15`,
+                  color: getTypeColor(tx.type),
+                }}>
+                  {getTypeLabel(tx.type)}
+                </span>
+              </span>
+              <span style={{ fontSize: "15px", fontWeight: 700, color: tx.amount > 0 ? "#22c55e" : "#ef4444" }}>
+                {tx.amount > 0 ? "+" : ""}{tx.amount.toFixed(2)}€
+              </span>
+              <span style={{ fontSize: "12px", color: "#22c55e", fontWeight: 600 }}>
+                {tx.status === "completed" ? (lang === "de" ? "Abgeschlossen" : "Completed") : tx.status}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
