@@ -19,6 +19,8 @@ interface AuthContextType {
   register: (email: string, username: string, password: string) => Promise<void>;
   verifyEmail: (email: string, code: string) => Promise<void>;
   resendOTP: (email: string) => Promise<void>;
+  forgotPassword: (email: string) => Promise<void>;
+  resetPassword: (email: string, code: string, newPassword: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -150,6 +152,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const forgotPassword = async (email: string) => {
+    await api("/api/auth/forgot-password", {
+      method: "POST",
+      body: { email },
+    });
+  };
+
+  const resetPassword = async (email: string, code: string, newPassword: string) => {
+    await api("/api/auth/reset-password", {
+      method: "POST",
+      body: { email, code, new_password: newPassword },
+    });
+  };
+
   const logout = async () => {
     const token = getAccessToken();
     try {
@@ -165,7 +181,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, verifyEmail, resendOTP, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, verifyEmail, resendOTP, forgotPassword, resetPassword, logout }}>
       {children}
     </AuthContext.Provider>
   );

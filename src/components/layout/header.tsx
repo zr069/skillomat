@@ -7,12 +7,14 @@ import { MobileSidebar } from "./sidebar";
 import { useAuthModal } from "@/context/auth-modal-context";
 import { useAuth } from "@/context/auth-context";
 import { useLang } from "@/context/language-context";
+import { useSidebar } from "@/context/sidebar-context";
 import { t } from "@/lib/translations";
 
 // Mode Switcher Component (wrapped in Suspense for SSR)
 function ModeSwitcher() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { lang } = useLang();
   const mode = searchParams.get("mode") || "1vs1";
 
   const setMode = (newMode: "1vs1" | "turnier") => {
@@ -72,7 +74,7 @@ function ModeSwitcher() {
         }}
       >
         <span>🏆</span>
-        <span className="hidden sm:inline">Turnier</span>
+        <span className="hidden sm:inline">{t[lang].tournament}</span>
       </button>
     </div>
   );
@@ -83,6 +85,7 @@ export function Header() {
   const { openModal } = useAuthModal();
   const { user, loading, logout } = useAuth();
   const [showDropdown, setShowDropdown] = useState(false);
+  const { isExpanded } = useSidebar();
   const { lang } = useLang();
   const text = t[lang];
 
@@ -90,7 +93,8 @@ export function Header() {
     <>
       <MobileSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <header className="fixed top-0 left-0 right-0 z-50 h-16 bg-[#0e1e35] border-b border-[#1a2f4a] md:left-[80px]">
+      <header className="fixed top-0 right-0 z-50 h-16 bg-[#0e1e35] border-b border-[#1a2f4a]" style={{ left: 0, transition: "left 0.25s ease" }}>
+        <style>{`@media(min-width:768px){header{left:${isExpanded ? "240px" : "80px"}!important}}`}</style>
         <div className="h-full flex items-center justify-between header-inner" style={{paddingLeft:"16px", paddingRight:"16px"}}>
           {/* Left Side - Hamburger + Logo */}
           <div className="flex items-center gap-4">
@@ -112,10 +116,12 @@ export function Header() {
               </span>
             </Link>
 
-            {/* Mode Switcher - 1 vs. 1 | Turnier */}
-            <Suspense fallback={<div style={{ width: "140px" }} />}>
-              <ModeSwitcher />
-            </Suspense>
+            {/* Mode Switcher - 1 vs. 1 | Turnier (desktop only) */}
+            <div className="hidden md:block">
+              <Suspense fallback={<div style={{ width: "140px" }} />}>
+                <ModeSwitcher />
+              </Suspense>
+            </div>
           </div>
 
           {/* Right Side */}

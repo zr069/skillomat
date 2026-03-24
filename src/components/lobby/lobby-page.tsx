@@ -6,40 +6,36 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { GAMES, GameCategory } from "@/lib/games";
 import { GameIllustration } from "@/components/games/game-illustrations";
-import { useLang, Language } from "@/context/language-context";
+import { useLang } from "@/context/language-context";
 import { t } from "@/lib/translations";
 
-// Hero content for different modes
-const heroContent = {
-  "1vs1": {
-    title: "SKILLOMAT DUELLE",
-    titleEn: "SKILLOMAT DUELS",
-    sub: "1v1 Skill-Gaming - Der Bessere gewinnt!",
-    subEn: "1v1 Skill Gaming - The better player wins!",
-    cta: "START PLAYING",
-    ctaEn: "START PLAYING",
-    slides: [
-      { title: "1 vs. 1 Duelle", titleEn: "1 vs. 1 Duels", sub: "Spiel gegen echte Gegner", subEn: "Play against real opponents" },
-      { title: "Kein Glücksspiel", titleEn: "No Gambling", sub: "100% Skill entscheidet", subEn: "100% Skill decides" },
-      { title: "Echtes Geld gewinnen", titleEn: "Win Real Money", sub: "Dein Skill, dein Gewinn", subEn: "Your skill, your win" },
-      { title: "100% Legal & Fair", titleEn: "100% Legal & Fair", sub: "Geprüft und sicher", subEn: "Verified and secure" },
-    ]
-  },
-  "turnier": {
-    title: "SKILLOMAT TURNIERE",
-    titleEn: "SKILLOMAT TOURNAMENTS",
-    sub: "Tritt an, gewinne Preise. Nur Skill zählt.",
-    subEn: "Compete, win prizes. Only skill counts.",
-    cta: "JETZT ANMELDEN",
-    ctaEn: "JOIN NOW",
-    slides: [
-      { title: "Turniere für alle", titleEn: "Tournaments for all", sub: "Von €5 bis €2.000 Preisgeld", subEn: "From €5 to €2,000 prize pool" },
-      { title: "Fair & Transparent", titleEn: "Fair & Transparent", sub: "Kein Zufall, nur Können", subEn: "No luck, only skill" },
-      { title: "Sofort auszahlen", titleEn: "Instant payout", sub: "Gewinne direkt auf dein Konto", subEn: "Winnings direct to your account" },
-      { title: "100% Legal", titleEn: "100% Legal", sub: "Geprüft und zertifiziert", subEn: "Verified and certified" },
-    ]
-  }
-};
+// Hero content for different modes - uses translation keys
+function getHeroContent(text: (typeof t)[keyof typeof t]) {
+  return {
+    "1vs1": {
+      title: text.heroTitle,
+      sub: text.heroSub,
+      cta: text.startPlaying,
+      slides: [
+        { title: text.slide1vs1Title1, sub: text.slide1vs1Sub1 },
+        { title: text.slide1vs1Title2, sub: text.slide1vs1Sub2 },
+        { title: text.slide1vs1Title3, sub: text.slide1vs1Sub3 },
+        { title: text.slide1vs1Title4, sub: text.slide1vs1Sub4 },
+      ]
+    },
+    "turnier": {
+      title: text.turnierHeroTitle,
+      sub: text.turnierHeroSub,
+      cta: text.turnierHeroCta,
+      slides: [
+        { title: text.slideTurnierTitle1, sub: text.slideTurnierSub1 },
+        { title: text.slideTurnierTitle2, sub: text.slideTurnierSub2 },
+        { title: text.slideTurnierTitle3, sub: text.slideTurnierSub3 },
+        { title: text.slideTurnierTitle4, sub: text.slideTurnierSub4 },
+      ]
+    }
+  };
+}
 
 // Slider images (shared between modes)
 const sliderImages = [
@@ -210,7 +206,7 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
   return (
     <div className="min-h-screen pb-8">
       {/* Hero Banner - Promo Card + Image Slider (always shown) */}
-      <HeroSection lang={lang} text={text} mode={mode} />
+      <HeroSection text={text} mode={mode} />
 
       {/* Turnier Mode Content */}
       {mode === "turnier" && (
@@ -219,12 +215,10 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
           {filter === "mine" && (
             <div style={{ textAlign: "center", padding: "48px 24px" }}>
               <div style={{ color: "#fff", fontSize: "18px", fontWeight: 700, marginBottom: "8px" }}>
-                {lang === "de" ? "Bitte einloggen" : "Please log in"}
+                {text.pleaseLogin}
               </div>
               <div style={{ color: "#6b8aaa", fontSize: "14px", marginBottom: "24px" }}>
-                {lang === "de"
-                  ? "Melde dich an um deine Turniere zu sehen."
-                  : "Log in to see your tournaments."}
+                {text.loginToSeeTournaments}
               </div>
               <button
                 style={{
@@ -237,7 +231,7 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
                   cursor: "pointer",
                 }}
               >
-                {lang === "de" ? "Jetzt anmelden" : "Sign in now"}
+                {text.signInNow}
               </button>
             </div>
           )}
@@ -246,26 +240,26 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
           {filter === "ranking" && (
             <>
               <h2 style={{ fontSize: "20px", fontWeight: 900, color: "#fff", marginBottom: "24px" }}>
-                {lang === "de" ? "Rangliste" : "Rankings"}
+                {text.rankingsTitle}
               </h2>
               <div style={{ background: "#0b1828", border: "1px solid #1e3a5f", borderRadius: "14px", overflow: "hidden" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse" }}>
                   <thead>
                     <tr style={{ borderBottom: "1px solid #1e3a5f" }}>
                       <th style={{ padding: "14px 16px", textAlign: "left", color: "#6b8aaa", fontSize: "12px", fontWeight: 600, textTransform: "uppercase" }}>
-                        {lang === "de" ? "Rang" : "Rank"}
+                        {text.rankColumn}
                       </th>
                       <th style={{ padding: "14px 16px", textAlign: "left", color: "#6b8aaa", fontSize: "12px", fontWeight: 600, textTransform: "uppercase" }}>
-                        {lang === "de" ? "Spieler" : "Player"}
+                        {text.playerColumn}
                       </th>
                       <th style={{ padding: "14px 16px", textAlign: "center", color: "#6b8aaa", fontSize: "12px", fontWeight: 600, textTransform: "uppercase" }}>
-                        {lang === "de" ? "Turniere" : "Tournaments"}
+                        {text.tournamentsColumn}
                       </th>
                       <th style={{ padding: "14px 16px", textAlign: "center", color: "#6b8aaa", fontSize: "12px", fontWeight: 600, textTransform: "uppercase" }}>
-                        {lang === "de" ? "Siege" : "Wins"}
+                        {text.winsColumn}
                       </th>
                       <th style={{ padding: "14px 16px", textAlign: "right", color: "#6b8aaa", fontSize: "12px", fontWeight: 600, textTransform: "uppercase" }}>
-                        {lang === "de" ? "Gewinn" : "Earned"}
+                        {text.earnedColumn}
                       </th>
                     </tr>
                   </thead>
@@ -318,7 +312,7 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
           {filter !== "mine" && filter !== "ranking" && (
             <>
               <h2 style={{ fontSize: "20px", fontWeight: 900, color: "#fff", marginBottom: "24px" }}>
-                {lang === "de" ? "Aktuelle Turniere" : "Active Tournaments"}
+                {text.currentTournaments}
               </h2>
 
               <div
@@ -372,9 +366,9 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
                             }}
                           />
                         )}
-                        {tournament.status === "live" ? "LIVE"
-                          : tournament.status === "open" ? "OFFEN"
-                          : "DEMNÄCHST"}
+                        {tournament.status === "live" ? text.statusLive
+                          : tournament.status === "open" ? text.statusOpen
+                          : text.statusUpcoming}
                       </div>
                     </div>
 
@@ -390,7 +384,7 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
                       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "16px" }}>
                         <div>
                           <div style={{ fontSize: "11px", color: "#6b8aaa", textTransform: "uppercase" }}>
-                            {lang === "de" ? "Preisgeld" : "Prize"}
+                            {text.prizePool}
                           </div>
                           <div style={{ fontSize: "20px", fontWeight: 900, color: "#00c8ff" }}>
                             {tournament.prize}
@@ -398,7 +392,7 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
                         </div>
                         <div style={{ textAlign: "right" }}>
                           <div style={{ fontSize: "11px", color: "#6b8aaa", textTransform: "uppercase" }}>
-                            {lang === "de" ? "Teilnehmer" : "Players"}
+                            {text.participants}
                           </div>
                           <div style={{ fontSize: "16px", fontWeight: 700, color: "#fff" }}>
                             {tournament.players}/{tournament.maxPlayers}
@@ -435,7 +429,7 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
                           gap: "8px",
                         }}
                       >
-                        {lang === "de" ? "ANMELDEN" : "JOIN"} →
+                        {text.joinTournament} →
                       </button>
                     </div>
                   </div>
@@ -444,7 +438,7 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
 
               {filteredTournaments.length === 0 && (
                 <div style={{ textAlign: "center", padding: "48px 24px", color: "#6b8aaa" }}>
-                  {lang === "de" ? "Keine Turniere gefunden" : "No tournaments found"}
+                  {text.noTournamentsFound}
                 </div>
               )}
             </>
@@ -594,12 +588,13 @@ function LobbyPageSkeleton() {
 }
 
 // Hero Section Component with Slider
-function HeroSection({ lang, text, mode }: { lang: Language; text: (typeof t)[keyof typeof t]; mode: string }) {
+function HeroSection({ text, mode }: { text: (typeof t)[keyof typeof t]; mode: string }) {
   // Get content based on mode
+  const heroContent = getHeroContent(text);
   const content = heroContent[mode as keyof typeof heroContent] || heroContent["1vs1"];
 
   // Build slides with images
-  const slides = content.slides.map((slide, i) => ({
+  const slides = content.slides.map((slide: { title: string; sub: string }, i: number) => ({
     ...slide,
     src: sliderImages[i] || sliderImages[0],
   }));
@@ -637,10 +632,10 @@ function HeroSection({ lang, text, mode }: { lang: Language; text: (typeof t)[ke
 
       <div className="relative z-10">
         <h2 className="text-xl md:text-3xl font-barlow-condensed font-black text-white" style={{ marginBottom: "8px" }}>
-          {lang === "de" ? content.title : content.titleEn}
+          {content.title}
         </h2>
         <p className="text-white/80 text-xs md:text-sm" style={{ marginBottom: "12px" }}>
-          {lang === "de" ? content.sub : content.subEn}
+          {content.sub}
         </p>
 
         {/* Payment Methods */}
@@ -672,7 +667,7 @@ function HeroSection({ lang, text, mode }: { lang: Language; text: (typeof t)[ke
         <p className="text-white/60 text-[10px] md:text-xs" style={{ marginBottom: "12px" }}>{text.fastPayouts}</p>
 
         <Link href="/auth/register" className="btn-cta inline-flex text-xs md:text-sm">
-          {lang === "de" ? content.cta : content.ctaEn}
+          {content.cta}
         </Link>
       </div>
 
@@ -729,7 +724,7 @@ function HeroSection({ lang, text, mode }: { lang: Language; text: (typeof t)[ke
               >
                 <Image
                   src={slide.src}
-                  alt={lang === "de" ? slide.title : slide.titleEn}
+                  alt={slide.title}
                   fill
                   style={{ objectFit: "cover" }}
                 />
@@ -744,10 +739,10 @@ function HeroSection({ lang, text, mode }: { lang: Language; text: (typeof t)[ke
                   }}
                 >
                   <div style={{ color: "#fff", fontWeight: 700, fontSize: "14px" }}>
-                    {lang === "de" ? slide.title : slide.titleEn}
+                    {slide.title}
                   </div>
                   <div style={{ color: "rgba(255,255,255,0.7)", fontSize: "12px" }}>
-                    {lang === "de" ? slide.sub : slide.subEn}
+                    {slide.sub}
                   </div>
                 </div>
               </div>
@@ -873,25 +868,25 @@ function HeroSection({ lang, text, mode }: { lang: Language; text: (typeof t)[ke
               <div style={{ width: "50%", height: "260px", position: "relative", borderRadius: "12px", overflow: "hidden" }}>
                 <Image
                   src="/slider/slide1.png"
-                  alt={lang === "de" ? slides[0].title : slides[0].titleEn}
+                  alt={slides[0].title}
                   fill
                   style={{ objectFit: "cover" }}
                 />
                 <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "linear-gradient(transparent, rgba(0,0,0,0.8))", padding: "16px" }}>
-                  <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>{lang === "de" ? slides[0].title : slides[0].titleEn}</div>
-                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>{lang === "de" ? slides[0].sub : slides[0].subEn}</div>
+                  <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>{slides[0].title}</div>
+                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>{slides[0].sub}</div>
                 </div>
               </div>
               <div style={{ width: "50%", height: "260px", position: "relative", borderRadius: "12px", overflow: "hidden" }}>
                 <Image
                   src="/slider/slide2.png"
-                  alt={lang === "de" ? slides[1].title : slides[1].titleEn}
+                  alt={slides[1].title}
                   fill
                   style={{ objectFit: "cover" }}
                 />
                 <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "linear-gradient(transparent, rgba(0,0,0,0.8))", padding: "16px" }}>
-                  <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>{lang === "de" ? slides[1].title : slides[1].titleEn}</div>
-                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>{lang === "de" ? slides[1].sub : slides[1].subEn}</div>
+                  <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>{slides[1].title}</div>
+                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>{slides[1].sub}</div>
                 </div>
               </div>
             </div>
@@ -901,25 +896,25 @@ function HeroSection({ lang, text, mode }: { lang: Language; text: (typeof t)[ke
               <div style={{ width: "50%", height: "260px", position: "relative", borderRadius: "12px", overflow: "hidden" }}>
                 <Image
                   src="/slider/slide3.png"
-                  alt={lang === "de" ? slides[2].title : slides[2].titleEn}
+                  alt={slides[2].title}
                   fill
                   style={{ objectFit: "cover" }}
                 />
                 <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "linear-gradient(transparent, rgba(0,0,0,0.8))", padding: "16px" }}>
-                  <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>{lang === "de" ? slides[2].title : slides[2].titleEn}</div>
-                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>{lang === "de" ? slides[2].sub : slides[2].subEn}</div>
+                  <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>{slides[2].title}</div>
+                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>{slides[2].sub}</div>
                 </div>
               </div>
               <div style={{ width: "50%", height: "260px", position: "relative", borderRadius: "12px", overflow: "hidden" }}>
                 <Image
                   src="/slider/slide4.png"
-                  alt={lang === "de" ? slides[3].title : slides[3].titleEn}
+                  alt={slides[3].title}
                   fill
                   style={{ objectFit: "cover" }}
                 />
                 <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "linear-gradient(transparent, rgba(0,0,0,0.8))", padding: "16px" }}>
-                  <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>{lang === "de" ? slides[3].title : slides[3].titleEn}</div>
-                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>{lang === "de" ? slides[3].sub : slides[3].subEn}</div>
+                  <div style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>{slides[3].title}</div>
+                  <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>{slides[3].sub}</div>
                 </div>
               </div>
             </div>

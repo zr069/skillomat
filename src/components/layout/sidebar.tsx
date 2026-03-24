@@ -20,33 +20,38 @@ const languages: { code: Language | "be"; label: string; name: string }[] = [
   { code: "be", label: "BE", name: "België" },
 ];
 
-// 1vs1 Mode Navigation Items
-const navItems1vs1 = [
-  { id: "spiele", icon: "spiele", label: "Alle Spiele", href: "/" },
-  { id: "aim", icon: "aim", label: "Aim Games", href: "/aim" },
-  { id: "puzzle", icon: "puzzle", label: "Puzzle", href: "/puzzle" },
-  { id: "speed", icon: "speed", label: "Speed", href: "/speed" },
-  { id: "top", icon: "top", label: "Top Spieler", href: "/top" },
-  { id: "chat", icon: "chat", label: "Chat", href: "/chat" },
+// 1vs1 Mode Navigation Items (label keys reference translations)
+const navItems1vs1Base = [
+  { id: "spiele", icon: "spiele", labelKey: "allGamesNav" as const, href: "/" },
+  { id: "aim", icon: "aim", labelKey: "aimGamesNav" as const, href: "/aim" },
+  { id: "puzzle", icon: "puzzle", labelKey: "puzzleNav" as const, href: "/puzzle" },
+  { id: "speed", icon: "speed", labelKey: "speedNav" as const, href: "/speed" },
+  { id: "top", icon: "top", labelKey: "topPlayersNav" as const, href: "/top" },
+  { id: "chat", icon: "chat", labelKey: "chatNav" as const, href: "/chat" },
 ];
 
 // Tournament Mode Navigation Items
-const navItemsTurnier = [
-  { id: "alle", icon: "trophy", label: "Alle Turniere", href: "/?mode=turnier" },
-  { id: "live", icon: "live", label: "Laufend", href: "/?mode=turnier&filter=live" },
-  { id: "open", icon: "clipboard", label: "Anmeldung offen", href: "/?mode=turnier&filter=open" },
-  { id: "upcoming", icon: "clock", label: "Demnächst", href: "/?mode=turnier&filter=upcoming" },
-  { id: "meine", icon: "person", label: "Meine Turniere", href: "/?mode=turnier&filter=mine" },
-  { id: "rangliste", icon: "rangliste", label: "Rangliste", href: "/?mode=turnier&filter=ranking" },
-  { id: "regeln", icon: "regeln", label: "Regeln", href: "/regeln" },
-  { id: "support", icon: "support", label: "Support", href: "/support" },
+const navItemsTurnierBase = [
+  { id: "alle", icon: "trophy", labelKey: "allTournamentsNav" as const, href: "/?mode=turnier" },
+  { id: "live", icon: "live", labelKey: "liveTournamentsNav" as const, href: "/?mode=turnier&filter=live" },
+  { id: "open", icon: "clipboard", labelKey: "openTournamentsNav" as const, href: "/?mode=turnier&filter=open" },
+  { id: "upcoming", icon: "clock", labelKey: "upcomingTournamentsNav" as const, href: "/?mode=turnier&filter=upcoming" },
+  { id: "meine", icon: "person", labelKey: "myTournamentsNav" as const, href: "/?mode=turnier&filter=mine" },
+  { id: "rangliste", icon: "rangliste", labelKey: "rankingsNav" as const, href: "/?mode=turnier&filter=ranking" },
+  { id: "regeln", icon: "regeln", labelKey: "rulesNav" as const, href: "/regeln" },
+  { id: "support", icon: "support", labelKey: "supportNav" as const, href: "/support" },
 ];
 
 // Bottom Navigation Items (shared)
-const bottomNavItems = [
-  { id: "regeln", icon: "regeln", label: "Regeln", href: "/regeln" },
-  { id: "support", icon: "support", label: "Support", href: "/support" },
+const bottomNavItemsBase = [
+  { id: "regeln", icon: "regeln", labelKey: "rulesNav" as const, href: "/regeln" },
+  { id: "support", icon: "support", labelKey: "supportNav" as const, href: "/support" },
 ];
+
+// Helper to resolve label from translations
+function resolveNavItems(items: readonly { id: string; icon: string; labelKey: keyof (typeof t)[keyof typeof t]; href: string }[], text: (typeof t)[keyof typeof t]) {
+  return items.map(item => ({ ...item, label: text[item.labelKey] as string }));
+}
 
 // SVG Icons Component
 function NavIcon({ name }: { name: string }) {
@@ -166,6 +171,7 @@ function NavIcon({ name }: { name: string }) {
 function SidebarModeSwitcher() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { lang } = useLang();
   const currentMode = searchParams.get("mode") || "1vs1";
   const [hoveredMode, setHoveredMode] = useState<string | null>(null);
 
@@ -193,7 +199,7 @@ function SidebarModeSwitcher() {
       border: "none",
       cursor: "pointer",
       background: isActive ? "#1e3a5f" : isHovered ? "rgba(255,255,255,0.1)" : "transparent",
-      color: isActive ? "#00c8ff" : isHovered ? "#fff" : "#6b8aaa",
+      color: isActive ? "#fff" : isHovered ? "#fff" : "#6b8aaa",
       fontWeight: 700,
       fontSize: "13px",
       transition: "background 0.15s ease, color 0.15s ease",
@@ -231,7 +237,7 @@ function SidebarModeSwitcher() {
         style={getButtonStyle("turnier")}
       >
         <NavIcon name="trophy" />
-        Turnier
+        {t[lang].tournament}
       </button>
     </div>
   );
@@ -254,9 +260,11 @@ function DesktopNavContent({
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const { lang } = useLang();
+  const text = t[lang];
   const mode = searchParams.get("mode") || "1vs1";
   const filter = searchParams.get("filter");
-  const activeNavItems = mode === "turnier" ? navItemsTurnier : navItems1vs1;
+  const activeNavItems = mode === "turnier" ? resolveNavItems(navItemsTurnierBase, text) : resolveNavItems(navItems1vs1Base, text);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   // Active state based on pathname and searchParams
@@ -321,19 +329,19 @@ function DesktopNavContent({
               gap: "12px",
               padding: isExpanded ? "10px 12px" : "0",
               justifyContent: isExpanded ? "flex-start" : "center",
-              background: active ? "rgba(0,200,255,0.1)" : "transparent",
+              background: active ? "rgba(255,255,255,0.08)" : isHovered ? "rgba(255,255,255,0.04)" : "transparent",
               color: active
-                ? "#00c8ff"
+                ? "#fff"
                 : isHovered
-                ? "rgba(255,255,255,0.45)"
+                ? "#ccd6e0"
                 : "rgba(255,255,255,0.28)",
               transition: "color 0.18s ease, background 0.18s ease",
-              borderRadius: "8px",
-              margin: isExpanded ? "0 8px" : "0 auto",
+              borderRadius: "0",
+              margin: "0",
               border: "none",
               cursor: "pointer",
               textAlign: "left",
-              width: isExpanded ? "calc(100% - 16px)" : "44px",
+              width: "100%",
               height: isExpanded ? "auto" : "44px",
             }}
           >
@@ -347,7 +355,7 @@ function DesktopNavContent({
                   fontWeight: 600,
                   whiteSpace: "nowrap",
                   opacity: showContent ? 1 : 0,
-                  transition: "opacity 0.1s ease",
+                  transition: "opacity 0.25s ease",
                 }}
               >
                 {item.label}
@@ -398,12 +406,12 @@ export function Sidebar() {
   const { lang, changeLang } = useLang();
   const router = useRouter();
 
-  // Delay showing expanded content until sidebar animation completes
+  // Fade content in after expand, fade out before collapse
   useEffect(() => {
     if (isExpanded) {
       const timer = setTimeout(() => {
         setShowContent(true);
-      }, 220); // slightly longer than sidebar animation (200ms)
+      }, 150);
       return () => clearTimeout(timer);
     } else {
       setShowContent(false);
@@ -445,11 +453,16 @@ export function Sidebar() {
     setHoveredItem(null);
   };
 
+  const text = t[lang];
+  const navItems1vs1 = resolveNavItems(navItems1vs1Base, text);
+  const navItemsTurnier = resolveNavItems(navItemsTurnierBase, text);
+  const bottomNavItems = resolveNavItems(bottomNavItemsBase, text);
+
   // Get label for hovered item
   const getHoveredLabel = () => {
     if (!hoveredItem) return "";
 
-    if (hoveredItem === "language") return `${t[lang].language} (${lang.toUpperCase()})`;
+    if (hoveredItem === "language") return `${text.language} (${lang.toUpperCase()})`;
 
     const item1vs1 = navItems1vs1.find(i => i.id === hoveredItem);
     if (item1vs1) return item1vs1.label;
@@ -486,7 +499,7 @@ export function Sidebar() {
       <div style={{ display: "flex", justifyContent: isExpanded ? "flex-start" : "center", padding: "12px 0" }}>
         <button
           onClick={toggleSidebar}
-          onMouseEnter={() => setHoveredItem("hamburger")}
+          onMouseEnter={() => {}}
           onMouseLeave={() => setHoveredItem(null)}
           style={{
             background: "transparent",
@@ -525,7 +538,7 @@ export function Sidebar() {
         <div
           style={{
             opacity: showContent ? 1 : 0,
-            transition: "opacity 0.1s ease",
+            transition: "opacity 0.25s ease",
             whiteSpace: "nowrap",
             overflow: "hidden",
           }}
@@ -537,7 +550,7 @@ export function Sidebar() {
       )}
 
       {/* Main Navigation */}
-      <nav className="flex-1 flex flex-col gap-1 w-full" style={{ paddingTop: "16px" }}>
+      <nav className="flex-1 flex flex-col w-full" style={{ paddingTop: "16px" }}>
         <Suspense fallback={null}>
           <DesktopNavContent
             isExpanded={isExpanded}
@@ -578,15 +591,15 @@ export function Sidebar() {
                 justifyContent: isExpanded ? "flex-start" : "center",
                 background: "transparent",
                 color: isHovered
-                  ? "rgba(255,255,255,0.45)"
+                  ? "#ccd6e0"
                   : "rgba(255,255,255,0.28)",
                 transition: "color 0.18s ease",
-                borderRadius: "8px",
-                margin: isExpanded ? "0 8px" : "0 auto",
+                borderRadius: "0",
+                margin: "0",
                 border: "none",
                 cursor: "pointer",
                 textAlign: "left",
-                width: isExpanded ? "calc(100% - 16px)" : "44px",
+                width: "100%",
                 height: isExpanded ? "auto" : "44px",
               }}
             >
@@ -600,7 +613,7 @@ export function Sidebar() {
                     fontWeight: 600,
                     whiteSpace: "nowrap",
                     opacity: showContent ? 1 : 0,
-                    transition: "opacity 0.1s ease",
+                    transition: "opacity 0.25s ease",
                   }}
                 >
                   {item.label}
@@ -630,15 +643,15 @@ export function Sidebar() {
               padding: isExpanded ? "10px 12px" : "0",
               justifyContent: isExpanded ? "flex-start" : "center",
               color: hoveredItem === "language" || showLangPicker
-                ? "rgba(255,255,255,0.45)"
+                ? "#ccd6e0"
                 : "rgba(255,255,255,0.28)",
               background: "transparent",
               border: "none",
-              borderRadius: "8px",
-              margin: isExpanded ? "0 8px" : "0 auto",
+              borderRadius: "0",
+              margin: "0",
               transition: "color 0.18s ease",
               cursor: "pointer",
-              width: isExpanded ? "calc(100% - 16px)" : "44px",
+              width: "100%",
               height: isExpanded ? "auto" : "44px",
               textAlign: "left",
             }}
@@ -666,7 +679,7 @@ export function Sidebar() {
                   fontWeight: 600,
                   whiteSpace: "nowrap",
                   opacity: showContent ? 1 : 0,
-                  transition: "opacity 0.1s ease",
+                  transition: "opacity 0.25s ease",
                 }}
               >
                 {currentLangData?.name}
@@ -713,11 +726,11 @@ export function Sidebar() {
                         alignItems: "center",
                         gap: "4px",
                         padding: "10px 8px",
-                        borderRadius: "8px",
+                        borderRadius: "0",
                         background: isSelected
                           ? "rgba(0, 200, 255, 0.15)"
                           : isLangHovered
-                          ? "rgba(255, 255, 255, 0.1)"
+                          ? "rgba(255,255,255,0.04)"
                           : "transparent",
                         border: isSelected ? "1px solid #00c8ff" : "1px solid transparent",
                         cursor: "pointer",
@@ -728,7 +741,7 @@ export function Sidebar() {
                         style={{
                           fontSize: "14px",
                           fontWeight: 700,
-                          color: isSelected ? "#00c8ff" : isLangHovered ? "#fff" : "#8aa4c0",
+                          color: isSelected ? "#fff" : isLangHovered ? "#fff" : "#8aa4c0",
                         }}
                       >
                         {l.label}
@@ -736,7 +749,7 @@ export function Sidebar() {
                       <span
                         style={{
                           fontSize: "10px",
-                          color: isSelected ? "#00c8ff" : isLangHovered ? "#fff" : "#6b8aaa",
+                          color: isSelected ? "#fff" : isLangHovered ? "#fff" : "#6b8aaa",
                         }}
                       >
                         {l.name}
@@ -762,6 +775,7 @@ export function Sidebar() {
 function MobileModeSwitcher({ onClose }: { onClose: () => void }) {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { lang } = useLang();
   const currentMode = searchParams.get("mode") || "1vs1";
   const [hoveredMode, setHoveredMode] = useState<string | null>(null);
 
@@ -792,7 +806,7 @@ function MobileModeSwitcher({ onClose }: { onClose: () => void }) {
       border: "none",
       cursor: "pointer",
       background: isActive ? "#1e3a5f" : isHovered ? "rgba(255,255,255,0.1)" : "transparent",
-      color: isActive ? "#00c8ff" : isHovered ? "#fff" : "#6b8aaa",
+      color: isActive ? "#fff" : isHovered ? "#fff" : "#6b8aaa",
       fontWeight: 700,
       fontSize: "14px",
       transition: "background 0.15s ease, color 0.15s ease",
@@ -827,7 +841,7 @@ function MobileModeSwitcher({ onClose }: { onClose: () => void }) {
         style={getButtonStyle("turnier")}
       >
         <NavIcon name="trophy" />
-        Turnier
+        {t[lang].tournament}
       </button>
     </div>
   );
@@ -842,9 +856,11 @@ function MobileNavContent({
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const { lang } = useLang();
+  const text = t[lang];
   const mode = searchParams.get("mode") || "1vs1";
   const filter = searchParams.get("filter");
-  const activeNavItems = mode === "turnier" ? navItemsTurnier : navItems1vs1;
+  const activeNavItems = mode === "turnier" ? resolveNavItems(navItemsTurnierBase, text) : resolveNavItems(navItems1vs1Base, text);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   // Active state based on pathname and searchParams
@@ -898,12 +914,12 @@ function MobileNavContent({
               borderRadius: "12px",
               transition: "background 0.15s ease, color 0.15s ease",
               background: active
-                ? "rgba(0,200,255,0.12)"
+                ? "rgba(255,255,255,0.08)"
                 : isHovered
-                ? "rgba(255, 255, 255, 0.1)"
+                ? "rgba(255,255,255,0.04)"
                 : "transparent",
               color: active
-                ? "#00c8ff"
+                ? "#fff"
                 : isHovered
                 ? "#ffffff"
                 : "#888",
@@ -929,6 +945,7 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
   const [hoveredLang, setHoveredLang] = useState<string | null>(null);
   const { lang, changeLang } = useLang();
   const router = useRouter();
+  const bottomNavItems = resolveNavItems(bottomNavItemsBase, t[lang]);
 
   // Prevent body scroll when sidebar is open
   useEffect(() => {
@@ -1041,7 +1058,7 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
                   padding: "14px 16px",
                   borderRadius: "12px",
                   color: isHovered ? "#ffffff" : "#888",
-                  background: isHovered ? "rgba(255, 255, 255, 0.1)" : "transparent",
+                  background: isHovered ? "rgba(255,255,255,0.04)" : "transparent",
                   border: "none",
                   cursor: "pointer",
                   textAlign: "left",
@@ -1067,7 +1084,7 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
               padding: "14px 16px",
               borderRadius: "12px",
               color: hoveredId === "language" || showLangPicker ? "#ffffff" : "#888",
-              background: hoveredId === "language" || showLangPicker ? "rgba(255, 255, 255, 0.1)" : "transparent",
+              background: hoveredId === "language" || showLangPicker ? "rgba(255,255,255,0.04)" : "transparent",
               border: "none",
               cursor: "pointer",
               textAlign: "left",
@@ -1147,14 +1164,14 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
                   onMouseLeave={() => setHoveredLang(null)}
                   style={{
                     padding: "12px 8px",
-                    borderRadius: "8px",
+                    borderRadius: "0",
                     border: isSelected ? "1px solid #00c8ff" : "1px solid #1e3a5f",
                     background: isSelected
                       ? "rgba(0, 200, 255, 0.1)"
                       : isLangHovered
-                      ? "rgba(255, 255, 255, 0.1)"
+                      ? "rgba(255,255,255,0.04)"
                       : "transparent",
-                    color: isSelected ? "#00c8ff" : isLangHovered ? "#fff" : "#888",
+                    color: isSelected ? "#fff" : isLangHovered ? "#fff" : "#888",
                     fontSize: "13px",
                     cursor: "pointer",
                     display: "flex",

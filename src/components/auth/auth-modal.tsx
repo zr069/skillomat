@@ -8,21 +8,12 @@ import { t } from "@/lib/translations";
 import { ApiError } from "@/lib/api";
 import Link from "next/link";
 
-type ModalView = "login" | "register" | "verify";
+type ModalView = "login" | "register" | "verify" | "forgot";
 
-const months = [
-  "Januar", "Februar", "März", "April", "Mai", "Juni",
-  "Juli", "August", "September", "Oktober", "November", "Dezember"
-];
-
-const monthsEn = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December"
-];
 
 export function AuthModal() {
   const { isOpen, mode, closeModal, switchMode } = useAuthModal();
-  const { login, register, verifyEmail, resendOTP } = useAuth();
+  const { login, register, verifyEmail, resendOTP, forgotPassword, resetPassword } = useAuth();
   const { lang } = useLang();
   const text = t[lang];
 
@@ -37,10 +28,6 @@ export function AuthModal() {
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
-  // Birthdate
-  const [birthDay, setBirthDay] = useState("");
-  const [birthMonth, setBirthMonth] = useState("");
-  const [birthYear, setBirthYear] = useState("");
 
   // Optional fields accordion
   const [showOptional, setShowOptional] = useState(false);
@@ -56,6 +43,16 @@ export function AuthModal() {
   const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [resendCooldown, setResendCooldown] = useState(0);
+
+  // Forgot password state
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotCodeSent, setForgotCodeSent] = useState(false);
+  const [forgotOtpDigits, setForgotOtpDigits] = useState(["", "", "", "", "", ""]);
+  const forgotOtpRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
 
   // Sync view with mode
   useEffect(() => {
@@ -75,9 +72,6 @@ export function AuthModal() {
       setShowConfirmPassword(false);
       setError("");
       setSuccessMsg("");
-      setBirthDay("");
-      setBirthMonth("");
-      setBirthYear("");
       setShowOptional(false);
       setCountry("");
       setPhone("");
@@ -86,6 +80,13 @@ export function AuthModal() {
       setAcceptTerms(false);
       setOtpDigits(["", "", "", "", "", ""]);
       setResendCooldown(0);
+      setForgotEmail("");
+      setForgotCodeSent(false);
+      setForgotOtpDigits(["", "", "", "", "", ""]);
+      setNewPassword("");
+      setConfirmNewPassword("");
+      setShowNewPassword(false);
+      setShowConfirmNewPassword(false);
     }
   }, [isOpen]);
 
@@ -203,6 +204,93 @@ export function AuthModal() {
     }
   };
 
+  const handleForgotSendCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      await forgotPassword(forgotEmail);
+      setForgotCodeSent(true);
+      setSuccessMsg(text.codeSentSuccess);
+      setTimeout(() => setSuccessMsg(""), 3000);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError(text.errorOccurred);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = forgotOtpDigits.join("");
+    if (code.length !== 6) return;
+    if (newPassword !== confirmNewPassword) {
+      setError(text.passwordsNoMatch);
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    try {
+      await resetPassword(forgotEmail, code, newPassword);
+      setSuccessMsg(text.passwordResetSuccess);
+      setForgotCodeSent(false);
+      setForgotEmail("");
+      setForgotOtpDigits(["", "", "", "", "", ""]);
+      setNewPassword("");
+      setConfirmNewPassword("");
+      // Switch to login after short delay
+      setTimeout(() => {
+        setView("login");
+        setSuccessMsg("");
+      }, 2000);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError(text.errorOccurred);
+      }
+      setForgotOtpDigits(["", "", "", "", "", ""]);
+      forgotOtpRefs.current[0]?.focus();
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleForgotOTPInput = (index: number, value: string) => {
+    if (!/^\d*$/.test(value)) return;
+
+    const newDigits = [...forgotOtpDigits];
+
+    if (value.length > 1) {
+      const digits = value.slice(0, 6).split("");
+      digits.forEach((d, i) => {
+        if (index + i < 6) newDigits[index + i] = d;
+      });
+      setForgotOtpDigits(newDigits);
+      const nextIndex = Math.min(index + digits.length, 5);
+      forgotOtpRefs.current[nextIndex]?.focus();
+    } else {
+      newDigits[index] = value;
+      setForgotOtpDigits(newDigits);
+      if (value && index < 5) {
+        forgotOtpRefs.current[index + 1]?.focus();
+      }
+    }
+  };
+
+  const handleForgotOTPKeyDown = (index: number, e: React.KeyboardEvent) => {
+    if (e.key === "Backspace" && !forgotOtpDigits[index] && index > 0) {
+      forgotOtpRefs.current[index - 1]?.focus();
+    }
+  };
+
   const handleOTPInput = (index: number, value: string) => {
     if (!/^\d*$/.test(value)) return;
 
@@ -271,10 +359,11 @@ export function AuthModal() {
     e.currentTarget.style.borderColor = "#2a2a3e";
   };
 
-  const monthList = lang === "de" ? months : monthsEn;
+
 
   return (
     <div
+      className="auth-modal-overlay"
       style={{
         position: "fixed",
         inset: 0,
@@ -287,9 +376,10 @@ export function AuthModal() {
         padding: "20px",
       }}
     >
-      <div style={{ position: "fixed", inset: 0, zIndex: -1 }} onClick={closeModal} />
+      <div className="hidden md:block" style={{ position: "fixed", inset: 0, zIndex: -1 }} onClick={closeModal} />
 
       <div
+        className="auth-modal-box"
         style={{
           position: "relative",
           width: "100%",
@@ -301,15 +391,19 @@ export function AuthModal() {
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Tab Bar */}
+        {/* Tab Bar - sticky on mobile */}
         <div
           style={{
             padding: "20px 24px",
+            paddingTop: "max(20px, env(safe-area-inset-top))",
             borderBottom: "1px solid #222",
             display: "flex",
             alignItems: "center",
             gap: "8px",
-            position: "relative",
+            position: "sticky",
+            top: 0,
+            background: "#111827",
+            zIndex: 10,
           }}
         >
           <button
@@ -372,7 +466,7 @@ export function AuthModal() {
         </div>
 
         {/* Content */}
-        <div style={{ padding: "32px 24px" }}>
+        <div style={{ padding: "32px 24px", paddingBottom: "max(32px, env(safe-area-inset-bottom))" }}>
           {/* Error */}
           {error && (
             <div
@@ -423,7 +517,6 @@ export function AuthModal() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={lang === "de" ? "E-Mail-Adresse oder Benutzername" : "Email or username"}
                   required
-                  autoFocus
                   style={{ ...inputStyle, marginBottom: "12px" }}
                   onFocus={inputFocus}
                   onBlur={inputBlur}
@@ -469,9 +562,13 @@ export function AuthModal() {
                 </div>
 
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "20px" }}>
-                  <Link href="/auth/forgot-password" onClick={closeModal} style={{ fontSize: "13px", color: "#00c8ff", textDecoration: "none" }}>
+                  <button
+                    type="button"
+                    onClick={() => { setError(""); setSuccessMsg(""); setView("forgot"); }}
+                    style={{ fontSize: "13px", color: "#00c8ff", textDecoration: "none", background: "none", border: "none", cursor: "pointer", padding: 0 }}
+                  >
                     {text.forgotPassword}
-                  </Link>
+                  </button>
                   <span style={{ fontSize: "13px", color: "#555" }}>
                     {lang === "de" ? "Brauchen Sie Hilfe?" : "Need help?"}
                   </span>
@@ -595,52 +692,6 @@ export function AuthModal() {
                   onFocus={inputFocus}
                   onBlur={inputBlur}
                 />
-
-                {/* Birthdate */}
-                <div style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
-                  <input
-                    type="number"
-                    value={birthDay}
-                    onChange={(e) => setBirthDay(e.target.value)}
-                    placeholder={lang === "de" ? "Tag" : "Day"}
-                    min="1"
-                    max="31"
-                    style={{ ...inputStyle, width: "80px", padding: "16px" }}
-                    onFocus={inputFocus}
-                    onBlur={inputBlur}
-                  />
-                  <select
-                    value={birthMonth}
-                    onChange={(e) => setBirthMonth(e.target.value)}
-                    style={{
-                      ...inputStyle,
-                      flex: 1,
-                      padding: "16px",
-                      appearance: "none",
-                      backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
-                      backgroundRepeat: "no-repeat",
-                      backgroundPosition: "right 16px center",
-                    }}
-                    onFocus={inputFocus}
-                    onBlur={inputBlur}
-                  >
-                    <option value="">{lang === "de" ? "Monat" : "Month"}</option>
-                    {monthList.map((m, i) => (
-                      <option key={i} value={String(i + 1)}>{m}</option>
-                    ))}
-                  </select>
-                  <input
-                    type="number"
-                    value={birthYear}
-                    onChange={(e) => setBirthYear(e.target.value)}
-                    placeholder={lang === "de" ? "Jahr" : "Year"}
-                    min="1900"
-                    max="2010"
-                    style={{ ...inputStyle, width: "100px", padding: "16px" }}
-                    onFocus={inputFocus}
-                    onBlur={inputBlur}
-                  />
-                </div>
 
                 <div style={{ position: "relative", marginBottom: "12px" }}>
                   <input
@@ -952,6 +1003,208 @@ export function AuthModal() {
                   )}
                 </p>
               </div>
+            </>
+          )}
+
+          {/* === FORGOT PASSWORD VIEW === */}
+          {view === "forgot" && (
+            <>
+              <h1 style={{ fontSize: "28px", fontWeight: 900, color: "#fff", letterSpacing: "-0.5px", marginBottom: "12px" }}>
+                {text.forgotPasswordTitle}
+              </h1>
+
+              {!forgotCodeSent ? (
+                <>
+                  <p style={{ fontSize: "14px", color: "#888", marginBottom: "24px", lineHeight: 1.5 }}>
+                    {text.forgotPasswordDesc}
+                  </p>
+
+                  <form onSubmit={handleForgotSendCode}>
+                    <input
+                      type="email"
+                      value={forgotEmail}
+                      onChange={(e) => setForgotEmail(e.target.value)}
+                      placeholder={text.emailPlaceholder}
+                      required
+                      style={{ ...inputStyle, marginBottom: "20px" }}
+                      onFocus={inputFocus}
+                      onBlur={inputBlur}
+                    />
+
+                    <button
+                      type="submit"
+                      disabled={!forgotEmail || loading}
+                      style={{
+                        width: "100%",
+                        padding: "16px",
+                        borderRadius: "12px",
+                        fontSize: "15px",
+                        fontWeight: 700,
+                        background: forgotEmail && !loading ? "#00c8ff" : "#2a2a3e",
+                        color: forgotEmail && !loading ? "#000" : "#555",
+                        border: "none",
+                        cursor: forgotEmail && !loading ? "pointer" : "not-allowed",
+                        transition: "all 0.2s",
+                      }}
+                    >
+                      {loading ? text.sendingCode : text.sendCode}
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <>
+                  <p style={{ fontSize: "14px", color: "#888", marginBottom: "24px", lineHeight: 1.5 }}>
+                    {text.resetPasswordDesc}
+                  </p>
+
+                  <form onSubmit={handleResetPassword}>
+                    {/* OTP input */}
+                    <div style={{ display: "flex", gap: "10px", justifyContent: "center", marginBottom: "24px" }}>
+                      {forgotOtpDigits.map((digit, i) => (
+                        <input
+                          key={i}
+                          ref={(el) => { forgotOtpRefs.current[i] = el; }}
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete={i === 0 ? "one-time-code" : "off"}
+                          pattern="[0-9]*"
+                          maxLength={6}
+                          value={digit}
+                          onChange={(e) => handleForgotOTPInput(i, e.target.value)}
+                          onKeyDown={(e) => handleForgotOTPKeyDown(i, e)}
+                          onPaste={(e) => {
+                            e.preventDefault();
+                            const pasted = e.clipboardData.getData("text").replace(/\D/g, "");
+                            handleForgotOTPInput(i, pasted);
+                          }}
+                          autoFocus={i === 0}
+                          style={{
+                            width: "48px",
+                            height: "56px",
+                            textAlign: "center",
+                            fontSize: "22px",
+                            fontWeight: 700,
+                            color: "#fff",
+                            background: digit ? "rgba(0,200,255,0.1)" : "#1c1c2e",
+                            border: digit ? "2px solid #00c8ff" : "1px solid #2a2a3e",
+                            borderRadius: "12px",
+                            outline: "none",
+                          }}
+                        />
+                      ))}
+                    </div>
+
+                    {/* New password */}
+                    <div style={{ position: "relative", marginBottom: "12px" }}>
+                      <input
+                        type={showNewPassword ? "text" : "password"}
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder={text.newPassword}
+                        required
+                        style={{ ...inputStyle, paddingRight: "50px" }}
+                        onFocus={inputFocus}
+                        onBlur={inputBlur}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowNewPassword(!showNewPassword)}
+                        style={{
+                          position: "absolute",
+                          right: "16px",
+                          top: "50%",
+                          transform: "translateY(-50%)",
+                          background: "none",
+                          border: "none",
+                          color: "#555",
+                          cursor: "pointer",
+                          padding: "4px",
+                        }}
+                      >
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                          {showNewPassword ? (
+                            <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                          ) : (
+                            <>
+                              <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                              <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </>
+                          )}
+                        </svg>
+                      </button>
+                    </div>
+
+                    {/* Confirm new password */}
+                    <div style={{ position: "relative", marginBottom: "20px" }}>
+                      <input
+                        type={showConfirmNewPassword ? "text" : "password"}
+                        value={confirmNewPassword}
+                        onChange={(e) => setConfirmNewPassword(e.target.value)}
+                        placeholder={text.confirmNewPassword}
+                        required
+                        style={{ ...inputStyle, paddingRight: "50px" }}
+                        onFocus={inputFocus}
+                        onBlur={inputBlur}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmNewPassword(!showConfirmNewPassword)}
+                        style={{
+                          position: "absolute",
+                          right: "16px",
+                          top: "50%",
+                          transform: "translateY(-50%)",
+                          background: "none",
+                          border: "none",
+                          color: "#555",
+                          cursor: "pointer",
+                          padding: "4px",
+                        }}
+                      >
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                          {showConfirmNewPassword ? (
+                            <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                          ) : (
+                            <>
+                              <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                              <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </>
+                          )}
+                        </svg>
+                      </button>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={forgotOtpDigits.join("").length !== 6 || !newPassword || !confirmNewPassword || loading}
+                      style={{
+                        width: "100%",
+                        padding: "16px",
+                        borderRadius: "12px",
+                        fontSize: "15px",
+                        fontWeight: 700,
+                        background: forgotOtpDigits.join("").length === 6 && newPassword && confirmNewPassword && !loading ? "#00c8ff" : "#2a2a3e",
+                        color: forgotOtpDigits.join("").length === 6 && newPassword && confirmNewPassword && !loading ? "#000" : "#555",
+                        border: "none",
+                        cursor: forgotOtpDigits.join("").length === 6 && newPassword && confirmNewPassword && !loading ? "pointer" : "not-allowed",
+                        transition: "all 0.2s",
+                      }}
+                    >
+                      {loading ? text.changingPassword : text.changePassword}
+                    </button>
+                  </form>
+                </>
+              )}
+
+              {/* Back to login */}
+              <p style={{ textAlign: "center", marginTop: "24px", fontSize: "14px", color: "#555" }}>
+                <button
+                  onClick={() => { setError(""); setSuccessMsg(""); setForgotCodeSent(false); setView("login"); }}
+                  style={{ background: "none", border: "none", color: "#00c8ff", fontWeight: 600, cursor: "pointer", fontSize: "14px", padding: 0 }}
+                >
+                  {text.backToLogin}
+                </button>
+              </p>
             </>
           )}
         </div>

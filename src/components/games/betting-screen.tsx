@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useLang } from "@/context/language-context";
+import { t } from "@/lib/translations";
 
 interface BettingScreenProps {
   gameName: string;
@@ -12,6 +14,8 @@ interface BettingScreenProps {
 
 export function BettingScreen({ gameName, betOptions = [1, 2, 5, 10, 25], defaultBet = 5, onStart }: BettingScreenProps) {
   const [selectedBet, setSelectedBet] = useState(defaultBet);
+  const { lang } = useLang();
+  const text = t[lang];
   const potentialWin = (selectedBet * 1.9).toFixed(2);
 
   return (
@@ -37,7 +41,7 @@ export function BettingScreen({ gameName, betOptions = [1, 2, 5, 10, 25], defaul
         <div className="betting-card" style={{ background: "#0b1828", border: "1px solid #1a2f4a", borderRadius: "20px" }}>
           {/* Bet Selection */}
           <p style={{ fontSize: "13px", color: "#888", textTransform: "uppercase", letterSpacing: "1.5px", fontWeight: 600, textAlign: "center", marginBottom: "16px" }}>
-            Einsatz wählen
+            {text.selectBet}
           </p>
 
           <div className="bet-buttons-grid" style={{ display: "grid", gap: "10px", marginBottom: "36px" }}>
@@ -68,7 +72,7 @@ export function BettingScreen({ gameName, betOptions = [1, 2, 5, 10, 25], defaul
           {/* Potential Winnings */}
           <div style={{ textAlign: "center", marginBottom: "36px" }}>
             <p style={{ fontSize: "13px", color: "#666", marginBottom: "8px" }}>
-              Möglicher Gewinn
+              {text.potentialWin}
             </p>
             <p style={{ fontSize: "36px", fontWeight: 900, color: "#22c55e", fontFamily: "var(--font-barlow-condensed)", letterSpacing: "-0.5px" }}>
               {potentialWin}€
@@ -93,7 +97,7 @@ export function BettingScreen({ gameName, betOptions = [1, 2, 5, 10, 25], defaul
               transition: "all 0.2s",
             }}
           >
-            SPIEL STARTEN
+            {text.startGame}
           </button>
         </div>
       </div>

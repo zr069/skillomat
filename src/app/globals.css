@@ -687,13 +687,50 @@ button[style*="background:linear-gradient"]:hover {
   transform: translateY(-2px);
 }
 
-/* Sidebar Nav Items */
-.nav-item:hover,
-aside button:hover {
-  background: rgba(0, 200, 255, 0.08) !important;
-  color: #fff !important;
-  transform: translateX(2px);
+/* Auth modal - full screen on mobile, centered card on desktop */
+.auth-modal-overlay {
+  padding: 0 !important;
+  align-items: stretch !important;
 }
+
+.auth-modal-box {
+  border-radius: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-modal-box > div:last-child {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 768px) {
+  .auth-modal-overlay {
+    padding: 20px !important;
+    align-items: center !important;
+  }
+
+  .auth-modal-box {
+    border-radius: 20px !important;
+    max-width: 440px !important;
+    max-height: 90vh !important;
+    width: 100% !important;
+    height: auto !important;
+    display: block;
+  }
+
+  .auth-modal-box > div:last-child {
+    flex: unset;
+    overflow-y: visible;
+  }
+}
+
+/* Sidebar Nav Items - no override, handled inline */
 
 /* Ghost/Outline Buttons */
 button[style*="transparent"]:hover {
@@ -714,11 +751,7 @@ header button:hover {
   transition: all 0.2s ease;
 }
 
-/* 1vs1 / Turnier Switcher */
-nav button:hover {
-  background: rgba(0, 200, 255, 0.1) !important;
-  color: #00c8ff !important;
-}
+/* 1vs1 / Turnier Switcher - handled inline */
 
 /* Kein Hover-Effekt auf disabled */
 button:disabled:hover {

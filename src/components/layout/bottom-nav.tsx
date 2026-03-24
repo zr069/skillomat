@@ -4,13 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuthModal } from "@/context/auth-modal-context";
 import { useAuth } from "@/context/auth-context";
+import { useLang } from "@/context/language-context";
+import { t } from "@/lib/translations";
 
-const tabs = [
-  { id: "home", label: "Home", href: "/" },
-  { id: "spiele", label: "Spiele", href: null, action: "scroll" },
-  { id: "turniere", label: "Turniere", href: "/turniere" },
-  { id: "wallet", label: "Wallet", href: "/wallet" },
-  { id: "profil", label: "Profil", href: null },
+const tabsBase = [
+  { id: "home", labelKey: "home" as const, href: "/" },
+  { id: "spiele", labelKey: "gamesTab" as const, href: null, action: "scroll" },
+  { id: "turniere", labelKey: "tournamentsTab" as const, href: "/turniere" },
+  { id: "wallet", labelKey: "walletTab" as const, href: "/wallet" },
+  { id: "profil", labelKey: "profileTab" as const, href: null },
 ];
 
 function TabIcon({ id, active }: { id: string; active: boolean }) {
@@ -50,6 +52,9 @@ export function BottomNav() {
   const pathname = usePathname();
   const { openModal } = useAuthModal();
   const { user } = useAuth();
+  const { lang } = useLang();
+  const text = t[lang];
+  const tabs = tabsBase.map(tab => ({ ...tab, label: text[tab.labelKey] as string }));
 
   // Hide on game pages
   const isGamePage = pathname.startsWith("/game/");
