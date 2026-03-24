@@ -14,6 +14,10 @@ export const metadata: Metadata = {
   title: "Skillomat - Skill Gaming Platform",
   description: "Skill-Gaming Plattform für echte Wettkämpfe. Spiele 1 vs. 1 gegen echte Gegner, der Bessere gewinnt.",
   keywords: ["skill gaming", "1 vs 1", "esports", "competitive gaming", "Geschicklichkeitsspiele"],
+  icons: {
+    icon: "/favicon.png",
+    apple: "/favicon.png",
+  },
 };
 
 export default function RootLayout({
