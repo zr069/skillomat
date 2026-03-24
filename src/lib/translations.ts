@@ -233,6 +233,14 @@ export const t = {
     loading: "Lädt...",
     error: "Fehler",
     success: "Erfolg",
+    welcomeTitle: "WILLKOMMEN",
+    mustAcceptTermsPrefix: "Sie muessen die",
+    enterCode: "Code eingeben",
+    enterCodeDesc: "Gib den 6-stelligen Code ein, den wir an deine E-Mail gesendet haben.",
+    verifyCode: "CODE PRUEFEN",
+    verifyingCode: "WIRD GEPRUEFT...",
+    chooseNewPassword: "Neues Passwort waehlen",
+    chooseNewPasswordDesc: "Waehle ein neues, sicheres Passwort fuer dein Konto.",
   },
   en: {
     // Navigation
@@ -468,6 +476,14 @@ export const t = {
     loading: "Loading...",
     error: "Error",
     success: "Success",
+    welcomeTitle: "WELCOME",
+    mustAcceptTermsPrefix: "You must accept the",
+    enterCode: "Enter Code",
+    enterCodeDesc: "Enter the 6-digit code we sent to your email.",
+    verifyCode: "VERIFY CODE",
+    verifyingCode: "VERIFYING...",
+    chooseNewPassword: "Choose New Password",
+    chooseNewPasswordDesc: "Choose a new, secure password for your account.",
   },
   fr: {
     // Navigation
@@ -701,6 +717,14 @@ export const t = {
     loading: "Chargement...",
     error: "Erreur",
     success: "Succès",
+    welcomeTitle: "BIENVENUE",
+    mustAcceptTermsPrefix: "Vous devez accepter les",
+    enterCode: "Entrer le code",
+    enterCodeDesc: "Entrez le code a 6 chiffres que nous avons envoye a votre e-mail.",
+    verifyCode: "VERIFIER LE CODE",
+    verifyingCode: "VERIFICATION...",
+    chooseNewPassword: "Choisir un nouveau mot de passe",
+    chooseNewPasswordDesc: "Choisissez un nouveau mot de passe securise pour votre compte.",
   },
   it: {
     // Navigation
@@ -934,6 +958,14 @@ export const t = {
     loading: "Caricamento...",
     error: "Errore",
     success: "Successo",
+    welcomeTitle: "BENVENUTO",
+    mustAcceptTermsPrefix: "Devi accettare i",
+    enterCode: "Inserisci il codice",
+    enterCodeDesc: "Inserisci il codice a 6 cifre che abbiamo inviato alla tua email.",
+    verifyCode: "VERIFICA CODICE",
+    verifyingCode: "VERIFICA...",
+    chooseNewPassword: "Scegli una nuova password",
+    chooseNewPasswordDesc: "Scegli una nuova password sicura per il tuo account.",
   },
   es: {
     // Navigation
@@ -1167,6 +1199,14 @@ export const t = {
     loading: "Cargando...",
     error: "Error",
     success: "Éxito",
+    welcomeTitle: "BIENVENIDO",
+    mustAcceptTermsPrefix: "Debes aceptar los",
+    enterCode: "Introduce el codigo",
+    enterCodeDesc: "Introduce el codigo de 6 digitos que enviamos a tu correo.",
+    verifyCode: "VERIFICAR CODIGO",
+    verifyingCode: "VERIFICANDO...",
+    chooseNewPassword: "Elige una nueva contrasena",
+    chooseNewPasswordDesc: "Elige una nueva contrasena segura para tu cuenta.",
   },
   nl: {
     // Navigation
@@ -1400,6 +1440,14 @@ export const t = {
     loading: "Laden...",
     error: "Fout",
     success: "Succes",
+    welcomeTitle: "WELKOM",
+    mustAcceptTermsPrefix: "U moet de",
+    enterCode: "Voer code in",
+    enterCodeDesc: "Voer de 6-cijferige code in die we naar je e-mail hebben gestuurd.",
+    verifyCode: "CODE VERIFIEREN",
+    verifyingCode: "VERIFIEREN...",
+    chooseNewPassword: "Kies een nieuw wachtwoord",
+    chooseNewPasswordDesc: "Kies een nieuw, veilig wachtwoord voor je account.",
   },
   pl: {
     // Navigation
@@ -1633,6 +1681,14 @@ export const t = {
     loading: "Ładowanie...",
     error: "Błąd",
     success: "Sukces",
+    welcomeTitle: "WITAMY",
+    mustAcceptTermsPrefix: "Musisz zaakceptowac",
+    enterCode: "Wprowadz kod",
+    enterCodeDesc: "Wprowadz 6-cyfrowy kod, ktory wyslalismy na twoj e-mail.",
+    verifyCode: "ZWERYFIKUJ KOD",
+    verifyingCode: "WERYFIKACJA...",
+    chooseNewPassword: "Wybierz nowe haslo",
+    chooseNewPasswordDesc: "Wybierz nowe, bezpieczne haslo dla swojego konta.",
   },
   sv: {
     // Navigation
@@ -1866,6 +1922,14 @@ export const t = {
     loading: "Laddar...",
     error: "Fel",
     success: "Lyckades",
+    welcomeTitle: "VALKOMMEN",
+    mustAcceptTermsPrefix: "Du maste acceptera",
+    enterCode: "Ange kod",
+    enterCodeDesc: "Ange den 6-siffriga koden vi skickade till din e-post.",
+    verifyCode: "VERIFIERA KOD",
+    verifyingCode: "VERIFIERAR...",
+    chooseNewPassword: "Valj nytt losenord",
+    chooseNewPasswordDesc: "Valj ett nytt, sakert losenord for ditt konto.",
   },
 } as const;
 

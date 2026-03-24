@@ -46,7 +46,7 @@ export function AuthModal() {
 
   // Forgot password state
   const [forgotEmail, setForgotEmail] = useState("");
-  const [forgotCodeSent, setForgotCodeSent] = useState(false);
+  const [forgotStep, setForgotStep] = useState<1 | 2 | 3>(1); // 1=email, 2=code, 3=new password
   const [forgotOtpDigits, setForgotOtpDigits] = useState(["", "", "", "", "", ""]);
   const forgotOtpRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [newPassword, setNewPassword] = useState("");
@@ -81,7 +81,7 @@ export function AuthModal() {
       setOtpDigits(["", "", "", "", "", ""]);
       setResendCooldown(0);
       setForgotEmail("");
-      setForgotCodeSent(false);
+      setForgotStep(1);
       setForgotOtpDigits(["", "", "", "", "", ""]);
       setNewPassword("");
       setConfirmNewPassword("");
@@ -144,7 +144,7 @@ export function AuthModal() {
     e.preventDefault();
     if (!acceptTerms) return;
     if (password !== confirmPassword) {
-      setError(lang === "de" ? "Passwörter stimmen nicht überein" : "Passwords do not match");
+      setError(text.passwordsNoMatch);
       return;
     }
 
@@ -211,7 +211,7 @@ export function AuthModal() {
 
     try {
       await forgotPassword(forgotEmail);
-      setForgotCodeSent(true);
+      setForgotStep(2);
       setSuccessMsg(text.codeSentSuccess);
       setTimeout(() => setSuccessMsg(""), 3000);
     } catch (err) {
@@ -225,10 +225,17 @@ export function AuthModal() {
     }
   };
 
-  const handleResetPassword = async (e: React.FormEvent) => {
+  const handleVerifyForgotCode = (e: React.FormEvent) => {
     e.preventDefault();
     const code = forgotOtpDigits.join("");
     if (code.length !== 6) return;
+    setError("");
+    setSuccessMsg("");
+    setForgotStep(3);
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (newPassword !== confirmNewPassword) {
       setError(text.passwordsNoMatch);
       return;
@@ -237,15 +244,16 @@ export function AuthModal() {
     setLoading(true);
     setError("");
 
+    const code = forgotOtpDigits.join("");
+
     try {
       await resetPassword(forgotEmail, code, newPassword);
       setSuccessMsg(text.passwordResetSuccess);
-      setForgotCodeSent(false);
+      setForgotStep(1);
       setForgotEmail("");
       setForgotOtpDigits(["", "", "", "", "", ""]);
       setNewPassword("");
       setConfirmNewPassword("");
-      // Switch to login after short delay
       setTimeout(() => {
         setView("login");
         setSuccessMsg("");
@@ -256,8 +264,6 @@ export function AuthModal() {
       } else {
         setError(text.errorOccurred);
       }
-      setForgotOtpDigits(["", "", "", "", "", ""]);
-      forgotOtpRefs.current[0]?.focus();
     } finally {
       setLoading(false);
     }
@@ -507,7 +513,7 @@ export function AuthModal() {
           {view === "login" && (
             <>
               <h1 style={{ fontSize: "28px", fontWeight: 900, color: "#fff", letterSpacing: "-0.5px", marginBottom: "24px" }}>
-                {lang === "de" ? "WILLKOMMEN" : "WELCOME"}
+                {text.welcomeTitle}
               </h1>
 
               <form onSubmit={handleLogin}>
@@ -515,7 +521,7 @@ export function AuthModal() {
                   type="text"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={lang === "de" ? "E-Mail-Adresse oder Benutzername" : "Email or username"}
+                  placeholder={text.emailOrUsername}
                   required
                   style={{ ...inputStyle, marginBottom: "12px" }}
                   onFocus={inputFocus}
@@ -570,7 +576,7 @@ export function AuthModal() {
                     {text.forgotPassword}
                   </button>
                   <span style={{ fontSize: "13px", color: "#555" }}>
-                    {lang === "de" ? "Brauchen Sie Hilfe?" : "Need help?"}
+                    {text.needHelp}
                   </span>
                 </div>
 
@@ -627,7 +633,7 @@ export function AuthModal() {
                   <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                 </svg>
-                {lang === "de" ? "Mit Google anmelden" : "Sign in with Google"}
+                {text.signInGoogle}
               </button>
 
               <button
@@ -651,7 +657,7 @@ export function AuthModal() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
                   <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248l-2.008 9.46c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.48 14.697l-2.95-.924c-.64-.203-.654-.64.136-.948l11.532-4.448c.535-.194 1.002.13.364 1.87z"/>
                 </svg>
-                {lang === "de" ? "Mit Telegram einloggen" : "Sign in with Telegram"}
+                {text.signInTelegram}
               </button>
 
               {/* Switch to Register */}
@@ -686,7 +692,7 @@ export function AuthModal() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={lang === "de" ? "E-Mail-Adresse" : "Email address"}
+                  placeholder={text.emailAddress}
                   required
                   style={{ ...inputStyle, marginBottom: "12px" }}
                   onFocus={inputFocus}
@@ -737,7 +743,7 @@ export function AuthModal() {
                     type={showConfirmPassword ? "text" : "password"}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder={lang === "de" ? "Passwort bestätigen" : "Confirm password"}
+                    placeholder={text.confirmPasswordPlaceholder}
                     required
                     style={{ ...inputStyle, paddingRight: "50px" }}
                     onFocus={inputFocus}
@@ -790,7 +796,7 @@ export function AuthModal() {
                     cursor: "pointer",
                   }}
                 >
-                  <span>{lang === "de" ? "Optionale Felder" : "Optional fields"}</span>
+                  <span>{text.optionalFields}</span>
                   <span style={{ transform: showOptional ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>▼</span>
                 </button>
 
@@ -810,7 +816,7 @@ export function AuthModal() {
                       onFocus={inputFocus}
                       onBlur={inputBlur}
                     >
-                      <option value="">{lang === "de" ? "Land wählen" : "Select country"}</option>
+                      <option value="">{text.selectCountry}</option>
                       <option value="DE">Deutschland</option>
                       <option value="AT">Österreich</option>
                       <option value="CH">Schweiz</option>
@@ -821,7 +827,7 @@ export function AuthModal() {
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder={lang === "de" ? "Telefonnummer" : "Phone number"}
+                      placeholder={text.phoneNumber}
                       style={{ ...inputStyle, marginBottom: "12px" }}
                       onFocus={inputFocus}
                       onBlur={inputBlur}
@@ -830,7 +836,7 @@ export function AuthModal() {
                       type="text"
                       value={bonusCode}
                       onChange={(e) => setBonusCode(e.target.value)}
-                      placeholder={lang === "de" ? "Bonuscode" : "Bonus code"}
+                      placeholder={text.bonusCode}
                       style={inputStyle}
                       onFocus={inputFocus}
                       onBlur={inputBlur}
@@ -864,9 +870,7 @@ export function AuthModal() {
                       )}
                     </div>
                     <span style={{ fontSize: "13px", color: "#888", lineHeight: 1.5 }}>
-                      {lang === "de"
-                        ? "Ich möchte Boni, Aktionen und exklusive Angebote erhalten"
-                        : "I want to receive bonuses, promotions and exclusive offers"}
+                      {text.marketingConsent}
                     </span>
                   </label>
 
@@ -894,9 +898,7 @@ export function AuthModal() {
                       )}
                     </div>
                     <span style={{ fontSize: "13px", color: "#888", lineHeight: 1.5 }}>
-                      {lang === "de"
-                        ? <>Sie müssen die <Link href="/terms" style={{ color: "#00c8ff" }}>Allgemeinen Geschäftsbedingungen</Link> akzeptieren</>
-                        : <>You must accept the <Link href="/terms" style={{ color: "#00c8ff" }}>Terms and Conditions</Link></>}
+                      {text.mustAcceptTermsPrefix} <Link href="/terms" style={{ color: "#00c8ff" }}>{text.termsAndConditions}</Link> {text.mustAcceptTermsSuffix}
                     </span>
                   </label>
                 </div>
@@ -1009,16 +1011,15 @@ export function AuthModal() {
           {/* === FORGOT PASSWORD VIEW === */}
           {view === "forgot" && (
             <>
-              <h1 style={{ fontSize: "28px", fontWeight: 900, color: "#fff", letterSpacing: "-0.5px", marginBottom: "12px" }}>
-                {text.forgotPasswordTitle}
-              </h1>
-
-              {!forgotCodeSent ? (
+              {/* Step 1: Enter email */}
+              {forgotStep === 1 && (
                 <>
+                  <h1 style={{ fontSize: "28px", fontWeight: 900, color: "#fff", letterSpacing: "-0.5px", marginBottom: "12px" }}>
+                    {text.forgotPasswordTitle}
+                  </h1>
                   <p style={{ fontSize: "14px", color: "#888", marginBottom: "24px", lineHeight: 1.5 }}>
                     {text.forgotPasswordDesc}
                   </p>
-
                   <form onSubmit={handleForgotSendCode}>
                     <input
                       type="email"
@@ -1030,35 +1031,32 @@ export function AuthModal() {
                       onFocus={inputFocus}
                       onBlur={inputBlur}
                     />
-
                     <button
                       type="submit"
                       disabled={!forgotEmail || loading}
                       style={{
-                        width: "100%",
-                        padding: "16px",
-                        borderRadius: "12px",
-                        fontSize: "15px",
-                        fontWeight: 700,
+                        width: "100%", padding: "16px", borderRadius: "12px", fontSize: "15px", fontWeight: 700,
                         background: forgotEmail && !loading ? "#00c8ff" : "#2a2a3e",
                         color: forgotEmail && !loading ? "#000" : "#555",
-                        border: "none",
-                        cursor: forgotEmail && !loading ? "pointer" : "not-allowed",
-                        transition: "all 0.2s",
+                        border: "none", cursor: forgotEmail && !loading ? "pointer" : "not-allowed", transition: "all 0.2s",
                       }}
                     >
                       {loading ? text.sendingCode : text.sendCode}
                     </button>
                   </form>
                 </>
-              ) : (
-                <>
-                  <p style={{ fontSize: "14px", color: "#888", marginBottom: "24px", lineHeight: 1.5 }}>
-                    {text.resetPasswordDesc}
-                  </p>
+              )}
 
-                  <form onSubmit={handleResetPassword}>
-                    {/* OTP input */}
+              {/* Step 2: Enter OTP code */}
+              {forgotStep === 2 && (
+                <>
+                  <h1 style={{ fontSize: "28px", fontWeight: 900, color: "#fff", letterSpacing: "-0.5px", marginBottom: "12px" }}>
+                    {text.enterCode}
+                  </h1>
+                  <p style={{ fontSize: "14px", color: "#888", marginBottom: "24px", lineHeight: 1.5 }}>
+                    {text.enterCodeDesc}
+                  </p>
+                  <form onSubmit={handleVerifyForgotCode}>
                     <div style={{ display: "flex", gap: "10px", justifyContent: "center", marginBottom: "24px" }}>
                       {forgotOtpDigits.map((digit, i) => (
                         <input
@@ -1072,122 +1070,71 @@ export function AuthModal() {
                           value={digit}
                           onChange={(e) => handleForgotOTPInput(i, e.target.value)}
                           onKeyDown={(e) => handleForgotOTPKeyDown(i, e)}
-                          onPaste={(e) => {
-                            e.preventDefault();
-                            const pasted = e.clipboardData.getData("text").replace(/\D/g, "");
-                            handleForgotOTPInput(i, pasted);
-                          }}
+                          onPaste={(e) => { e.preventDefault(); handleForgotOTPInput(i, e.clipboardData.getData("text").replace(/\D/g, "")); }}
                           autoFocus={i === 0}
                           style={{
-                            width: "48px",
-                            height: "56px",
-                            textAlign: "center",
-                            fontSize: "22px",
-                            fontWeight: 700,
-                            color: "#fff",
+                            width: "48px", height: "56px", textAlign: "center", fontSize: "22px", fontWeight: 700, color: "#fff",
                             background: digit ? "rgba(0,200,255,0.1)" : "#1c1c2e",
                             border: digit ? "2px solid #00c8ff" : "1px solid #2a2a3e",
-                            borderRadius: "12px",
-                            outline: "none",
+                            borderRadius: "12px", outline: "none",
                           }}
                         />
                       ))}
                     </div>
-
-                    {/* New password */}
-                    <div style={{ position: "relative", marginBottom: "12px" }}>
-                      <input
-                        type={showNewPassword ? "text" : "password"}
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        placeholder={text.newPassword}
-                        required
-                        style={{ ...inputStyle, paddingRight: "50px" }}
-                        onFocus={inputFocus}
-                        onBlur={inputBlur}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowNewPassword(!showNewPassword)}
-                        style={{
-                          position: "absolute",
-                          right: "16px",
-                          top: "50%",
-                          transform: "translateY(-50%)",
-                          background: "none",
-                          border: "none",
-                          color: "#555",
-                          cursor: "pointer",
-                          padding: "4px",
-                        }}
-                      >
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                          {showNewPassword ? (
-                            <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
-                          ) : (
-                            <>
-                              <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                              <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </>
-                          )}
-                        </svg>
-                      </button>
-                    </div>
-
-                    {/* Confirm new password */}
-                    <div style={{ position: "relative", marginBottom: "20px" }}>
-                      <input
-                        type={showConfirmNewPassword ? "text" : "password"}
-                        value={confirmNewPassword}
-                        onChange={(e) => setConfirmNewPassword(e.target.value)}
-                        placeholder={text.confirmNewPassword}
-                        required
-                        style={{ ...inputStyle, paddingRight: "50px" }}
-                        onFocus={inputFocus}
-                        onBlur={inputBlur}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmNewPassword(!showConfirmNewPassword)}
-                        style={{
-                          position: "absolute",
-                          right: "16px",
-                          top: "50%",
-                          transform: "translateY(-50%)",
-                          background: "none",
-                          border: "none",
-                          color: "#555",
-                          cursor: "pointer",
-                          padding: "4px",
-                        }}
-                      >
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                          {showConfirmNewPassword ? (
-                            <path d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
-                          ) : (
-                            <>
-                              <path d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                              <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </>
-                          )}
-                        </svg>
-                      </button>
-                    </div>
-
                     <button
                       type="submit"
-                      disabled={forgotOtpDigits.join("").length !== 6 || !newPassword || !confirmNewPassword || loading}
+                      disabled={forgotOtpDigits.join("").length !== 6}
                       style={{
-                        width: "100%",
-                        padding: "16px",
-                        borderRadius: "12px",
-                        fontSize: "15px",
-                        fontWeight: 700,
-                        background: forgotOtpDigits.join("").length === 6 && newPassword && confirmNewPassword && !loading ? "#00c8ff" : "#2a2a3e",
-                        color: forgotOtpDigits.join("").length === 6 && newPassword && confirmNewPassword && !loading ? "#000" : "#555",
-                        border: "none",
-                        cursor: forgotOtpDigits.join("").length === 6 && newPassword && confirmNewPassword && !loading ? "pointer" : "not-allowed",
-                        transition: "all 0.2s",
+                        width: "100%", padding: "16px", borderRadius: "12px", fontSize: "15px", fontWeight: 700,
+                        background: forgotOtpDigits.join("").length === 6 ? "#00c8ff" : "#2a2a3e",
+                        color: forgotOtpDigits.join("").length === 6 ? "#000" : "#555",
+                        border: "none", cursor: forgotOtpDigits.join("").length === 6 ? "pointer" : "not-allowed", transition: "all 0.2s",
+                      }}
+                    >
+                      {text.verifyCode}
+                    </button>
+                  </form>
+                </>
+              )}
+
+              {/* Step 3: Choose new password */}
+              {forgotStep === 3 && (
+                <>
+                  <h1 style={{ fontSize: "28px", fontWeight: 900, color: "#fff", letterSpacing: "-0.5px", marginBottom: "12px" }}>
+                    {text.chooseNewPassword}
+                  </h1>
+                  <p style={{ fontSize: "14px", color: "#888", marginBottom: "24px", lineHeight: 1.5 }}>
+                    {text.chooseNewPasswordDesc}
+                  </p>
+                  <form onSubmit={handleResetPassword}>
+                    <input
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder={text.newPassword}
+                      required
+                      style={{ ...inputStyle, marginBottom: "12px" }}
+                      onFocus={inputFocus}
+                      onBlur={inputBlur}
+                    />
+                    <input
+                      type="password"
+                      value={confirmNewPassword}
+                      onChange={(e) => setConfirmNewPassword(e.target.value)}
+                      placeholder={text.confirmNewPassword}
+                      required
+                      style={{ ...inputStyle, marginBottom: "20px" }}
+                      onFocus={inputFocus}
+                      onBlur={inputBlur}
+                    />
+                    <button
+                      type="submit"
+                      disabled={!newPassword || !confirmNewPassword || loading}
+                      style={{
+                        width: "100%", padding: "16px", borderRadius: "12px", fontSize: "15px", fontWeight: 700,
+                        background: newPassword && confirmNewPassword && !loading ? "#00c8ff" : "#2a2a3e",
+                        color: newPassword && confirmNewPassword && !loading ? "#000" : "#555",
+                        border: "none", cursor: newPassword && confirmNewPassword && !loading ? "pointer" : "not-allowed", transition: "all 0.2s",
                       }}
                     >
                       {loading ? text.changingPassword : text.changePassword}
@@ -1199,7 +1146,7 @@ export function AuthModal() {
               {/* Back to login */}
               <p style={{ textAlign: "center", marginTop: "24px", fontSize: "14px", color: "#555" }}>
                 <button
-                  onClick={() => { setError(""); setSuccessMsg(""); setForgotCodeSent(false); setView("login"); }}
+                  onClick={() => { setError(""); setSuccessMsg(""); setForgotStep(1); setView("login"); }}
                   style={{ background: "none", border: "none", color: "#00c8ff", fontWeight: 600, cursor: "pointer", fontSize: "14px", padding: 0 }}
                 >
                   {text.backToLogin}
