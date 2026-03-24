@@ -13,7 +13,6 @@ export function Footer() {
     { label: text.privacy, href: "/datenschutz" },
     { label: text.imprint, href: "/impressum" },
     { label: text.responsible, href: "/responsible" },
-    { label: text.support, href: "/support" },
     { label: text.faq, href: "/faq" },
   ];
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { GameIllustration } from "./game-illustrations";
 import { useLang } from "@/context/language-context";
 import { t } from "@/lib/translations";
+import { AuthGate } from "@/components/auth/auth-gate";
 
 export interface GameCardProps {
   id: string;
@@ -47,6 +48,7 @@ export function GameCard({
   };
 
   return (
+    <AuthGate>
     <Link href={`/game/${id}`} className="block group">
       <div
         className="relative aspect-square rounded-xl overflow-hidden transition-all duration-300 group-hover:scale-[1.03] group-hover:shadow-[0_0_30px_rgba(255,107,0,0.3)]"
@@ -100,5 +102,6 @@ export function GameCard({
         </div>
       </div>
     </Link>
+    </AuthGate>
   );
 }

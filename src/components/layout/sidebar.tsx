@@ -38,8 +38,6 @@ const navItemsTurnierBase = [
   { id: "upcoming", icon: "clock", labelKey: "upcomingTournamentsNav" as const, href: "/?mode=turnier&filter=upcoming" },
   { id: "meine", icon: "person", labelKey: "myTournamentsNav" as const, href: "/?mode=turnier&filter=mine" },
   { id: "rangliste", icon: "rangliste", labelKey: "rankingsNav" as const, href: "/?mode=turnier&filter=ranking" },
-  { id: "regeln", icon: "regeln", labelKey: "rulesNav" as const, href: "/regeln" },
-  { id: "support", icon: "support", labelKey: "supportNav" as const, href: "/support" },
 ];
 
 // Bottom Navigation Items (shared)
@@ -437,8 +435,12 @@ export function Sidebar() {
   };
 
   const selectLanguage = (code: Language | "be") => {
-    changeLang(code === "be" ? "fr" : code);
     setShowLangPicker(false);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        changeLang(code === "be" ? "fr" : code);
+      }, 50);
+    });
   };
 
   const handleMouseEnterTooltip = (id: string, e: React.MouseEvent) => {
@@ -951,12 +953,20 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
+      document.body.style.position = "fixed";
+      document.body.style.width = "100%";
+      document.body.style.top = `-${window.scrollY}px`;
     } else {
-      document.body.style.overflow = "";
+      const scrollY = document.body.style.top;
+      // Delay unlock until sidebar close animation finishes
+      setTimeout(() => {
+        document.body.style.overflow = "";
+        document.body.style.position = "";
+        document.body.style.width = "";
+        document.body.style.top = "";
+        window.scrollTo(0, parseInt(scrollY || "0") * -1);
+      }, 320);
     }
-    return () => {
-      document.body.style.overflow = "";
-    };
   }, [isOpen]);
 
   // Reset language picker when sidebar closes
@@ -971,8 +981,12 @@ export function MobileSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: (
   };
 
   const selectLanguage = (code: Language | "be") => {
-    changeLang(code === "be" ? "fr" : code);
     setShowLangPicker(false);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        changeLang(code === "be" ? "fr" : code);
+      }, 50);
+    });
   };
 
   const handleBottomNavClick = (href: string) => {

@@ -116,12 +116,7 @@ export function Header() {
               </span>
             </Link>
 
-            {/* Mode Switcher - 1 vs. 1 | Turnier (desktop only) */}
-            <div className="hidden md:block">
-              <Suspense fallback={<div style={{ width: "140px" }} />}>
-                <ModeSwitcher />
-              </Suspense>
-            </div>
+            {/* Mode Switcher - hidden, available in sidebar */}
           </div>
 
           {/* Right Side */}

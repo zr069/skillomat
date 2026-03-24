@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { RequireAuth } from "@/components/auth/require-auth";
 
 type Channel = {
   id: string;
@@ -143,6 +144,7 @@ export default function ChatPage() {
   };
 
   return (
+    <RequireAuth>
     <div className="h-[calc(100vh-56px)] flex">
       {/* Left Sidebar - Channels & Users */}
       <aside className="w-[280px] bg-[#091520] border-r border-[#1a2f4a] flex-shrink-0 flex flex-col">
@@ -307,5 +309,6 @@ export default function ChatPage() {
         </div>
       </main>
     </div>
+    </RequireAuth>
   );
 }

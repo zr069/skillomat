@@ -1,33 +1,105 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useLang } from "@/context/language-context";
 import { t } from "@/lib/translations";
+import { RequireAuth } from "@/components/auth/require-auth";
+import { getWalletBalance, getWalletHistory, deposit, ApiError } from "@/lib/wallet-api";
+import type { WalletBalance, LedgerEntry } from "@/lib/wallet-api";
 
 type Tab = "deposit" | "withdraw" | "history";
 
 const quickAmounts = [10, 25, 50, 100];
 
-const mockTransactions = [
-  { date: "2024-01-15", type: "deposit", amount: 50, status: "completed" },
-  { date: "2024-01-14", type: "payout", amount: 19, status: "completed" },
-  { date: "2024-01-14", type: "hold_capture", amount: -10, status: "completed" },
-  { date: "2024-01-13", type: "payout", amount: 47.5, status: "completed" },
-  { date: "2024-01-12", type: "deposit", amount: 100, status: "completed" },
-];
+function generateIdempotencyKey() {
+  return crypto.randomUUID();
+}
 
 export default function WalletPage() {
   const [activeTab, setActiveTab] = useState<Tab>("deposit");
   const [amount, setAmount] = useState("");
-  const [balance] = useState(150.0);
   const { lang } = useLang();
   const text = t[lang];
 
-  const tabs: { id: Tab; label: string }[] = [
-    { id: "deposit", label: lang === "de" ? "Einzahlen" : "Deposit" },
-    { id: "withdraw", label: lang === "de" ? "Auszahlen" : "Withdraw" },
-    { id: "history", label: lang === "de" ? "Verlauf" : "History" },
-  ];
+  // Wallet state
+  const [balance, setBalance] = useState<WalletBalance | null>(null);
+  const [balanceLoading, setBalanceLoading] = useState(true);
+  const [history, setHistory] = useState<LedgerEntry[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [nextCursor, setNextCursor] = useState("");
+
+  // Deposit dialog
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [depositLoading, setDepositLoading] = useState(false);
+  const [depositSuccess, setDepositSuccess] = useState(false);
+  const [depositError, setDepositError] = useState("");
+
+  const l = useCallback((de: string, en: string) => lang === "de" ? de : en, [lang]);
+
+  // Fetch balance
+  const fetchBalance = useCallback(async () => {
+    try {
+      setBalanceLoading(true);
+      const data = await getWalletBalance();
+      setBalance(data);
+    } catch {
+      // silently fail, will show 0
+    } finally {
+      setBalanceLoading(false);
+    }
+  }, []);
+
+  // Fetch history
+  const fetchHistory = useCallback(async (cursor = "") => {
+    try {
+      setHistoryLoading(true);
+      const data = await getWalletHistory(20, cursor);
+      if (cursor) {
+        setHistory(prev => [...prev, ...data.entries]);
+      } else {
+        setHistory(data.entries || []);
+      }
+      setNextCursor(data.next_cursor || "");
+    } catch {
+      // silently fail
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchBalance();
+  }, [fetchBalance]);
+
+  useEffect(() => {
+    if (activeTab === "history") {
+      fetchHistory();
+    }
+  }, [activeTab, fetchHistory]);
+
+  // Handle deposit
+  const handleDeposit = async () => {
+    setDepositLoading(true);
+    setDepositError("");
+    try {
+      await deposit(amount, generateIdempotencyKey());
+      setDepositSuccess(true);
+      setAmount("");
+      await fetchBalance();
+      setTimeout(() => {
+        setShowConfirm(false);
+        setDepositSuccess(false);
+      }, 1500);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setDepositError(err.message);
+      } else {
+        setDepositError(l("Ein Fehler ist aufgetreten.", "An error occurred."));
+      }
+    } finally {
+      setDepositLoading(false);
+    }
+  };
 
   const getTypeLabel = (type: string) => {
     const labels: Record<string, Record<string, string>> = {
@@ -35,6 +107,7 @@ export default function WalletPage() {
       withdrawal: { de: "Auszahlung", en: "Withdrawal" },
       payout: { de: "Gewinn", en: "Win" },
       hold_capture: { de: "Einsatz", en: "Bet" },
+      hold_release: { de: "Freigabe", en: "Released" },
       refund: { de: "Erstattung", en: "Refund" },
       fee: { de: "Gebühr", en: "Fee" },
     };
@@ -42,12 +115,22 @@ export default function WalletPage() {
   };
 
   const getTypeColor = (type: string) => {
-    if (type === "deposit" || type === "payout" || type === "refund") return "#22c55e";
+    if (type === "deposit" || type === "payout" || type === "refund" || type === "hold_release") return "#22c55e";
     if (type === "hold_capture" || type === "fee" || type === "withdrawal") return "#ef4444";
     return "#888";
   };
 
+  const tabs: { id: Tab; label: string }[] = [
+    { id: "deposit", label: l("Einzahlen", "Deposit") },
+    { id: "withdraw", label: l("Auszahlen", "Withdraw") },
+    { id: "history", label: l("Verlauf", "History") },
+  ];
+
+  const balanceStr = balance?.balance || "0.00";
+  const availableStr = balance?.available_balance || "0.00";
+
   return (
+    <RequireAuth>
     <div style={{ maxWidth: "800px", margin: "0 auto", padding: "32px 0" }}>
       {/* Header */}
       <div style={{ marginBottom: "32px" }}>
@@ -55,7 +138,7 @@ export default function WalletPage() {
           {text.wallet}
         </h1>
         <p style={{ fontSize: "15px", color: "#6b8aaa" }}>
-          {lang === "de" ? "Verwalte dein Guthaben" : "Manage your balance"}
+          {l("Verwalte dein Guthaben", "Manage your balance")}
         </p>
       </div>
 
@@ -71,11 +154,25 @@ export default function WalletPage() {
         }}
       >
         <p style={{ fontSize: "13px", color: "#6b8aaa", textTransform: "uppercase", letterSpacing: "1.5px", marginBottom: "8px" }}>
-          {lang === "de" ? "Verfügbares Guthaben" : "Available Balance"}
+          {l("Verfügbares Guthaben", "Available Balance")}
         </p>
-        <p style={{ fontSize: "48px", fontWeight: 900, color: "#fff", fontFamily: "var(--font-barlow-condensed)", letterSpacing: "-1px" }}>
-          {balance.toFixed(2)}<span style={{ fontSize: "28px", color: "#00c8ff" }}>€</span>
-        </p>
+        {balanceLoading ? (
+          <div style={{ display: "flex", justifyContent: "center", padding: "16px 0" }}>
+            <div style={{ width: "28px", height: "28px", border: "3px solid #1e3a5f", borderTopColor: "#00c8ff", borderRadius: "50%", animation: "spin 0.6s linear infinite" }} />
+            <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
+          </div>
+        ) : (
+          <>
+            <p style={{ fontSize: "48px", fontWeight: 900, color: "#fff", fontFamily: "var(--font-barlow-condensed)", letterSpacing: "-1px" }}>
+              {availableStr}<span style={{ fontSize: "28px", color: "#00c8ff" }}>€</span>
+            </p>
+            {balanceStr !== availableStr && (
+              <p style={{ fontSize: "13px", color: "#4a5a6a", marginTop: "8px" }}>
+                {l("Gesamt", "Total")}: {balanceStr}€ · {l("In Holds", "In Holds")}: {(parseFloat(balanceStr) - parseFloat(availableStr)).toFixed(2)}€
+              </p>
+            )}
+          </>
+        )}
       </div>
 
       {/* Tabs */}
@@ -108,7 +205,7 @@ export default function WalletPage() {
         <div style={{ maxWidth: "400px" }}>
           <div style={{ marginBottom: "20px" }}>
             <label style={{ display: "block", fontSize: "13px", color: "#6b8aaa", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px", fontWeight: 600 }}>
-              {lang === "de" ? "Betrag" : "Amount"}
+              {l("Betrag", "Amount")}
             </label>
             <div style={{ position: "relative" }}>
               <input
@@ -161,6 +258,7 @@ export default function WalletPage() {
 
           <button
             disabled={!amount || parseFloat(amount) < 5}
+            onClick={() => { setShowConfirm(true); setDepositError(""); setDepositSuccess(false); }}
             style={{
               width: "100%",
               padding: "16px",
@@ -174,12 +272,8 @@ export default function WalletPage() {
               transition: "all 0.2s",
             }}
           >
-            {lang === "de" ? "Einzahlung bestätigen" : "Confirm Deposit"}
+            {l("Einzahlen", "Deposit")}
           </button>
-
-          <p style={{ fontSize: "12px", color: "#3a4a5a", textAlign: "center", marginTop: "16px" }}>
-            {lang === "de" ? "Sichere Zahlung. Keine Kreditkartendaten werden gespeichert." : "Secure payment. No credit card data is stored."}
-          </p>
         </div>
       )}
 
@@ -198,14 +292,15 @@ export default function WalletPage() {
               lineHeight: 1.6,
             }}
           >
-            {lang === "de"
-              ? "Auszahlungen sind nur für verifizierte Accounts möglich. Bitte schließe zuerst die KYC-Verifizierung ab."
-              : "Withdrawals are only available for verified accounts. Please complete KYC verification first."}
+            {l(
+              "Auszahlungen sind nur für verifizierte Accounts möglich. Bitte schließe zuerst die KYC-Verifizierung ab.",
+              "Withdrawals are only available for verified accounts. Please complete KYC verification first."
+            )}
           </div>
 
           <div style={{ marginBottom: "20px" }}>
             <label style={{ display: "block", fontSize: "13px", color: "#6b8aaa", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px", fontWeight: 600 }}>
-              {lang === "de" ? "Auszahlungsbetrag" : "Withdrawal Amount"}
+              {l("Auszahlungsbetrag", "Withdrawal Amount")}
             </label>
             <div style={{ position: "relative" }}>
               <input
@@ -214,7 +309,6 @@ export default function WalletPage() {
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 min="10"
-                max={balance}
                 step="0.01"
                 style={{
                   width: "100%",
@@ -232,7 +326,7 @@ export default function WalletPage() {
               <span style={{ position: "absolute", right: "20px", top: "50%", transform: "translateY(-50%)", fontSize: "18px", color: "#6b8aaa", fontWeight: 700 }}>€</span>
             </div>
             <p style={{ fontSize: "12px", color: "#4a5a6a", marginTop: "8px" }}>
-              Minimum: 10.00€ | {lang === "de" ? "Verfügbar" : "Available"}: {balance.toFixed(2)}€
+              Minimum: 10.00€ | {l("Verfügbar", "Available")}: {availableStr}€
             </p>
           </div>
 
@@ -250,11 +344,11 @@ export default function WalletPage() {
               cursor: "not-allowed",
             }}
           >
-            {lang === "de" ? "Auszahlung beantragen" : "Request Withdrawal"}
+            {l("Auszahlung beantragen", "Request Withdrawal")}
           </button>
 
           <p style={{ fontSize: "12px", color: "#3a4a5a", textAlign: "center", marginTop: "16px" }}>
-            {lang === "de" ? "Auszahlungen werden innerhalb von 1-3 Werktagen bearbeitet." : "Withdrawals are processed within 1-3 business days."}
+            {l("Auszahlungen werden innerhalb von 1-3 Werktagen bearbeitet.", "Withdrawals are processed within 1-3 business days.")}
           </p>
         </div>
       )}
@@ -265,54 +359,228 @@ export default function WalletPage() {
           {/* Table header */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", padding: "14px 20px", borderBottom: "1px solid #1e3a5f" }}>
             <span style={{ fontSize: "12px", color: "#4a5a6a", textTransform: "uppercase", letterSpacing: "1px", fontWeight: 600 }}>
-              {lang === "de" ? "Datum" : "Date"}
+              {l("Datum", "Date")}
             </span>
             <span style={{ fontSize: "12px", color: "#4a5a6a", textTransform: "uppercase", letterSpacing: "1px", fontWeight: 600 }}>
-              {lang === "de" ? "Typ" : "Type"}
+              {l("Typ", "Type")}
             </span>
             <span style={{ fontSize: "12px", color: "#4a5a6a", textTransform: "uppercase", letterSpacing: "1px", fontWeight: 600 }}>
-              {lang === "de" ? "Betrag" : "Amount"}
+              {l("Betrag", "Amount")}
             </span>
             <span style={{ fontSize: "12px", color: "#4a5a6a", textTransform: "uppercase", letterSpacing: "1px", fontWeight: 600 }}>
               Status
             </span>
           </div>
 
-          {/* Rows */}
-          {mockTransactions.map((tx, i) => (
-            <div
-              key={i}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr 1fr 1fr",
-                padding: "16px 20px",
-                borderBottom: i < mockTransactions.length - 1 ? "1px solid #1a2535" : "none",
-                alignItems: "center",
-              }}
-            >
-              <span style={{ fontSize: "14px", color: "#6b8aaa" }}>{tx.date}</span>
-              <span>
-                <span style={{
-                  fontSize: "12px",
-                  fontWeight: 600,
-                  padding: "4px 10px",
-                  borderRadius: "6px",
-                  background: `${getTypeColor(tx.type)}15`,
-                  color: getTypeColor(tx.type),
-                }}>
-                  {getTypeLabel(tx.type)}
-                </span>
-              </span>
-              <span style={{ fontSize: "15px", fontWeight: 700, color: tx.amount > 0 ? "#22c55e" : "#ef4444" }}>
-                {tx.amount > 0 ? "+" : ""}{tx.amount.toFixed(2)}€
-              </span>
-              <span style={{ fontSize: "12px", color: "#22c55e", fontWeight: 600 }}>
-                {tx.status === "completed" ? (lang === "de" ? "Abgeschlossen" : "Completed") : tx.status}
-              </span>
+          {historyLoading && history.length === 0 ? (
+            <div style={{ display: "flex", justifyContent: "center", padding: "40px 0" }}>
+              <div style={{ width: "28px", height: "28px", border: "3px solid #1e3a5f", borderTopColor: "#00c8ff", borderRadius: "50%", animation: "spin 0.6s linear infinite" }} />
             </div>
-          ))}
+          ) : history.length === 0 ? (
+            <div style={{ padding: "40px 20px", textAlign: "center", color: "#4a5a6a", fontSize: "14px" }}>
+              {l("Noch keine Transaktionen", "No transactions yet")}
+            </div>
+          ) : (
+            <>
+              {history.map((tx, i) => {
+                const amountNum = parseFloat(tx.amount);
+                const isCredit = tx.direction === "credit";
+                const date = new Date(tx.created_at);
+                const dateStr = date.toLocaleDateString(lang === "de" ? "de-DE" : "en-US", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+                return (
+                  <div
+                    key={tx.id}
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr 1fr 1fr",
+                      padding: "16px 20px",
+                      borderBottom: i < history.length - 1 ? "1px solid #1a2535" : "none",
+                      alignItems: "center",
+                    }}
+                  >
+                    <span style={{ fontSize: "14px", color: "#6b8aaa" }}>{dateStr}</span>
+                    <span>
+                      <span style={{
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        padding: "4px 10px",
+                        borderRadius: "6px",
+                        background: `${getTypeColor(tx.type)}15`,
+                        color: getTypeColor(tx.type),
+                      }}>
+                        {getTypeLabel(tx.type)}
+                      </span>
+                    </span>
+                    <span style={{ fontSize: "15px", fontWeight: 700, color: isCredit ? "#22c55e" : "#ef4444" }}>
+                      {isCredit ? "+" : "-"}{amountNum.toFixed(2)}€
+                    </span>
+                    <span style={{ fontSize: "12px", color: "#22c55e", fontWeight: 600 }}>
+                      {l("Abgeschlossen", "Completed")}
+                    </span>
+                  </div>
+                );
+              })}
+
+              {nextCursor && (
+                <div style={{ padding: "16px", textAlign: "center", borderTop: "1px solid #1a2535" }}>
+                  <button
+                    onClick={() => fetchHistory(nextCursor)}
+                    disabled={historyLoading}
+                    style={{
+                      padding: "10px 24px",
+                      borderRadius: "8px",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                      background: "#1e3a5f",
+                      color: "#8aa4c0",
+                      border: "none",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {historyLoading ? "..." : l("Mehr laden", "Load more")}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
         </div>
       )}
     </div>
+
+    {/* Deposit Confirmation Dialog */}
+    {showConfirm && (
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 1000,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "rgba(0,0,0,0.7)",
+          backdropFilter: "blur(8px)",
+        }}
+        onClick={() => { if (!depositLoading) { setShowConfirm(false); } }}
+      >
+        <div
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            background: "#111827",
+            border: "1px solid #1e3a5f",
+            borderRadius: "20px",
+            padding: "36px",
+            width: "380px",
+            maxWidth: "calc(100% - 32px)",
+            boxShadow: "0 25px 60px rgba(0,0,0,0.5)",
+          }}
+        >
+          {depositSuccess ? (
+            // Success state
+            <div style={{ textAlign: "center" }}>
+              <div style={{ width: "56px", height: "56px", borderRadius: "50%", background: "rgba(34,197,94,0.15)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
+                <svg width="28" height="28" fill="none" stroke="#22c55e" viewBox="0 0 24 24" strokeWidth="2.5">
+                  <path d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <h3 style={{ fontSize: "20px", fontWeight: 800, color: "#fff", marginBottom: "8px" }}>
+                {l("Einzahlung erfolgreich!", "Deposit successful!")}
+              </h3>
+              <p style={{ fontSize: "32px", fontWeight: 900, color: "#22c55e", fontFamily: "var(--font-barlow-condensed)" }}>
+                +{parseFloat(amount || "0").toFixed(2)}€
+              </p>
+            </div>
+          ) : (
+            // Confirm state
+            <>
+              <h3 style={{ fontSize: "20px", fontWeight: 800, color: "#fff", marginBottom: "6px", textAlign: "center" }}>
+                {l("Einzahlung bestätigen", "Confirm Deposit")}
+              </h3>
+              <p style={{ fontSize: "13px", color: "#6b8aaa", textAlign: "center", marginBottom: "28px" }}>
+                {l("Möchtest du den folgenden Betrag einzahlen?", "Would you like to deposit the following amount?")}
+              </p>
+
+              {/* Amount display */}
+              <div style={{
+                background: "rgba(0,200,255,0.06)",
+                border: "1px solid rgba(0,200,255,0.15)",
+                borderRadius: "14px",
+                padding: "24px",
+                textAlign: "center",
+                marginBottom: "24px",
+              }}>
+                <p style={{ fontSize: "42px", fontWeight: 900, color: "#fff", fontFamily: "var(--font-barlow-condensed)" }}>
+                  {parseFloat(amount).toFixed(2)}<span style={{ fontSize: "24px", color: "#00c8ff" }}>€</span>
+                </p>
+              </div>
+
+              {depositError && (
+                <div style={{
+                  background: "rgba(239,68,68,0.1)",
+                  border: "1px solid rgba(239,68,68,0.2)",
+                  borderRadius: "10px",
+                  padding: "12px 16px",
+                  marginBottom: "20px",
+                  fontSize: "13px",
+                  color: "#ef4444",
+                  textAlign: "center",
+                }}>
+                  {depositError}
+                </div>
+              )}
+
+              <div style={{ display: "flex", gap: "10px" }}>
+                <button
+                  onClick={() => setShowConfirm(false)}
+                  disabled={depositLoading}
+                  style={{
+                    flex: 1,
+                    padding: "14px",
+                    borderRadius: "12px",
+                    fontSize: "14px",
+                    fontWeight: 700,
+                    background: "transparent",
+                    border: "1px solid #1e3a5f",
+                    color: "#8aa4c0",
+                    cursor: "pointer",
+                  }}
+                >
+                  {l("Abbrechen", "Cancel")}
+                </button>
+                <button
+                  onClick={handleDeposit}
+                  disabled={depositLoading}
+                  style={{
+                    flex: 1,
+                    padding: "14px",
+                    borderRadius: "12px",
+                    fontSize: "14px",
+                    fontWeight: 700,
+                    background: depositLoading ? "#1e3a5f" : "#00c8ff",
+                    border: "none",
+                    color: depositLoading ? "#4a5a6a" : "#000",
+                    cursor: depositLoading ? "wait" : "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
+                  }}
+                >
+                  {depositLoading ? (
+                    <>
+                      <div style={{ width: "16px", height: "16px", border: "2px solid #4a5a6a", borderTopColor: "#8aa4c0", borderRadius: "50%", animation: "spin 0.6s linear infinite" }} />
+                      {l("Wird verarbeitet...", "Processing...")}
+                    </>
+                  ) : (
+                    l("Bestätigen", "Confirm")
+                  )}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    )}
+    </RequireAuth>
   );
 }
