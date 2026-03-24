@@ -12,7 +12,6 @@ export function Footer() {
     { label: text.terms, href: "/agb" },
     { label: text.privacy, href: "/datenschutz" },
     { label: text.imprint, href: "/impressum" },
-    { label: text.responsible, href: "/responsible" },
     { label: text.faq, href: "/faq" },
   ];
 

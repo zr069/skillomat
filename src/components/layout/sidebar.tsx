@@ -32,12 +32,12 @@ const navItems1vs1Base = [
 
 // Tournament Mode Navigation Items
 const navItemsTurnierBase = [
-  { id: "alle", icon: "trophy", labelKey: "allTournamentsNav" as const, href: "/?mode=turnier" },
-  { id: "live", icon: "live", labelKey: "liveTournamentsNav" as const, href: "/?mode=turnier&filter=live" },
-  { id: "open", icon: "clipboard", labelKey: "openTournamentsNav" as const, href: "/?mode=turnier&filter=open" },
-  { id: "upcoming", icon: "clock", labelKey: "upcomingTournamentsNav" as const, href: "/?mode=turnier&filter=upcoming" },
-  { id: "meine", icon: "person", labelKey: "myTournamentsNav" as const, href: "/?mode=turnier&filter=mine" },
-  { id: "rangliste", icon: "rangliste", labelKey: "rankingsNav" as const, href: "/?mode=turnier&filter=ranking" },
+  { id: "alle", icon: "trophy", labelKey: "allTournamentsNav" as const, href: "/turniere" },
+  { id: "live", icon: "live", labelKey: "liveTournamentsNav" as const, href: "/turniere?filter=live" },
+  { id: "open", icon: "clipboard", labelKey: "openTournamentsNav" as const, href: "/turniere?filter=open" },
+  { id: "upcoming", icon: "clock", labelKey: "upcomingTournamentsNav" as const, href: "/turniere?filter=upcoming" },
+  { id: "meine", icon: "person", labelKey: "myTournamentsNav" as const, href: "/turniere?filter=mine" },
+  { id: "rangliste", icon: "rangliste", labelKey: "rankingsNav" as const, href: "/turniere?filter=ranking" },
 ];
 
 // Bottom Navigation Items (shared)
@@ -167,23 +167,23 @@ function NavIcon({ name }: { name: string }) {
 
 // Mode Switcher Component
 function SidebarModeSwitcher() {
-  const searchParams = useSearchParams();
+  const pathname = usePathname();
   const router = useRouter();
   const { lang } = useLang();
-  const currentMode = searchParams.get("mode") || "1vs1";
+  const isTurnierMode = pathname === "/turniere" || pathname.startsWith("/turniere/") || pathname.startsWith("/turniere?");
   const [hoveredMode, setHoveredMode] = useState<string | null>(null);
 
   const handleModeClick = (mode: "1vs1" | "turnier") => {
     if (mode === "1vs1") {
       router.push("/");
     } else {
-      router.push("/?mode=turnier");
+      router.push("/turniere");
     }
     // Sidebar bleibt offen beim Mode-Wechsel
   };
 
   const getButtonStyle = (mode: "1vs1" | "turnier") => {
-    const isActive = mode === "turnier" ? currentMode === "turnier" : currentMode !== "turnier";
+    const isActive = mode === "turnier" ? isTurnierMode : !isTurnierMode;
     const isHovered = hoveredMode === mode;
 
     return {
@@ -260,21 +260,15 @@ function DesktopNavContent({
   const pathname = usePathname();
   const { lang } = useLang();
   const text = t[lang];
-  const mode = searchParams.get("mode") || "1vs1";
+  const isTurnierMode = pathname === "/turniere" || pathname.startsWith("/turniere/") || pathname.startsWith("/turniere?");
   const filter = searchParams.get("filter");
-  const activeNavItems = mode === "turnier" ? resolveNavItems(navItemsTurnierBase, text) : resolveNavItems(navItems1vs1Base, text);
+  const activeNavItems = isTurnierMode ? resolveNavItems(navItemsTurnierBase, text) : resolveNavItems(navItems1vs1Base, text);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   // Active state based on pathname and searchParams
   const isActive = (item: typeof activeNavItems[0]) => {
-    // For regular path-based items (regeln, support, chat, etc.)
-    if (!item.href.includes("?")) {
-      if (item.href === "/") return pathname === "/" && mode !== "turnier";
-      return pathname === item.href || pathname.startsWith(item.href + "/");
-    }
-
-    // For turnier mode items
-    if (mode === "turnier") {
+    // For turnier mode items (all use /turniere path)
+    if (isTurnierMode) {
       const filterMap: Record<string, string | null> = {
         alle: null,
         live: "live",
@@ -286,6 +280,12 @@ function DesktopNavContent({
       if (item.id in filterMap) {
         return filter === filterMap[item.id];
       }
+    }
+
+    // For regular path-based items (regeln, support, chat, etc.)
+    if (item.href === "/") return pathname === "/" && !isTurnierMode;
+    if (!item.href.includes("?")) {
+      return pathname === item.href || pathname.startsWith(item.href + "/");
     }
 
     return false;
@@ -775,10 +775,10 @@ export function Sidebar() {
 
 // Mobile Mode Switcher
 function MobileModeSwitcher({ onClose }: { onClose: () => void }) {
-  const searchParams = useSearchParams();
+  const pathname = usePathname();
   const router = useRouter();
   const { lang } = useLang();
-  const currentMode = searchParams.get("mode") || "1vs1";
+  const isTurnierMode = pathname === "/turniere" || pathname.startsWith("/turniere/") || pathname.startsWith("/turniere?");
   const [hoveredMode, setHoveredMode] = useState<string | null>(null);
 
   // onClose wird nicht mehr verwendet, aber Prop bleibt für Konsistenz
@@ -788,13 +788,13 @@ function MobileModeSwitcher({ onClose }: { onClose: () => void }) {
     if (mode === "1vs1") {
       router.push("/");
     } else {
-      router.push("/?mode=turnier");
+      router.push("/turniere");
     }
     // Sidebar bleibt offen beim Mode-Wechsel
   };
 
   const getButtonStyle = (mode: "1vs1" | "turnier") => {
-    const isActive = mode === "turnier" ? currentMode === "turnier" : currentMode !== "turnier";
+    const isActive = mode === "turnier" ? isTurnierMode : !isTurnierMode;
     const isHovered = hoveredMode === mode;
 
     return {
@@ -860,21 +860,15 @@ function MobileNavContent({
   const pathname = usePathname();
   const { lang } = useLang();
   const text = t[lang];
-  const mode = searchParams.get("mode") || "1vs1";
+  const isTurnierMode = pathname === "/turniere" || pathname.startsWith("/turniere/") || pathname.startsWith("/turniere?");
   const filter = searchParams.get("filter");
-  const activeNavItems = mode === "turnier" ? resolveNavItems(navItemsTurnierBase, text) : resolveNavItems(navItems1vs1Base, text);
+  const activeNavItems = isTurnierMode ? resolveNavItems(navItemsTurnierBase, text) : resolveNavItems(navItems1vs1Base, text);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   // Active state based on pathname and searchParams
   const isActive = (item: typeof activeNavItems[0]) => {
-    // For regular path-based items
-    if (!item.href.includes("?")) {
-      if (item.href === "/") return pathname === "/" && mode !== "turnier";
-      return pathname === item.href || pathname.startsWith(item.href + "/");
-    }
-
-    // For turnier mode items
-    if (mode === "turnier") {
+    // For turnier mode items (all use /turniere path)
+    if (isTurnierMode) {
       const filterMap: Record<string, string | null> = {
         alle: null,
         live: "live",
@@ -886,6 +880,12 @@ function MobileNavContent({
       if (item.id in filterMap) {
         return filter === filterMap[item.id];
       }
+    }
+
+    // For regular path-based items
+    if (item.href === "/") return pathname === "/" && !isTurnierMode;
+    if (!item.href.includes("?")) {
+      return pathname === item.href || pathname.startsWith(item.href + "/");
     }
 
     return false;

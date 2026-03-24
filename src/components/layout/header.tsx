@@ -2,7 +2,7 @@
 
 import { useState, Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { MobileSidebar } from "./sidebar";
 import { useAuthModal } from "@/context/auth-modal-context";
 import { useAuth } from "@/context/auth-context";
@@ -12,16 +12,16 @@ import { t } from "@/lib/translations";
 
 // Mode Switcher Component (wrapped in Suspense for SSR)
 function ModeSwitcher() {
-  const searchParams = useSearchParams();
+  const pathname = usePathname();
   const router = useRouter();
   const { lang } = useLang();
-  const mode = searchParams.get("mode") || "1vs1";
+  const isTurnierMode = pathname === "/turniere" || pathname.startsWith("/turniere/") || pathname.startsWith("/turniere?");
 
   const setMode = (newMode: "1vs1" | "turnier") => {
     if (newMode === "1vs1") {
       router.push("/");
     } else {
-      router.push("/?mode=turnier");
+      router.push("/turniere");
     }
   };
 
@@ -46,8 +46,8 @@ function ModeSwitcher() {
           borderRadius: "7px",
           border: "none",
           cursor: "pointer",
-          background: mode !== "turnier" ? "#1e3a5f" : "transparent",
-          color: mode !== "turnier" ? "#00c8ff" : "#6b8aaa",
+          background: !isTurnierMode ? "#1e3a5f" : "transparent",
+          color: !isTurnierMode ? "#00c8ff" : "#6b8aaa",
           fontWeight: 700,
           fontSize: "13px",
           letterSpacing: "0.5px",
@@ -66,8 +66,8 @@ function ModeSwitcher() {
           borderRadius: "7px",
           border: "none",
           cursor: "pointer",
-          background: mode === "turnier" ? "#1e3a5f" : "transparent",
-          color: mode === "turnier" ? "#00c8ff" : "#6b8aaa",
+          background: isTurnierMode ? "#1e3a5f" : "transparent",
+          color: isTurnierMode ? "#00c8ff" : "#6b8aaa",
           fontWeight: 700,
           fontSize: "13px",
           letterSpacing: "0.5px",

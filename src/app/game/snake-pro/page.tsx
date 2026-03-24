@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import Link from "next/link";
-import { BettingScreen } from "@/components/games/betting-screen";
+import { GameLayout } from "@/components/games/game-layout";
 
 const GRID_SIZE = 20;
 const CELL_SIZE = 20;
@@ -12,13 +11,13 @@ const GAME_DURATION = 60;
 
 type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
 type Position = { x: number; y: number };
-type GameState = "betting" | "ready" | "playing" | "ended";
+type GameState = "ready" | "playing" | "ended";
 
 const BET_OPTIONS = [1, 2, 5, 10, 25];
 
 export default function SnakeProGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [gameState, setGameState] = useState<GameState>("betting");
+  const [gameState, setGameState] = useState<GameState>("ready");
   const [selectedBet, setSelectedBet] = useState(5);
   const [playerScore, setPlayerScore] = useState(0);
   const [botScore, setBotScore] = useState(0);
@@ -394,22 +393,12 @@ export default function SnakeProGame() {
   const winAmount = winner === "player" ? (selectedBet * 1.9).toFixed(2) : "0.00";
 
   return (
-    <>
-      {gameState === "betting" && (
-        <BettingScreen
-          gameName="SNAKE PRO"
-          betOptions={BET_OPTIONS}
-          defaultBet={5}
-          onStart={(bet) => {
-            setSelectedBet(bet);
-            setGameState("ready");
-          }}
-        />
-      )}
-
-      {gameState !== "betting" && (
-        <div style={{ maxWidth: "900px", margin: "0 auto" }}>
-          <div className="bg-[#0b1828] border border-[#1a2f4a] rounded-2xl" style={{padding:"32px 40px"}}>
+    <GameLayout gameId="snake-pro" gameName="Snake Pro" betOptions={BET_OPTIONS}>
+      {({ mode, selectedBet: bet }) => {
+        // Sync bet from layout
+        if (bet !== selectedBet) setSelectedBet(bet);
+        return (
+          <div style={{ width: "100%", padding: "20px" }}>
             {/* Score Bar */}
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -487,7 +476,7 @@ export default function SnakeProGame() {
                     )}
                     <div className="flex gap-3 justify-center">
                       <button
-                        onClick={() => setGameState("betting")}
+                        onClick={() => setGameState("ready")}
                         className="px-6 py-2 bg-[#1a2f4a] text-white font-bold rounded-lg hover:bg-[#2a4060] transition-colors"
                       >
                         EINSATZ ÄNDERN
@@ -511,8 +500,8 @@ export default function SnakeProGame() {
               </p>
             )}
           </div>
-        </div>
-      )}
-    </>
+        );
+      }}
+    </GameLayout>
   );
 }
