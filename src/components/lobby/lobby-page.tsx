@@ -84,17 +84,30 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const tickerRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to games section when arriving from a category link (e.g. /aim, /puzzle)
+  // Sync tab and scroll when defaultCategory changes (e.g. navigating /aim -> /puzzle)
+  const prevCategoryRef = useRef(defaultCategory);
   useEffect(() => {
+    if (defaultCategory !== prevCategoryRef.current) {
+      prevCategoryRef.current = defaultCategory;
+      if (defaultCategory) {
+        const newTab = (() => {
+          if (defaultCategory === "aim") return "aim" as TabId;
+          if (defaultCategory === "puzzle") return "puzzle" as TabId;
+          if (defaultCategory === "speed") return "speed" as TabId;
+          if (defaultCategory === "top") return "top" as TabId;
+          return "alle" as TabId;
+        })();
+        setActiveTab(newTab);
+      }
+    }
     if (defaultCategory) {
-      setTimeout(() => {
-        const tabBar = document.getElementById("tab-bar");
-        if (tabBar) {
-          const headerHeight = 80;
-          const top = tabBar.getBoundingClientRect().top + window.scrollY - headerHeight;
-          window.scrollTo({ top, behavior: "smooth" });
+      const timer = setTimeout(() => {
+        const el = document.getElementById("games-section");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
         }
-      }, 100);
+      }, 150);
+      return () => clearTimeout(timer);
     }
   }, [defaultCategory]);
 
@@ -104,7 +117,7 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
     // Only scroll on mobile
     if (typeof window !== "undefined" && window.innerWidth < 768) {
       setTimeout(() => {
-        const tabBar = document.getElementById("tab-bar");
+        const tabBar = document.getElementById("games-section");
         if (tabBar) {
           const headerHeight = 64;
           const top = tabBar.getBoundingClientRect().top + window.scrollY - headerHeight;
@@ -192,7 +205,7 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
       <HeroSection text={text} mode="1vs1" />
 
       {/* Tab Bar with Search */}
-      <section id="tab-bar" className="border-b border-[#1a2f4a]" style={{ marginTop: "8px" }}>
+      <section id="games-section" className="border-b border-[#1a2f4a]" style={{ marginTop: "8px", scrollMarginTop: "80px" }}>
         <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4 px-3 md:px-0">
           {/* Tabs */}
           <div className="flex overflow-x-auto scroll-x">
