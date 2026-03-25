@@ -454,11 +454,22 @@ export default function SnakeProGame() {
               {/* Ready Overlay */}
               {gameState === "ready" && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/70 rounded-lg">
-                  <div className="text-center">
-                    <p className="text-[#888] mb-4">Steuerung: WASD oder Pfeiltasten</p>
+                  <div style={{ textAlign: "center", padding: "24px" }}>
+                    <p className="hidden md:block" style={{ color: "#888", marginBottom: "16px", fontSize: "14px" }}>WASD oder Pfeiltasten zum Steuern</p>
+                    <p className="md:hidden" style={{ color: "#888", marginBottom: "16px", fontSize: "14px" }}>Joystick zum Steuern</p>
                     <button
                       onClick={startGame}
-                      className="px-8 py-3 bg-[#00c8ff] text-black font-bold rounded-lg hover:bg-[#33d4ff] transition-colors"
+                      style={{
+                        padding: "14px 40px",
+                        background: "#00c8ff",
+                        color: "#000",
+                        border: "none",
+                        borderRadius: "12px",
+                        fontSize: "16px",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        letterSpacing: "1px",
+                      }}
                     >
                       START
                     </button>
@@ -469,31 +480,38 @@ export default function SnakeProGame() {
               {/* End Overlay */}
               {gameState === "ended" && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/80 rounded-lg">
-                  <div className="text-center">
-                    <p className={`text-3xl font-bold mb-2 ${
-                      winner === "player" ? "text-[#22c55e]" :
-                      winner === "bot" ? "text-[#ef4444]" :
-                      "text-[#888]"
-                    }`}>
-                      {winner === "player" ? "GEWONNEN!" :
-                       winner === "bot" ? "VERLOREN" :
-                       "UNENTSCHIEDEN"}
+                  <div style={{ textAlign: "center", padding: "24px", maxWidth: "300px" }}>
+                    <p style={{
+                      fontSize: "28px",
+                      fontWeight: 900,
+                      marginBottom: "8px",
+                      fontFamily: "var(--font-barlow-condensed)",
+                      color: winner === "player" ? "#22c55e" : winner === "bot" ? "#ef4444" : "#888",
+                    }}>
+                      {winner === "player" ? "GEWONNEN!" : winner === "bot" ? "VERLOREN" : "UNENTSCHIEDEN"}
+                    </p>
+                    <p style={{ fontSize: "14px", color: "#888", marginBottom: "8px" }}>
+                      {playerScore} vs {botScore}
                     </p>
                     {winner === "player" && (
-                      <p className="text-[#22c55e] text-xl font-bold mb-4">
+                      <p style={{ fontSize: "24px", fontWeight: 900, color: "#22c55e", marginBottom: "20px", fontFamily: "var(--font-barlow-condensed)" }}>
                         +{winAmount}€
                       </p>
                     )}
-                    <div className="flex gap-3 justify-center">
-                      <button
-                        onClick={() => setGameState("ready")}
-                        className="px-6 py-2 bg-[#1a2f4a] text-white font-bold rounded-lg hover:bg-[#2a4060] transition-colors"
-                      >
-                        EINSATZ ÄNDERN
-                      </button>
+                    <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
                       <button
                         onClick={startGame}
-                        className="px-6 py-2 bg-[#00c8ff] text-black font-bold rounded-lg hover:bg-[#33d4ff] transition-colors"
+                        style={{
+                          flex: 1,
+                          padding: "14px",
+                          background: "#00c8ff",
+                          color: "#000",
+                          border: "none",
+                          borderRadius: "12px",
+                          fontSize: "14px",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                        }}
                       >
                         NOCHMAL
                       </button>
@@ -503,40 +521,61 @@ export default function SnakeProGame() {
               )}
             </div>
 
-            {/* Controls - keyboard hint on desktop, D-pad on mobile */}
+            {/* Controls - keyboard hint on desktop, joystick on mobile */}
             {gameState === "playing" && (
               <>
                 <p className="hidden md:block text-center text-[#555] text-xs mt-4">
                   WASD oder Pfeiltasten zum Steuern
                 </p>
-                <div className="md:hidden flex flex-col items-center mt-4 gap-1 select-none">
-                  <button
-                    onTouchStart={(e) => { e.preventDefault(); handleDpad("UP"); }}
-                    style={{ width: "56px", height: "56px", borderRadius: "12px", background: "#1e3a5f", border: "none", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: "20px", touchAction: "manipulation" }}
+                <div className="md:hidden flex justify-center mt-6 select-none" style={{ touchAction: "none" }}>
+                  <div
+                    style={{
+                      width: "160px",
+                      height: "160px",
+                      borderRadius: "50%",
+                      background: "rgba(30,58,95,0.5)",
+                      border: "2px solid #1e3a5f",
+                      position: "relative",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                    onTouchStart={(e) => {
+                      e.preventDefault();
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const cx = rect.left + rect.width / 2;
+                      const cy = rect.top + rect.height / 2;
+                      const tx = e.touches[0].clientX - cx;
+                      const ty = e.touches[0].clientY - cy;
+                      if (Math.abs(tx) > Math.abs(ty)) {
+                        handleDpad(tx > 0 ? "RIGHT" : "LEFT");
+                      } else {
+                        handleDpad(ty > 0 ? "DOWN" : "UP");
+                      }
+                    }}
+                    onTouchMove={(e) => {
+                      e.preventDefault();
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const cx = rect.left + rect.width / 2;
+                      const cy = rect.top + rect.height / 2;
+                      const tx = e.touches[0].clientX - cx;
+                      const ty = e.touches[0].clientY - cy;
+                      if (Math.abs(tx) < 10 && Math.abs(ty) < 10) return;
+                      if (Math.abs(tx) > Math.abs(ty)) {
+                        handleDpad(tx > 0 ? "RIGHT" : "LEFT");
+                      } else {
+                        handleDpad(ty > 0 ? "DOWN" : "UP");
+                      }
+                    }}
                   >
-                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path d="M5 15l7-7 7 7"/></svg>
-                  </button>
-                  <div style={{ display: "flex", gap: "4px" }}>
-                    <button
-                      onTouchStart={(e) => { e.preventDefault(); handleDpad("LEFT"); }}
-                      style={{ width: "56px", height: "56px", borderRadius: "12px", background: "#1e3a5f", border: "none", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", touchAction: "manipulation" }}
-                    >
-                      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path d="M15 19l-7-7 7-7"/></svg>
-                    </button>
-                    <div style={{ width: "56px", height: "56px" }} />
-                    <button
-                      onTouchStart={(e) => { e.preventDefault(); handleDpad("RIGHT"); }}
-                      style={{ width: "56px", height: "56px", borderRadius: "12px", background: "#1e3a5f", border: "none", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", touchAction: "manipulation" }}
-                    >
-                      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path d="M9 5l7 7-7 7"/></svg>
-                    </button>
+                    {/* Direction indicators */}
+                    <svg width="20" height="20" fill="none" stroke="#6b8aaa" viewBox="0 0 24 24" strokeWidth="2" style={{ position: "absolute", top: "12px", left: "50%", transform: "translateX(-50%)" }}><path d="M5 15l7-7 7 7"/></svg>
+                    <svg width="20" height="20" fill="none" stroke="#6b8aaa" viewBox="0 0 24 24" strokeWidth="2" style={{ position: "absolute", bottom: "12px", left: "50%", transform: "translateX(-50%)" }}><path d="M19 9l-7 7-7-7"/></svg>
+                    <svg width="20" height="20" fill="none" stroke="#6b8aaa" viewBox="0 0 24 24" strokeWidth="2" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)" }}><path d="M15 19l-7-7 7-7"/></svg>
+                    <svg width="20" height="20" fill="none" stroke="#6b8aaa" viewBox="0 0 24 24" strokeWidth="2" style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)" }}><path d="M9 5l7 7-7 7"/></svg>
+                    {/* Center dot */}
+                    <div style={{ width: "48px", height: "48px", borderRadius: "50%", background: "#1e3a5f", border: "2px solid #2a4a6a" }} />
                   </div>
-                  <button
-                    onTouchStart={(e) => { e.preventDefault(); handleDpad("DOWN"); }}
-                    style={{ width: "56px", height: "56px", borderRadius: "12px", background: "#1e3a5f", border: "none", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", touchAction: "manipulation" }}
-                  >
-                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path d="M19 9l-7 7-7-7"/></svg>
-                  </button>
                 </div>
               </>
             )}
