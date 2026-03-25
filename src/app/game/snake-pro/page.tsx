@@ -532,7 +532,7 @@ export default function SnakeProGame() {
                 <p className="hidden md:block text-center text-[#555] text-xs mt-4">
                   WASD oder Pfeiltasten zum Steuern
                 </p>
-                <div className="md:hidden flex justify-center mt-6 select-none">
+                <div className="md:hidden flex justify-center mt-6 select-none" style={{ touchAction: "none" }}>
                   <Joystick
                     baseRadius={70}
                     controllerRadius={28}
