@@ -17,6 +17,7 @@ const BET_OPTIONS = [1, 2, 5, 10, 25];
 
 export default function SnakeProGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const joystickRef = useRef<HTMLDivElement>(null);
   const [gameState, setGameState] = useState<GameState>("ready");
   const [selectedBet, setSelectedBet] = useState(5);
   const [playerScore, setPlayerScore] = useState(0);
@@ -375,15 +376,51 @@ export default function SnakeProGame() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [gameState]);
 
-  // Mobile D-pad handler
-  const handleDpad = (dir: Direction) => {
-    if (gameState !== "playing") return;
+  // Mobile joystick handler
+  const handleDpad = useCallback((dir: Direction) => {
     const currentDir = playerDirRef.current;
     if (dir === "UP" && currentDir !== "DOWN") playerDirRef.current = "UP";
     if (dir === "DOWN" && currentDir !== "UP") playerDirRef.current = "DOWN";
     if (dir === "LEFT" && currentDir !== "RIGHT") playerDirRef.current = "LEFT";
     if (dir === "RIGHT" && currentDir !== "LEFT") playerDirRef.current = "RIGHT";
-  };
+  }, []);
+
+  // Native touch events for joystick (React synthetic events don't work reliably)
+  useEffect(() => {
+    const el = joystickRef.current;
+    if (!el) return;
+
+    const getDirection = (touch: Touch): Direction | null => {
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = touch.clientX - cx;
+      const dy = touch.clientY - cy;
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return null;
+      return Math.abs(dx) > Math.abs(dy)
+        ? (dx > 0 ? "RIGHT" : "LEFT")
+        : (dy > 0 ? "DOWN" : "UP");
+    };
+
+    const onStart = (e: TouchEvent) => {
+      e.preventDefault();
+      const dir = getDirection(e.touches[0]);
+      if (dir) handleDpad(dir);
+    };
+
+    const onMove = (e: TouchEvent) => {
+      e.preventDefault();
+      const dir = getDirection(e.touches[0]);
+      if (dir) handleDpad(dir);
+    };
+
+    el.addEventListener("touchstart", onStart, { passive: false });
+    el.addEventListener("touchmove", onMove, { passive: false });
+    return () => {
+      el.removeEventListener("touchstart", onStart);
+      el.removeEventListener("touchmove", onMove);
+    };
+  }, [handleDpad]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -529,9 +566,10 @@ export default function SnakeProGame() {
                 </p>
                 <div className="md:hidden flex justify-center mt-6 select-none" style={{ touchAction: "none" }}>
                   <div
+                    ref={joystickRef}
                     style={{
-                      width: "160px",
-                      height: "160px",
+                      width: "180px",
+                      height: "180px",
                       borderRadius: "50%",
                       background: "rgba(30,58,95,0.5)",
                       border: "2px solid #1e3a5f",
@@ -539,33 +577,7 @@ export default function SnakeProGame() {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                    }}
-                    onTouchStart={(e) => {
-                      e.preventDefault();
-                      const rect = e.currentTarget.getBoundingClientRect();
-                      const cx = rect.left + rect.width / 2;
-                      const cy = rect.top + rect.height / 2;
-                      const tx = e.touches[0].clientX - cx;
-                      const ty = e.touches[0].clientY - cy;
-                      if (Math.abs(tx) > Math.abs(ty)) {
-                        handleDpad(tx > 0 ? "RIGHT" : "LEFT");
-                      } else {
-                        handleDpad(ty > 0 ? "DOWN" : "UP");
-                      }
-                    }}
-                    onTouchMove={(e) => {
-                      e.preventDefault();
-                      const rect = e.currentTarget.getBoundingClientRect();
-                      const cx = rect.left + rect.width / 2;
-                      const cy = rect.top + rect.height / 2;
-                      const tx = e.touches[0].clientX - cx;
-                      const ty = e.touches[0].clientY - cy;
-                      if (Math.abs(tx) < 10 && Math.abs(ty) < 10) return;
-                      if (Math.abs(tx) > Math.abs(ty)) {
-                        handleDpad(tx > 0 ? "RIGHT" : "LEFT");
-                      } else {
-                        handleDpad(ty > 0 ? "DOWN" : "UP");
-                      }
+                      touchAction: "none",
                     }}
                   >
                     {/* Direction indicators */}
