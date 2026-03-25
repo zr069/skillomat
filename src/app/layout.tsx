@@ -8,6 +8,7 @@ import { AuthProvider } from "@/context/auth-context";
 import { SidebarProvider } from "@/context/sidebar-context";
 import { LanguageProvider } from "@/context/language-context";
 import { AuthModal } from "@/components/auth/auth-modal";
+import { UsernamePrompt } from "@/components/auth/username-prompt";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -48,6 +49,7 @@ export default function RootLayout({
                 </MainContent>
                 <BottomNav />
                 <AuthModal />
+                <UsernamePrompt />
               </AuthModalProvider>
             </AuthProvider>
           </SidebarProvider>

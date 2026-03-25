@@ -375,6 +375,16 @@ export default function SnakeProGame() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [gameState]);
 
+  // Mobile D-pad handler
+  const handleDpad = (dir: Direction) => {
+    if (gameState !== "playing") return;
+    const currentDir = playerDirRef.current;
+    if (dir === "UP" && currentDir !== "DOWN") playerDirRef.current = "UP";
+    if (dir === "DOWN" && currentDir !== "UP") playerDirRef.current = "DOWN";
+    if (dir === "LEFT" && currentDir !== "RIGHT") playerDirRef.current = "LEFT";
+    if (dir === "RIGHT" && currentDir !== "LEFT") playerDirRef.current = "RIGHT";
+  };
+
   // Cleanup on unmount
   useEffect(() => {
     return () => {
@@ -493,11 +503,42 @@ export default function SnakeProGame() {
               )}
             </div>
 
-            {/* Controls hint */}
+            {/* Controls - keyboard hint on desktop, D-pad on mobile */}
             {gameState === "playing" && (
-              <p className="text-center text-[#555] text-xs mt-4">
-                WASD oder Pfeiltasten zum Steuern
-              </p>
+              <>
+                <p className="hidden md:block text-center text-[#555] text-xs mt-4">
+                  WASD oder Pfeiltasten zum Steuern
+                </p>
+                <div className="md:hidden flex flex-col items-center mt-4 gap-1 select-none">
+                  <button
+                    onTouchStart={(e) => { e.preventDefault(); handleDpad("UP"); }}
+                    style={{ width: "56px", height: "56px", borderRadius: "12px", background: "#1e3a5f", border: "none", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: "20px", touchAction: "manipulation" }}
+                  >
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path d="M5 15l7-7 7 7"/></svg>
+                  </button>
+                  <div style={{ display: "flex", gap: "4px" }}>
+                    <button
+                      onTouchStart={(e) => { e.preventDefault(); handleDpad("LEFT"); }}
+                      style={{ width: "56px", height: "56px", borderRadius: "12px", background: "#1e3a5f", border: "none", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", touchAction: "manipulation" }}
+                    >
+                      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                    <div style={{ width: "56px", height: "56px" }} />
+                    <button
+                      onTouchStart={(e) => { e.preventDefault(); handleDpad("RIGHT"); }}
+                      style={{ width: "56px", height: "56px", borderRadius: "12px", background: "#1e3a5f", border: "none", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", touchAction: "manipulation" }}
+                    >
+                      <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                  </div>
+                  <button
+                    onTouchStart={(e) => { e.preventDefault(); handleDpad("DOWN"); }}
+                    style={{ width: "56px", height: "56px", borderRadius: "12px", background: "#1e3a5f", border: "none", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", touchAction: "manipulation" }}
+                  >
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"><path d="M19 9l-7 7-7-7"/></svg>
+                  </button>
+                </div>
+              </>
             )}
           </div>
         );

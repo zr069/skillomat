@@ -407,7 +407,7 @@ function HeroSection({ text, mode }: { text: (typeof t)[keyof typeof t]; mode: s
         <div className="flex items-center gap-1.5 md:gap-2 mb-3 md:mb-5">
           {[
             { src: "/payment/paypal.png", alt: "PayPal" },
-            { src: "/payment/klarna.png?v=4", alt: "Klarna" },
+            { src: "/payment/klarna.png", alt: "Klarna" },
             { src: "/payment/visa.png", alt: "Visa" },
             { src: "/payment/google-pay.png", alt: "Google Pay" },
             { src: "/payment/apple-pay.png", alt: "Apple Pay" },
@@ -417,13 +417,12 @@ function HeroSection({ text, mode }: { text: (typeof t)[keyof typeof t]; mode: s
               className="bg-white/20 rounded-md flex items-center justify-center"
               style={{ width: "40px", height: "26px", padding: "3px" }}
             >
-              <Image
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
                 src={method.src}
                 alt={method.alt}
-                width={34}
-                height={20}
-                style={{ maxWidth: "34px", maxHeight: "20px", width: "auto", height: "auto" }}
-                className="object-contain"
+                loading="eager"
+                style={{ maxWidth: "34px", maxHeight: "20px", width: "auto", height: "auto", objectFit: "contain" }}
               />
             </div>
           ))}

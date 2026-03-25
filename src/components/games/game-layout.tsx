@@ -170,19 +170,49 @@ export function GameLayout({
                 <p style={{ fontSize: "12px", color: "#6b8aaa", textTransform: "uppercase", letterSpacing: "1px", fontWeight: 600, marginBottom: "12px" }}>
                   {l("Einsatz", "Wager")}
                 </p>
+
+                {/* Custom amount input */}
+                <div style={{ position: "relative", marginBottom: "12px" }}>
+                  <input
+                    type="number"
+                    value={selectedBet}
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value);
+                      if (!isNaN(val) && val >= 0) setSelectedBet(val);
+                    }}
+                    min={game?.minBet || 1}
+                    max={game?.maxBet || 100}
+                    step="0.50"
+                    style={{
+                      width: "100%",
+                      background: "#111827",
+                      border: "1px solid #1e3a5f",
+                      borderRadius: "10px",
+                      padding: "12px 40px 12px 16px",
+                      fontSize: "16px",
+                      fontWeight: 700,
+                      color: "#fff",
+                      outline: "none",
+                      boxSizing: "border-box",
+                    }}
+                  />
+                  <span style={{ position: "absolute", right: "16px", top: "50%", transform: "translateY(-50%)", fontSize: "16px", color: "#6b8aaa", fontWeight: 700 }}>€</span>
+                </div>
+
+                {/* Quick bet buttons */}
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "6px", marginBottom: "20px" }}>
                   {betOptions.map((bet) => (
                     <button
                       key={bet}
                       onClick={() => setSelectedBet(bet)}
                       style={{
-                        padding: "10px 0",
+                        padding: "8px 0",
                         borderRadius: "8px",
-                        fontSize: "13px",
+                        fontSize: "12px",
                         fontWeight: 700,
                         border: selectedBet === bet ? "1px solid #00c8ff" : "1px solid #1e3a5f",
                         background: selectedBet === bet ? "rgba(0,200,255,0.12)" : "transparent",
-                        color: selectedBet === bet ? "#00c8ff" : "#fff",
+                        color: selectedBet === bet ? "#00c8ff" : "#6b8aaa",
                         cursor: "pointer",
                         transition: "all 0.15s",
                       }}

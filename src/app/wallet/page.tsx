@@ -33,6 +33,7 @@ export default function WalletPage() {
   const [depositLoading, setDepositLoading] = useState(false);
   const [depositSuccess, setDepositSuccess] = useState(false);
   const [depositError, setDepositError] = useState("");
+  const [depositedAmount, setDepositedAmount] = useState("");
 
   const l = useCallback((de: string, en: string) => lang === "de" ? de : en, [lang]);
 
@@ -83,9 +84,14 @@ export default function WalletPage() {
     setDepositError("");
     try {
       await deposit(amount, generateIdempotencyKey());
+      setDepositedAmount(amount);
       setDepositSuccess(true);
       setAmount("");
       await fetchBalance();
+      // Refresh auth context to update header balance
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("wallet-updated"));
+      }
       setTimeout(() => {
         setShowConfirm(false);
         setDepositSuccess(false);
@@ -487,7 +493,7 @@ export default function WalletPage() {
                 {l("Einzahlung erfolgreich!", "Deposit successful!")}
               </h3>
               <p style={{ fontSize: "32px", fontWeight: 900, color: "#22c55e", fontFamily: "var(--font-barlow-condensed)" }}>
-                +{parseFloat(amount || "0").toFixed(2)}€
+                +{parseFloat(depositedAmount || "0").toFixed(2)}€
               </p>
             </div>
           ) : (
