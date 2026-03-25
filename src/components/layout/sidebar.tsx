@@ -169,6 +169,7 @@ function SidebarModeSwitcher() {
   const pathname = usePathname();
   const router = useRouter();
   const { lang } = useLang();
+  const { isExpanded, toggleSidebar } = useSidebar();
   const isTurnierMode = pathname === "/turniere" || pathname.startsWith("/turniere/") || pathname.startsWith("/turniere?");
   const [hoveredMode, setHoveredMode] = useState<string | null>(null);
 
@@ -178,7 +179,7 @@ function SidebarModeSwitcher() {
     } else {
       router.push("/turniere");
     }
-    // Sidebar bleibt offen beim Mode-Wechsel
+    if (isExpanded) toggleSidebar();
   };
 
   const getButtonStyle = (mode: "1vs1" | "turnier") => {
