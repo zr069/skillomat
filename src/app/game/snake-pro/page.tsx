@@ -378,15 +378,25 @@ export default function SnakeProGame() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [gameState]);
 
-  // Mobile joystick handler
+  // Mobile joystick handler — use angle for precise direction
   const handleJoystickChange = useCallback((data: { direction: string; angle: number | undefined; distance: number }) => {
-    if (gameState !== "playing") return;
+    if (gameState !== "playing" || data.distance < 10 || data.angle === undefined) return;
     const currentDir = playerDirRef.current;
-    const d = data.direction;
-    if ((d === "Top" || d === "RightTop" || d === "TopLeft") && currentDir !== "DOWN") playerDirRef.current = "UP";
-    if ((d === "Bottom" || d === "LeftBottom" || d === "BottomRight") && currentDir !== "UP") playerDirRef.current = "DOWN";
-    if ((d === "Left" || d === "TopLeft" || d === "LeftBottom") && currentDir !== "RIGHT") playerDirRef.current = "LEFT";
-    if ((d === "Right" || d === "RightTop" || d === "BottomRight") && currentDir !== "LEFT") playerDirRef.current = "RIGHT";
+    // angle: 0=right, 90=top, 180=left, 270=bottom
+    const a = data.angle;
+    if (a >= 45 && a < 135) {
+      // UP
+      if (currentDir !== "DOWN") playerDirRef.current = "UP";
+    } else if (a >= 135 && a < 225) {
+      // LEFT
+      if (currentDir !== "RIGHT") playerDirRef.current = "LEFT";
+    } else if (a >= 225 && a < 315) {
+      // DOWN
+      if (currentDir !== "UP") playerDirRef.current = "DOWN";
+    } else {
+      // RIGHT (315-360 or 0-45)
+      if (currentDir !== "LEFT") playerDirRef.current = "RIGHT";
+    }
   }, [gameState]);
 
 
