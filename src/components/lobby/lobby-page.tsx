@@ -100,7 +100,7 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
         setActiveTab(newTab);
       }
     }
-    if (defaultCategory) {
+    if (defaultCategory && window.innerWidth < 768) {
       const timer = setTimeout(() => {
         const el = document.getElementById("games-section");
         if (el) {
