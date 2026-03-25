@@ -1,202 +1,284 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import { useLang } from "@/context/language-context";
+import { useAuth } from "@/context/auth-context";
+import { api, ApiError } from "@/lib/api";
 
 export default function SupportPage() {
+  const { lang } = useLang();
+  const { user } = useAuth();
+  const l = (de: string, en: string) => lang === "de" ? de : en;
+
+  const [name, setName] = useState(user?.username || "");
+  const [email, setEmail] = useState(user?.email || "");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      await api("/api/support/contact", {
+        method: "POST",
+        body: { name, email, subject, message },
+      });
+      setSuccess(true);
+      setSubject("");
+      setMessage("");
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError(l("Ein Fehler ist aufgetreten.", "An error occurred."));
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const inputStyle: React.CSSProperties = {
+    width: "100%",
+    background: "#111827",
+    border: "1px solid #1e3a5f",
+    borderRadius: "12px",
+    padding: "14px 18px",
+    fontSize: "15px",
+    color: "#fff",
+    outline: "none",
+    boxSizing: "border-box",
+    transition: "border-color 0.2s",
+  };
+
   return (
-    <div
-      style={{
-        maxWidth: "900px",
-        margin: "0 auto",
-        padding: "48px 20px 80px",
-        color: "#8aa4c0",
-        fontSize: "15px",
-        lineHeight: 1.7,
-      }}
-    >
-      <h1
-        style={{
-          color: "#fff",
-          fontWeight: 800,
-          fontSize: "36px",
-          marginBottom: "12px",
-        }}
-      >
-        Support
+    <div style={{ maxWidth: "900px", margin: "0 auto", padding: "32px 0" }}>
+      <h1 style={{ fontSize: "36px", fontWeight: 900, color: "#fff", marginBottom: "12px", fontFamily: "var(--font-barlow-condensed)" }}>
+        {l("Support", "Support")}
       </h1>
-      <p style={{ marginBottom: "40px", color: "#4a6a8a" }}>
-        Wir sind für dich da. Finde schnelle Antworten oder kontaktiere unser Team direkt.
+      <p style={{ fontSize: "15px", color: "#6b8aaa", marginBottom: "40px" }}>
+        {l("Wir sind für dich da. Finde schnelle Antworten oder kontaktiere unser Team direkt.", "We're here for you. Find quick answers or contact our team directly.")}
       </p>
 
-      {/* FAQ Verweis */}
-      <section style={{ marginBottom: "36px", paddingBottom: "36px", borderBottom: "1px solid #1e3a5f" }}>
-        <h2 style={{ color: "#fff", fontWeight: 700, fontSize: "20px", marginBottom: "14px" }}>
-          Häufige Fragen
-        </h2>
-        <p style={{ marginBottom: "16px" }}>
-          Viele Fragen lassen sich schnell über unsere FAQ-Seite beantworten. Dort findest du
-          Informationen zu Einzahlungen, Auszahlungen, Spielregeln, Kontosicherheit und mehr.
-        </p>
-        <Link
-          href="/faq"
-          style={{
-            display: "inline-block",
-            background: "#00c8ff",
-            color: "#0e1e35",
-            fontWeight: 700,
-            fontSize: "15px",
-            padding: "12px 28px",
-            borderRadius: "8px",
-            textDecoration: "none",
-          }}
-        >
-          Zu den FAQ
+      {/* FAQ Link */}
+      <div style={{
+        background: "rgba(0,200,255,0.05)",
+        border: "1px solid rgba(0,200,255,0.12)",
+        borderRadius: "14px",
+        padding: "20px 24px",
+        marginBottom: "40px",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        flexWrap: "wrap",
+        gap: "16px",
+      }}>
+        <div>
+          <p style={{ fontSize: "15px", color: "#fff", fontWeight: 600, marginBottom: "4px" }}>
+            {l("Häufige Fragen", "Frequently Asked Questions")}
+          </p>
+          <p style={{ fontSize: "13px", color: "#6b8aaa" }}>
+            {l("Viele Fragen lassen sich schnell über unsere FAQ-Seite beantworten.", "Many questions can be answered quickly on our FAQ page.")}
+          </p>
+        </div>
+        <Link href="/faq" style={{
+          padding: "10px 24px",
+          background: "#00c8ff",
+          color: "#000",
+          borderRadius: "10px",
+          fontSize: "14px",
+          fontWeight: 700,
+          textDecoration: "none",
+          flexShrink: 0,
+        }}>
+          {l("Zu den FAQ", "Go to FAQ")}
         </Link>
-      </section>
+      </div>
 
-      {/* Kontaktmöglichkeiten */}
-      <section style={{ marginBottom: "36px", paddingBottom: "36px", borderBottom: "1px solid #1e3a5f" }}>
-        <h2 style={{ color: "#fff", fontWeight: 700, fontSize: "20px", marginBottom: "20px" }}>
-          Kontaktmöglichkeiten
+      {/* Contact Form */}
+      <div style={{
+        background: "#0a1628",
+        border: "1px solid #1e3a5f",
+        borderRadius: "16px",
+        padding: "36px",
+        marginBottom: "40px",
+      }}>
+        <h2 style={{ fontSize: "20px", fontWeight: 700, color: "#fff", marginBottom: "24px" }}>
+          {l("Kontaktformular", "Contact Form")}
         </h2>
 
-        <div style={{ display: "grid", gap: "16px" }}>
-          {/* E-Mail */}
-          <div
-            style={{
-              background: "#162a45",
-              border: "1px solid #1e3a5f",
-              borderRadius: "10px",
-              padding: "24px",
-            }}
-          >
-            <h3 style={{ color: "#fff", fontWeight: 700, fontSize: "17px", marginBottom: "8px" }}>
-              E-Mail-Support
+        {success ? (
+          <div style={{ textAlign: "center", padding: "32px 0" }}>
+            <div style={{ width: "56px", height: "56px", borderRadius: "50%", background: "rgba(34,197,94,0.15)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
+              <svg width="28" height="28" fill="none" stroke="#22c55e" viewBox="0 0 24 24" strokeWidth="2.5">
+                <path d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h3 style={{ fontSize: "20px", fontWeight: 800, color: "#fff", marginBottom: "8px" }}>
+              {l("Nachricht gesendet!", "Message sent!")}
             </h3>
-            <p style={{ marginBottom: "8px" }}>
-              Schreibe uns eine E-Mail und wir melden uns so schnell wie möglich bei dir.
+            <p style={{ fontSize: "14px", color: "#6b8aaa", marginBottom: "24px", lineHeight: 1.6 }}>
+              {l("Vielen Dank für deine Nachricht. Wir haben dir eine Bestätigung per E-Mail gesendet. Unser Team meldet sich innerhalb von 24 Stunden bei dir.", "Thank you for your message. We've sent you a confirmation email. Our team will get back to you within 24 hours.")}
             </p>
-            <p style={{ marginBottom: "4px" }}>
-              <a href="mailto:support@skillomat.de" style={{ color: "#00c8ff", textDecoration: "none" }}>
-                support@skillomat.de
-              </a>
-            </p>
-            <p style={{ color: "#4a6a8a", fontSize: "13px" }}>
-              Antwortzeit: in der Regel innerhalb von 24 Stunden
-            </p>
+            <button
+              onClick={() => setSuccess(false)}
+              style={{
+                padding: "12px 32px",
+                background: "#1e3a5f",
+                color: "#fff",
+                border: "none",
+                borderRadius: "10px",
+                fontSize: "14px",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              {l("Weitere Nachricht senden", "Send another message")}
+            </button>
           </div>
+        ) : (
+          <form onSubmit={handleSubmit}>
+            {error && (
+              <div style={{
+                background: "rgba(239,68,68,0.1)",
+                border: "1px solid rgba(239,68,68,0.2)",
+                borderRadius: "10px",
+                padding: "12px 16px",
+                marginBottom: "20px",
+                fontSize: "13px",
+                color: "#ef4444",
+              }}>
+                {error}
+              </div>
+            )}
 
-          {/* Dringende Anliegen */}
-          <div
-            style={{
-              background: "#162a45",
-              border: "1px solid #1e3a5f",
-              borderRadius: "10px",
-              padding: "24px",
-            }}
-          >
-            <h3 style={{ color: "#fff", fontWeight: 700, fontSize: "17px", marginBottom: "8px" }}>
-              Dringende Anliegen
-            </h3>
-            <p style={{ marginBottom: "8px" }}>
-              Bei kontobezogenen Sicherheitsproblemen (z. B. unbefugter Zugriff, Betrugsverdacht)
-              erreichst du unser Sicherheitsteam unter:
-            </p>
-            <p style={{ marginBottom: "4px" }}>
-              <a href="mailto:security@skillomat.de" style={{ color: "#00c8ff", textDecoration: "none" }}>
-                security@skillomat.de
-              </a>
-            </p>
-            <p style={{ color: "#4a6a8a", fontSize: "13px" }}>
-              Antwortzeit: in der Regel innerhalb von 4 Stunden
-            </p>
-          </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "16px" }}>
+              <div>
+                <label style={{ display: "block", fontSize: "12px", color: "#6b8aaa", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px", fontWeight: 600 }}>
+                  {l("Name", "Name")}
+                </label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  placeholder={l("Dein Name", "Your name")}
+                  style={inputStyle}
+                  onFocus={(e) => e.currentTarget.style.borderColor = "#00c8ff"}
+                  onBlur={(e) => e.currentTarget.style.borderColor = "#1e3a5f"}
+                />
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "12px", color: "#6b8aaa", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px", fontWeight: 600 }}>
+                  {l("E-Mail", "Email")}
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  placeholder={l("name@beispiel.de", "name@example.com")}
+                  style={inputStyle}
+                  onFocus={(e) => e.currentTarget.style.borderColor = "#00c8ff"}
+                  onBlur={(e) => e.currentTarget.style.borderColor = "#1e3a5f"}
+                />
+              </div>
+            </div>
 
-          {/* Verifizierung */}
-          <div
-            style={{
-              background: "#162a45",
-              border: "1px solid #1e3a5f",
-              borderRadius: "10px",
-              padding: "24px",
-            }}
-          >
-            <h3 style={{ color: "#fff", fontWeight: 700, fontSize: "17px", marginBottom: "8px" }}>
-              Verifizierung (KYC)
-            </h3>
-            <p style={{ marginBottom: "8px" }}>
-              Fragen zur Identitätsverifizierung oder zum Upload deiner Dokumente? Unser
-              Verifizierungsteam hilft dir weiter.
-            </p>
-            <p style={{ marginBottom: "4px" }}>
-              <a href="mailto:verify@skillomat.de" style={{ color: "#00c8ff", textDecoration: "none" }}>
-                verify@skillomat.de
-              </a>
-            </p>
-            <p style={{ color: "#4a6a8a", fontSize: "13px" }}>
-              Bearbeitungszeit: 1-3 Werktage
-            </p>
-          </div>
+            <div style={{ marginBottom: "16px" }}>
+              <label style={{ display: "block", fontSize: "12px", color: "#6b8aaa", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px", fontWeight: 600 }}>
+                {l("Betreff", "Subject")}
+              </label>
+              <select
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                required
+                style={{ ...inputStyle, appearance: "none", backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b8aaa' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`, backgroundRepeat: "no-repeat", backgroundPosition: "right 16px center" }}
+              >
+                <option value="">{l("Betreff wählen...", "Select subject...")}</option>
+                <option value={l("Allgemeine Frage", "General Question")}>{l("Allgemeine Frage", "General Question")}</option>
+                <option value={l("Einzahlung / Auszahlung", "Deposit / Withdrawal")}>{l("Einzahlung / Auszahlung", "Deposit / Withdrawal")}</option>
+                <option value={l("Technisches Problem", "Technical Issue")}>{l("Technisches Problem", "Technical Issue")}</option>
+                <option value={l("Konto & Sicherheit", "Account & Security")}>{l("Konto & Sicherheit", "Account & Security")}</option>
+                <option value={l("Spielbezogenes Problem", "Game-related Issue")}>{l("Spielbezogenes Problem", "Game-related Issue")}</option>
+                <option value={l("Verifizierung (KYC)", "Verification (KYC)")}>{l("Verifizierung (KYC)", "Verification (KYC)")}</option>
+                <option value={l("Sonstiges", "Other")}>{l("Sonstiges", "Other")}</option>
+              </select>
+            </div>
+
+            <div style={{ marginBottom: "24px" }}>
+              <label style={{ display: "block", fontSize: "12px", color: "#6b8aaa", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px", fontWeight: 600 }}>
+                {l("Nachricht", "Message")}
+              </label>
+              <textarea
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                required
+                rows={6}
+                placeholder={l("Beschreibe dein Anliegen so detailliert wie möglich...", "Describe your issue in as much detail as possible...")}
+                style={{ ...inputStyle, resize: "vertical", minHeight: "140px", fontFamily: "inherit" }}
+                onFocus={(e) => e.currentTarget.style.borderColor = "#00c8ff"}
+                onBlur={(e) => e.currentTarget.style.borderColor = "#1e3a5f"}
+              />
+              <p style={{ fontSize: "11px", color: "#4a5a6a", marginTop: "6px", textAlign: "right" }}>
+                {message.length}/5000
+              </p>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading || !name || !email || !subject || message.length < 10}
+              style={{
+                width: "100%",
+                padding: "16px",
+                borderRadius: "12px",
+                fontSize: "15px",
+                fontWeight: 700,
+                background: loading ? "#1e3a5f" : "#00c8ff",
+                color: loading ? "#6b8aaa" : "#000",
+                border: "none",
+                cursor: loading ? "wait" : "pointer",
+                transition: "all 0.2s",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "8px",
+              }}
+            >
+              {loading ? (
+                <>
+                  <div style={{ width: "16px", height: "16px", border: "2px solid #4a5a6a", borderTopColor: "#8aa4c0", borderRadius: "50%", animation: "spin 0.6s linear infinite" }} />
+                  {l("Wird gesendet...", "Sending...")}
+                  <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
+                </>
+              ) : (
+                l("Nachricht senden", "Send Message")
+              )}
+            </button>
+          </form>
+        )}
+      </div>
+
+      {/* Response time info */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "16px" }}>
+        <div style={{ background: "#0a1628", border: "1px solid #1e3a5f", borderRadius: "12px", padding: "20px", textAlign: "center" }}>
+          <p style={{ fontSize: "24px", fontWeight: 900, color: "#00c8ff", fontFamily: "var(--font-barlow-condensed)", marginBottom: "4px" }}>24h</p>
+          <p style={{ fontSize: "12px", color: "#6b8aaa" }}>{l("Durchschn. Antwortzeit", "Avg. response time")}</p>
         </div>
-      </section>
-
-      {/* Was wir brauchen */}
-      <section style={{ marginBottom: "36px", paddingBottom: "36px", borderBottom: "1px solid #1e3a5f" }}>
-        <h2 style={{ color: "#fff", fontWeight: 700, fontSize: "20px", marginBottom: "14px" }}>
-          So können wir dir am schnellsten helfen
-        </h2>
-        <p style={{ marginBottom: "12px" }}>
-          Damit wir dein Anliegen schnell bearbeiten können, bitten wir dich, folgende
-          Informationen in deiner Nachricht anzugeben:
-        </p>
-        <ul style={{ paddingLeft: "24px" }}>
-          <li style={{ marginBottom: "6px" }}>
-            Dein <strong style={{ color: "#b0c8e0" }}>Benutzername</strong> auf Skillomat
-          </li>
-          <li style={{ marginBottom: "6px" }}>
-            Die <strong style={{ color: "#b0c8e0" }}>E-Mail-Adresse</strong>, mit der du
-            registriert bist
-          </li>
-          <li style={{ marginBottom: "6px" }}>
-            Eine <strong style={{ color: "#b0c8e0" }}>genaue Beschreibung</strong> deines
-            Anliegens
-          </li>
-          <li style={{ marginBottom: "6px" }}>
-            Falls zutreffend:{" "}
-            <strong style={{ color: "#b0c8e0" }}>Screenshots</strong> oder die{" "}
-            <strong style={{ color: "#b0c8e0" }}>Spiel-ID</strong> des betroffenen Spiels
-          </li>
-        </ul>
-      </section>
-
-      {/* Erreichbarkeit */}
-      <section style={{ marginBottom: "36px" }}>
-        <h2 style={{ color: "#fff", fontWeight: 700, fontSize: "20px", marginBottom: "14px" }}>
-          Erreichbarkeit
-        </h2>
-        <div
-          style={{
-            background: "#162a45",
-            border: "1px solid #1e3a5f",
-            borderRadius: "10px",
-            padding: "24px",
-          }}
-        >
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "auto 1fr",
-              gap: "8px 20px",
-              alignItems: "start",
-            }}
-          >
-            <p style={{ color: "#b0c8e0", fontWeight: 600 }}>Montag - Freitag:</p>
-            <p>09:00 - 22:00 Uhr (MEZ)</p>
-            <p style={{ color: "#b0c8e0", fontWeight: 600 }}>Samstag - Sonntag:</p>
-            <p>10:00 - 18:00 Uhr (MEZ)</p>
-            <p style={{ color: "#b0c8e0", fontWeight: 600 }}>Feiertage:</p>
-            <p>Eingeschränkter Support, E-Mails werden am nächsten Werktag bearbeitet</p>
-          </div>
+        <div style={{ background: "#0a1628", border: "1px solid #1e3a5f", borderRadius: "12px", padding: "20px", textAlign: "center" }}>
+          <p style={{ fontSize: "24px", fontWeight: 900, color: "#00c8ff", fontFamily: "var(--font-barlow-condensed)", marginBottom: "4px" }}>info@skillomat.com</p>
+          <p style={{ fontSize: "12px", color: "#6b8aaa" }}>{l("E-Mail Support", "Email Support")}</p>
         </div>
-      </section>
+        <div style={{ background: "#0a1628", border: "1px solid #1e3a5f", borderRadius: "12px", padding: "20px", textAlign: "center" }}>
+          <p style={{ fontSize: "24px", fontWeight: 900, color: "#00c8ff", fontFamily: "var(--font-barlow-condensed)", marginBottom: "4px" }}>Mo-Fr</p>
+          <p style={{ fontSize: "12px", color: "#6b8aaa" }}>09:00 - 22:00 MEZ</p>
+        </div>
+      </div>
     </div>
   );
 }

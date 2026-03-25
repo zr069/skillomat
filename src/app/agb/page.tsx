@@ -21,7 +21,7 @@ export default function AGBPage() {
         Allgemeine Geschäftsbedingungen
       </h1>
       <p style={{ marginBottom: "40px", color: "#4a6a8a" }}>
-        Stand: 01. März 2026 - Skillomat GmbH
+        Stand: 01. März 2026 - Devory IT GmbH
       </p>
 
       {/* §1 */}
@@ -31,14 +31,14 @@ export default function AGBPage() {
         </h2>
         <p style={{ marginBottom: "12px" }}>
           Diese Allgemeinen Geschäftsbedingungen (AGB) gelten für die Nutzung der Plattform
-          "Skillomat" (im Folgenden "Plattform"), betrieben von der Skillomat GmbH mit Sitz in
-          Berlin. Die Plattform ermöglicht registrierten Nutzern die Teilnahme an
+          "Skillomat" (im Folgenden "Plattform"), betrieben von der Devory IT GmbH mit Sitz in
+          Frankfurter Straße 84, 65779 Kelkheim (Taunus), Germany. Die Plattform ermöglicht registrierten Nutzern die Teilnahme an
           Geschicklichkeitsspielen im Wettbewerbsformat gegen andere Nutzer.
         </p>
         <p style={{ marginBottom: "12px" }}>
           Mit der Registrierung und Nutzung der Plattform akzeptiert der Nutzer diese AGB in
           ihrer jeweils gültigen Fassung. Abweichende Bedingungen des Nutzers werden nicht
-          anerkannt, es sei denn, die Skillomat GmbH stimmt ihrer Geltung ausdrücklich
+          anerkannt, es sei denn, die Devory IT GmbH stimmt ihrer Geltung ausdrücklich
           schriftlich zu.
         </p>
         <p>
@@ -61,10 +61,10 @@ export default function AGBPage() {
         <p style={{ marginBottom: "12px" }}>
           Der Nutzer ist verpflichtet, seine Zugangsdaten vertraulich zu behandeln und vor dem
           Zugriff Dritter zu schützen. Bei Verdacht auf unbefugte Nutzung des Kontos ist die
-          Skillomat GmbH unverzüglich zu informieren.
+          Devory IT GmbH unverzüglich zu informieren.
         </p>
         <p>
-          Die Skillomat GmbH behält sich das Recht vor, eine Identitätsverifizierung (KYC) zu
+          Die Devory IT GmbH behält sich das Recht vor, eine Identitätsverifizierung (KYC) zu
           verlangen, bevor Auszahlungen vorgenommen werden. Dies kann die Vorlage eines gültigen
           Ausweisdokuments sowie eines Adressnachweises umfassen.
         </p>
@@ -84,7 +84,7 @@ export default function AGBPage() {
         <p style={{ marginBottom: "12px" }}>
           Jede Form von Betrug, Manipulation, Absprache mit dem Gegner (Collusion) oder der
           Einsatz unerlaubter Hilfsmittel (z. B. Bots, Skripte, automatisierte Tools) ist strengstens
-          untersagt. Bei Verstößen behält sich die Skillomat GmbH vor, Gewinne einzubehalten,
+          untersagt. Bei Verstößen behält sich die Devory IT GmbH vor, Gewinne einzubehalten,
           Konten zu sperren und rechtliche Schritte einzuleiten.
         </p>
         <p>
@@ -104,7 +104,7 @@ export default function AGBPage() {
           wird der Einsatz vom Guthaben des Nutzers abgebucht.
         </p>
         <p style={{ marginBottom: "12px" }}>
-          Die Skillomat GmbH erhebt eine Servicegebühr (Rake) auf jeden Einsatz. Die Höhe der
+          Die Devory IT GmbH erhebt eine Servicegebühr (Rake) auf jeden Einsatz. Die Höhe der
           Gebühr wird transparent vor Spielbeginn ausgewiesen und beträgt in der Regel zwischen
           5 % und 15 % des Gesamteinsatzes.
         </p>
@@ -133,7 +133,7 @@ export default function AGBPage() {
         </p>
         <p>
           Auszahlungen erfolgen auf das vom Nutzer hinterlegte Bankkonto oder über die
-          ursprünglich verwendete Einzahlungsmethode. Die Skillomat GmbH übernimmt keine
+          ursprünglich verwendete Einzahlungsmethode. Die Devory IT GmbH übernimmt keine
           Haftung für Verzögerungen, die durch Drittanbieter (z. B. Banken, Zahlungsdienstleister)
           verursacht werden.
         </p>
@@ -145,17 +145,17 @@ export default function AGBPage() {
           § 6 Haftung
         </h2>
         <p style={{ marginBottom: "12px" }}>
-          Die Skillomat GmbH haftet unbeschränkt für Schäden aus der Verletzung des Lebens, des
+          Die Devory IT GmbH haftet unbeschränkt für Schäden aus der Verletzung des Lebens, des
           Körpers oder der Gesundheit sowie für Schäden, die auf einer vorsätzlichen oder grob
           fahrlässigen Pflichtverletzung beruhen.
         </p>
         <p style={{ marginBottom: "12px" }}>
-          Im Übrigen ist die Haftung der Skillomat GmbH auf den typischerweise vorhersehbaren
+          Im Übrigen ist die Haftung der Devory IT GmbH auf den typischerweise vorhersehbaren
           Schaden beschränkt. Die Haftung für entgangenen Gewinn, mittelbare Schäden und
           Folgeschäden ist ausgeschlossen, soweit gesetzlich zulässig.
         </p>
         <p>
-          Die Skillomat GmbH übernimmt keine Garantie für die ununterbrochene Verfügbarkeit der
+          Die Devory IT GmbH übernimmt keine Garantie für die ununterbrochene Verfügbarkeit der
           Plattform. Kurzfristige Wartungsarbeiten und technische Störungen begründen keinen
           Anspruch auf Schadensersatz, sofern die Plattform zumutbare Maßnahmen zur
           Minimierung von Ausfallzeiten ergreift.
@@ -181,7 +181,7 @@ export default function AGBPage() {
           keine offenen Streitigkeiten bestehen.
         </p>
         <p style={{ marginBottom: "12px" }}>
-          Die Skillomat GmbH behält sich das Recht vor, Nutzerkonten bei Verstoß gegen diese AGB
+          Die Devory IT GmbH behält sich das Recht vor, Nutzerkonten bei Verstoß gegen diese AGB
           sofort und ohne Vorankündigung zu sperren oder zu löschen. In solchen Fällen können
           Guthaben eingefroren und Gewinne einbehalten werden.
         </p>

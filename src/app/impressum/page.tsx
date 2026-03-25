@@ -26,10 +26,10 @@ export default function ImpressumPage() {
         <h2 style={{ color: "#fff", fontWeight: 700, fontSize: "20px", marginBottom: "14px" }}>
           Angaben gemäß § 5 TMG
         </h2>
-        <p style={{ marginBottom: "4px", color: "#b0c8e0", fontWeight: 600 }}>Skillomat GmbH</p>
-        <p style={{ marginBottom: "4px" }}>Musterstraße 42</p>
-        <p style={{ marginBottom: "4px" }}>10115 Berlin</p>
-        <p>Deutschland</p>
+        <p style={{ marginBottom: "4px", color: "#b0c8e0", fontWeight: 600 }}>Devory IT GmbH</p>
+        <p style={{ marginBottom: "4px" }}>Frankfurter Straße 84</p>
+        <p style={{ marginBottom: "4px" }}>65779 Kelkheim (Taunus)</p>
+        <p>Germany</p>
       </section>
 
       {/* Vertreten durch */}
@@ -91,9 +91,9 @@ export default function ImpressumPage() {
           Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV
         </h2>
         <p style={{ marginBottom: "4px" }}>Max Mustermann</p>
-        <p style={{ marginBottom: "4px" }}>Skillomat GmbH</p>
-        <p style={{ marginBottom: "4px" }}>Musterstraße 42</p>
-        <p>10115 Berlin</p>
+        <p style={{ marginBottom: "4px" }}>Devory IT GmbH</p>
+        <p style={{ marginBottom: "4px" }}>Frankfurter Straße 84</p>
+        <p>65779 Kelkheim (Taunus), Germany</p>
       </section>
 
       {/* Streitschlichtung */}

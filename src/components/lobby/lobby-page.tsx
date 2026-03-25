@@ -225,7 +225,7 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
           </div>
 
           {/* Search */}
-          <div className="hidden md:block relative">
+          <div className="hidden md:block relative" style={{ marginBottom: "8px", marginTop: "8px" }}>
             <svg
               className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#555]"
               fill="none"
@@ -281,7 +281,7 @@ function LobbyPageContent({ defaultCategory }: LobbyPageProps) {
       </section>
 
       {/* Content Section */}
-      <div className="pt-4 pb-4 md:pt-8 md:pb-8">
+      <div className="pt-4 pb-4 md:pt-8 md:pb-8" style={{ marginTop: "16px" }}>
         <div className="max-w-[1400px] mx-auto">
         {/* Section Header */}
         <div className="section-header mb-6">
@@ -342,8 +342,12 @@ function LobbyPageSkeleton() {
 function StartPlayingButton({ label }: { label: string }) {
   const { user } = useAuth();
   const { openModal } = useAuthModal();
+  const scrollToGames = () => {
+    const el = document.getElementById("games-section");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   if (user) {
-    return <a href="#games" className="btn-cta inline-flex text-xs md:text-sm">{label}</a>;
+    return <button onClick={scrollToGames} className="btn-cta inline-flex text-xs md:text-sm">{label}</button>;
   }
   return (
     <button onClick={() => openModal("register")} className="btn-cta inline-flex text-xs md:text-sm">

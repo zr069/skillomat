@@ -145,7 +145,7 @@ export default function ChatPage() {
 
   return (
     <RequireAuth>
-    <div className="h-[calc(100vh-56px)] flex">
+    <div className="flex" style={{ height: "calc(100vh - 80px)", overflow: "hidden" }}>
       {/* Left Sidebar - Channels & Users */}
       <aside className="w-[280px] bg-[#091520] border-r border-[#1a2f4a] flex-shrink-0 flex flex-col">
         {/* Channels */}

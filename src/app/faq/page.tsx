@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function FAQPage() {
   const faqs = [
     {
@@ -132,8 +134,8 @@ export default function FAQPage() {
         <p style={{ marginBottom: "20px" }}>
           Unser Support-Team hilft dir gerne weiter.
         </p>
-        <a
-          href="mailto:support@skillomat.com"
+        <Link
+          href="/support"
           style={{
             display: "inline-block",
             background: "#00c8ff",
@@ -146,7 +148,7 @@ export default function FAQPage() {
           }}
         >
           Support kontaktieren
-        </a>
+        </Link>
       </div>
     </div>
   );
