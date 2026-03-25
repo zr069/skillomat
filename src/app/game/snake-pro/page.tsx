@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import dynamic from "next/dynamic";
 import { GameLayout } from "@/components/games/game-layout";
+
+const Joystick = dynamic(() => import("rc-joystick"), { ssr: false });
 
 const GRID_SIZE = 20;
 const CELL_SIZE = 20;
@@ -17,7 +20,6 @@ const BET_OPTIONS = [1, 2, 5, 10, 25];
 
 export default function SnakeProGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const joystickRef = useRef<HTMLDivElement>(null);
   const [gameState, setGameState] = useState<GameState>("ready");
   const [selectedBet, setSelectedBet] = useState(5);
   const [playerScore, setPlayerScore] = useState(0);
@@ -377,50 +379,16 @@ export default function SnakeProGame() {
   }, [gameState]);
 
   // Mobile joystick handler
-  const handleDpad = useCallback((dir: Direction) => {
+  const handleJoystickChange = useCallback((data: { direction: string; angle: number | undefined; distance: number }) => {
+    if (gameState !== "playing") return;
     const currentDir = playerDirRef.current;
-    if (dir === "UP" && currentDir !== "DOWN") playerDirRef.current = "UP";
-    if (dir === "DOWN" && currentDir !== "UP") playerDirRef.current = "DOWN";
-    if (dir === "LEFT" && currentDir !== "RIGHT") playerDirRef.current = "LEFT";
-    if (dir === "RIGHT" && currentDir !== "LEFT") playerDirRef.current = "RIGHT";
-  }, []);
+    const d = data.direction;
+    if ((d === "Top" || d === "RightTop" || d === "TopLeft") && currentDir !== "DOWN") playerDirRef.current = "UP";
+    if ((d === "Bottom" || d === "LeftBottom" || d === "BottomRight") && currentDir !== "UP") playerDirRef.current = "DOWN";
+    if ((d === "Left" || d === "TopLeft" || d === "LeftBottom") && currentDir !== "RIGHT") playerDirRef.current = "LEFT";
+    if ((d === "Right" || d === "RightTop" || d === "BottomRight") && currentDir !== "LEFT") playerDirRef.current = "RIGHT";
+  }, [gameState]);
 
-  // Native touch events for joystick (React synthetic events don't work reliably)
-  useEffect(() => {
-    const el = joystickRef.current;
-    if (!el) return;
-
-    const getDirection = (touch: Touch): Direction | null => {
-      const rect = el.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = touch.clientX - cx;
-      const dy = touch.clientY - cy;
-      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return null;
-      return Math.abs(dx) > Math.abs(dy)
-        ? (dx > 0 ? "RIGHT" : "LEFT")
-        : (dy > 0 ? "DOWN" : "UP");
-    };
-
-    const onStart = (e: TouchEvent) => {
-      e.preventDefault();
-      const dir = getDirection(e.touches[0]);
-      if (dir) handleDpad(dir);
-    };
-
-    const onMove = (e: TouchEvent) => {
-      e.preventDefault();
-      const dir = getDirection(e.touches[0]);
-      if (dir) handleDpad(dir);
-    };
-
-    el.addEventListener("touchstart", onStart, { passive: false });
-    el.addEventListener("touchmove", onMove, { passive: false });
-    return () => {
-      el.removeEventListener("touchstart", onStart);
-      el.removeEventListener("touchmove", onMove);
-    };
-  }, [handleDpad]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -564,30 +532,16 @@ export default function SnakeProGame() {
                 <p className="hidden md:block text-center text-[#555] text-xs mt-4">
                   WASD oder Pfeiltasten zum Steuern
                 </p>
-                <div className="md:hidden flex justify-center mt-6 select-none" style={{ touchAction: "none" }}>
-                  <div
-                    ref={joystickRef}
-                    style={{
-                      width: "180px",
-                      height: "180px",
-                      borderRadius: "50%",
-                      background: "rgba(30,58,95,0.5)",
-                      border: "2px solid #1e3a5f",
-                      position: "relative",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      touchAction: "none",
-                    }}
-                  >
-                    {/* Direction indicators */}
-                    <svg width="20" height="20" fill="none" stroke="#6b8aaa" viewBox="0 0 24 24" strokeWidth="2" style={{ position: "absolute", top: "12px", left: "50%", transform: "translateX(-50%)" }}><path d="M5 15l7-7 7 7"/></svg>
-                    <svg width="20" height="20" fill="none" stroke="#6b8aaa" viewBox="0 0 24 24" strokeWidth="2" style={{ position: "absolute", bottom: "12px", left: "50%", transform: "translateX(-50%)" }}><path d="M19 9l-7 7-7-7"/></svg>
-                    <svg width="20" height="20" fill="none" stroke="#6b8aaa" viewBox="0 0 24 24" strokeWidth="2" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)" }}><path d="M15 19l-7-7 7-7"/></svg>
-                    <svg width="20" height="20" fill="none" stroke="#6b8aaa" viewBox="0 0 24 24" strokeWidth="2" style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)" }}><path d="M9 5l7 7-7 7"/></svg>
-                    {/* Center dot */}
-                    <div style={{ width: "48px", height: "48px", borderRadius: "50%", background: "#1e3a5f", border: "2px solid #2a4a6a" }} />
-                  </div>
+                <div className="md:hidden flex justify-center mt-6 select-none">
+                  <Joystick
+                    baseRadius={70}
+                    controllerRadius={28}
+                    onChange={handleJoystickChange}
+                    throttle={60}
+                    insideMode
+                    className="snake-joystick-base"
+                    controllerClassName="snake-joystick-controller"
+                  />
                 </div>
               </>
             )}
