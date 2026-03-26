@@ -6,7 +6,7 @@ import { useLang } from "@/context/language-context";
 import { useAuth } from "@/context/auth-context";
 import { useAuthModal } from "@/context/auth-modal-context";
 import { t } from "@/lib/translations";
-import { GAMES } from "@/lib/games";
+import { GAMES, ALL_GAMES_LIST } from "@/lib/games";
 import { GameIllustration } from "@/components/games/game-illustrations";
 
 interface GameLayoutProps {
@@ -32,7 +32,7 @@ export function GameLayout({
 
   const l = (de: string, en: string) => lang === "de" ? de : en;
 
-  const game = GAMES.find((g) => g.id === gameId);
+  const game = ALL_GAMES_LIST.find((g) => g.id === gameId);
   const suggestions = GAMES.filter((g) => g.id !== gameId).slice(0, 8);
 
   const handleModeSwitch = (newMode: "demo" | "real") => {

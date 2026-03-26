@@ -1,5 +1,8 @@
-// Game definitions - 16 games
-export const GAMES = [
+// Active game IDs - uncomment games as they go live
+const ACTIVE_GAME_IDS = ["type-duel"];
+
+// All game definitions - 16 games (kept for reference, only ACTIVE_GAME_IDS are shown)
+const ALL_GAMES = [
   {
     id: "snake-pro",
     name: "Snake Pro",
@@ -194,7 +197,13 @@ export const GAMES = [
   },
 ] as const;
 
-export type GameId = (typeof GAMES)[number]["id"];
+// Only show active games in the UI
+export const GAMES = ALL_GAMES.filter(g => ACTIVE_GAME_IDS.includes(g.id));
+
+// Full list for internal use (game pages, illustrations, etc.)
+export const ALL_GAMES_LIST = ALL_GAMES;
+
+export type GameId = (typeof ALL_GAMES)[number]["id"];
 export type GameBadge = "hot" | "top" | "new" | "exclusive" | null;
 export type GameCategory = "arcade" | "aim" | "speed" | "puzzle";
-export type Game = (typeof GAMES)[number];
+export type Game = (typeof ALL_GAMES)[number];

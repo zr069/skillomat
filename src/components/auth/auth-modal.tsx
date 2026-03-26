@@ -447,22 +447,24 @@ export function AuthModal() {
 
           {/* Close Button */}
           <button
-            onClick={closeModal}
+            onClick={(e) => { e.stopPropagation(); closeModal(); }}
             style={{
               position: "absolute",
-              right: "20px",
-              top: "20px",
-              width: "32px",
-              height: "32px",
+              right: "12px",
+              top: "12px",
+              width: "44px",
+              height: "44px",
               borderRadius: "50%",
-              background: "transparent",
+              background: "rgba(255,255,255,0.06)",
               border: "none",
-              color: "#555",
+              color: "#888",
               fontSize: "20px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               cursor: "pointer",
+              zIndex: 20,
+              touchAction: "manipulation",
             }}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

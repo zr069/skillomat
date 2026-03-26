@@ -37,7 +37,6 @@ const navItemsTurnierBase = [
   { id: "open", icon: "clipboard", labelKey: "openTournamentsNav" as const, href: "/turniere?filter=open" },
   { id: "upcoming", icon: "clock", labelKey: "upcomingTournamentsNav" as const, href: "/turniere?filter=upcoming" },
   { id: "meine", icon: "person", labelKey: "myTournamentsNav" as const, href: "/turniere?filter=mine" },
-  { id: "rangliste", icon: "rangliste", labelKey: "rankingsNav" as const, href: "/turniere?filter=ranking" },
 ];
 
 // Bottom Navigation Items (shared)
