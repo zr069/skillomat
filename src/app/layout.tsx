@@ -9,6 +9,8 @@ import { SidebarProvider } from "@/context/sidebar-context";
 import { LanguageProvider } from "@/context/language-context";
 import { AuthModal } from "@/components/auth/auth-modal";
 import { UsernamePrompt } from "@/components/auth/username-prompt";
+import { ProgressBar } from "@/components/layout/progress-bar";
+import { Suspense } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -50,6 +52,7 @@ export default function RootLayout({
                 <BottomNav />
                 <AuthModal />
                 <UsernamePrompt />
+                <Suspense fallback={null}><ProgressBar /></Suspense>
               </AuthModalProvider>
             </AuthProvider>
           </SidebarProvider>
