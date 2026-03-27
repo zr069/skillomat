@@ -1,5 +1,5 @@
 // Active game IDs - uncomment games as they go live
-const ACTIVE_GAME_IDS = ["type-duel"];
+const ACTIVE_GAME_IDS = ["type-duel", "reaction-time", "color-match", "tic-tac-toe"];
 
 // All game definitions - 16 games (kept for reference, only ACTIVE_GAME_IDS are shown)
 const ALL_GAMES = [
@@ -49,6 +49,18 @@ const ALL_GAMES = [
     minBet: 1,
     maxBet: 50,
     gradient: "linear-gradient(135deg, #4776e6 0%, #8e54e9 100%)",
+    category: "speed",
+  },
+  {
+    id: "reaction-time",
+    name: "Reaction Time",
+    slug: "reaction-time",
+    description: "Teste deine Reaktionszeit! Klicke so schnell wie möglich wenn der Bildschirm grün wird.",
+    badge: "new" as const,
+    onlinePlayers: 89,
+    minBet: 1,
+    maxBet: 50,
+    gradient: "linear-gradient(135deg, #dc2626 0%, #991b1b 100%)",
     category: "speed",
   },
   {
@@ -193,6 +205,30 @@ const ALL_GAMES = [
     minBet: 1,
     maxBet: 60,
     gradient: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)",
+    category: "puzzle",
+  },
+  {
+    id: "color-match",
+    name: "Color Match",
+    slug: "color-match",
+    description: "Welche Farbe siehst du? Tippe die Farbe des Textes, nicht das Wort! Stroop-Test auf Speed.",
+    badge: "hot" as const,
+    onlinePlayers: 156,
+    minBet: 1,
+    maxBet: 50,
+    gradient: "linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)",
+    category: "speed",
+  },
+  {
+    id: "tic-tac-toe",
+    name: "Tic Tac Toe",
+    slug: "tic-tac-toe",
+    description: "Klassisches Tic Tac Toe mit 3-Sekunden-Timer pro Zug. Best of 5 Runden!",
+    badge: "hot" as const,
+    onlinePlayers: 203,
+    minBet: 1,
+    maxBet: 50,
+    gradient: "linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)",
     category: "puzzle",
   },
 ] as const;

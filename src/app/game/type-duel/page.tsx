@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { GameLayout } from "@/components/games/game-layout";
+import { SearchingScreen, CountdownScreen, WagerScreen, PvPResultScreen } from "@/components/games/matchmaking-states";
 import { useAuth } from "@/context/auth-context";
 import { useLang } from "@/context/language-context";
 import { submitScore, getLeaderboard } from "@/lib/tournament-api";
@@ -125,10 +126,11 @@ interface TypeDuelContentProps {
   opponentName?: string;
   opponentProgress?: { wordsCompleted: number; wpm: number };
   gameEndData?: { winner: string; your_score: number; opponent_score: number; your_wpm: number; opponent_wpm: number; winnings: string } | null;
+  matchError?: string;
 }
 
 function TypeDuelContent(props: TypeDuelContentProps) {
-  const { mode: gameMode, matchState, matchWords, sendWordCompleted, startSearch, cancelSearch, opponentName, opponentProgress, gameEndData } = props;
+  const { mode: gameMode, matchState, matchWords, sendWordCompleted, startSearch, cancelSearch, opponentName, opponentProgress, gameEndData, matchError } = props;
   const searchParams = useSearchParams();
   const tournamentId = searchParams.get("tournament");
   const { user } = useAuth();
@@ -413,132 +415,16 @@ function TypeDuelContent(props: TypeDuelContentProps) {
     const potentialWin = (pvpWager * 2 * 0.95).toFixed(2);
     const fee = (pvpWager * 2 * 0.05).toFixed(2);
 
-    // Searching state
     if (matchState === "searching") {
-      return (
-        <div style={{ width: "100%", padding: "40px 20px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "380px" }}>
-          <style>{`
-            @keyframes duelPulse { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
-            @keyframes duelRadar { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-          `}</style>
-          {/* Radar animation */}
-          <div style={{ position: "relative", width: "120px", height: "120px", margin: "0 auto 32px" }}>
-            {[0, 1, 2].map((i) => (
-              <div key={i} style={{ position: "absolute", inset: 0, border: "2px solid #00c8ff", borderRadius: "50%", animation: `duelPulse 2s ease-in-out ${i * 0.6}s infinite` }} />
-            ))}
-            <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: "16px", height: "16px", background: "#00c8ff", borderRadius: "50%", boxShadow: "0 0 20px rgba(0,200,255,0.5)" }} />
-            <div style={{ position: "absolute", inset: 0, animation: "duelRadar 2s linear infinite" }}>
-              <div style={{ position: "absolute", top: "50%", left: "50%", width: "50%", height: "2px", background: "linear-gradient(to right, #00c8ff, transparent)", transformOrigin: "left center" }} />
-            </div>
-          </div>
-          <p style={{ fontSize: "20px", color: "#fff", fontWeight: 800, marginBottom: "8px", fontFamily: "var(--font-barlow-condensed)" }}>
-            {lang === "de" ? "Suche nach Gegner..." : "Searching for opponent..."}
-          </p>
-          <p style={{ fontSize: "14px", color: "#6b8aaa", marginBottom: "24px" }}>
-            {lang === "de" ? `Einsatz: ${pvpWager.toFixed(2)}€` : `Wager: ${pvpWager.toFixed(2)}€`}
-          </p>
-          <button
-            onClick={() => { if (cancelSearch) cancelSearch(); }}
-            style={{ padding: "10px 28px", borderRadius: "10px", fontSize: "13px", fontWeight: 600, background: "transparent", border: "1px solid #1e3a5f", color: "#6b8aaa", cursor: "pointer" }}
-          >
-            {lang === "de" ? "Abbrechen" : "Cancel"}
-          </button>
-        </div>
-      );
+      return <SearchingScreen wager={pvpWager} onCancel={() => cancelSearch?.()} />;
     }
 
-    // Countdown state — big animated numbers
     if (matchState === "countdown") {
-      return (
-        <div style={{ width: "100%", padding: "40px 20px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "380px" }}>
-          <style>{`@keyframes countPop { 0% { transform: scale(0.5); opacity: 0; } 50% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }`}</style>
-          <p style={{ fontSize: "14px", color: "#00c8ff", fontWeight: 600, textTransform: "uppercase", letterSpacing: "2px", marginBottom: "8px" }}>
-            {lang === "de" ? "Gegner gefunden" : "Opponent found"}
-          </p>
-          <p style={{ fontSize: "18px", color: "#fff", fontWeight: 700, marginBottom: "24px" }}>
-            vs. <span style={{ color: "#ef4444" }}>{opponentName || "???"}</span>
-          </p>
-          <div style={{ fontSize: "80px", fontWeight: 900, color: "#ef4444", fontFamily: "var(--font-barlow-condensed)", animation: "countPop 0.5s ease-out", textShadow: "0 0 40px rgba(239,68,68,0.4)" }}>
-            {pvpCountdown > 0 ? pvpCountdown : "GO!"}
-          </div>
-          <p style={{ fontSize: "14px", color: "#6b8aaa", marginTop: "16px" }}>
-            {lang === "de" ? "Schreib so schnell du kannst!" : "Type as fast as you can!"}
-          </p>
-        </div>
-      );
+      return <CountdownScreen opponentName={opponentName || ""} />;
     }
 
     // Wager selection (idle state)
-    return (
-      <div style={{ width: "100%", padding: "40px 20px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "380px" }}>
-        <div style={{ maxWidth: "400px", width: "100%" }}>
-          <h2 style={{ fontSize: "24px", fontWeight: 900, color: "#fff", fontFamily: "var(--font-barlow-condensed)", textAlign: "center", marginBottom: "8px" }}>
-            {lang === "de" ? "1 vs. 1 Duell" : "1 vs. 1 Duel"}
-          </h2>
-          <p style={{ fontSize: "13px", color: "#6b8aaa", textAlign: "center", marginBottom: "28px" }}>
-            {lang === "de" ? "Wähle deinen Einsatz und finde einen Gegner." : "Choose your wager and find an opponent."}
-          </p>
-
-          {/* Wager buttons */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px", marginBottom: "24px" }}>
-            {wagerOptions.map((w) => (
-              <button
-                key={w}
-                onClick={() => setPvpWager(w)}
-                style={{
-                  padding: "14px", borderRadius: "12px", fontSize: "16px", fontWeight: 700,
-                  border: pvpWager === w ? "2px solid #00c8ff" : "1px solid #1e3a5f",
-                  background: pvpWager === w ? "rgba(0,200,255,0.1)" : "transparent",
-                  color: pvpWager === w ? "#00c8ff" : "#fff",
-                  cursor: "pointer", transition: "all 0.15s",
-                }}
-              >
-                {w}€
-              </button>
-            ))}
-          </div>
-
-          {/* Info */}
-          <div style={{ background: "#111827", borderRadius: "12px", padding: "16px 20px", marginBottom: "20px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-              <span style={{ fontSize: "13px", color: "#6b8aaa" }}>{lang === "de" ? "Einsatz" : "Wager"}</span>
-              <span style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>{pvpWager.toFixed(2)}€</span>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-              <span style={{ fontSize: "13px", color: "#6b8aaa" }}>{lang === "de" ? "Gebühr (5%)" : "Fee (5%)"}</span>
-              <span style={{ fontSize: "13px", color: "#ef4444" }}>-{fee}€</span>
-            </div>
-            <div style={{ height: "1px", background: "#1e3a5f", margin: "8px 0" }} />
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span style={{ fontSize: "13px", color: "#6b8aaa", fontWeight: 600 }}>{lang === "de" ? "Möglicher Gewinn" : "Potential Win"}</span>
-              <span style={{ fontSize: "18px", fontWeight: 900, color: "#22c55e", fontFamily: "var(--font-barlow-condensed)" }}>{potentialWin}€</span>
-            </div>
-          </div>
-
-          {/* Balance */}
-          {user && (
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", padding: "12px 16px", background: "rgba(0,200,255,0.05)", border: "1px solid rgba(0,200,255,0.1)", borderRadius: "10px" }}>
-              <span style={{ fontSize: "12px", color: "#6b8aaa" }}>{lang === "de" ? "Guthaben" : "Balance"}</span>
-              <span style={{ fontSize: "15px", fontWeight: 700, color: "#00c8ff" }}>{user.balance.toFixed(2)}€</span>
-            </div>
-          )}
-
-          {/* Search button */}
-          <button
-            onClick={() => {
-              if (startSearch) startSearch(pvpWager);
-            }}
-            style={{
-              width: "100%", padding: "16px", borderRadius: "14px", fontSize: "16px", fontWeight: 700,
-              background: "linear-gradient(135deg, #0088ff, #00c8ff)", color: "#fff", border: "none",
-              cursor: "pointer", boxShadow: "0 8px 24px rgba(0,136,255,0.3)", letterSpacing: "0.5px",
-            }}
-          >
-            {lang === "de" ? "GEGNER SUCHEN" : "FIND OPPONENT"}
-          </button>
-        </div>
-      </div>
-    );
+    return <WagerScreen wager={pvpWager} setWager={setPvpWager} onSearch={(w) => startSearch?.(w)} error={matchError} />;
   }
 
   if (gameState === "ready") {
@@ -879,64 +765,13 @@ function TypeDuelContent(props: TypeDuelContentProps) {
 
   // ── PVP ENDED STATE ─────────────────────────────────────────────────────
   if (gameMode === "real" && gameEndData) {
-    const won = gameEndData.winner === "win";
-    const draw = gameEndData.winner === "draw";
-    const winningsFormatted = (parseFloat(gameEndData.winnings || "0") / 100).toFixed(2);
     return (
-      <div style={{ width: "100%", padding: "20px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "380px" }}>
-        {won && <Confetti />}
-        <style>{`@keyframes resultSlide { 0% { transform: translateY(20px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }`}</style>
-        <div style={{ textAlign: "center", maxWidth: "440px", width: "100%", animation: "resultSlide 0.5s ease-out" }}>
-          {/* Result */}
-          <p style={{
-            fontSize: "42px", fontWeight: 900, fontFamily: "var(--font-barlow-condensed)",
-            color: won ? "#22c55e" : draw ? "#6b8aaa" : "#ef4444",
-            marginBottom: "8px",
-            textShadow: won ? "0 0 30px rgba(34,197,94,0.4)" : draw ? "none" : "0 0 30px rgba(239,68,68,0.4)",
-          }}>
-            {won ? (lang === "de" ? "GEWONNEN!" : "YOU WIN!") : draw ? (lang === "de" ? "UNENTSCHIEDEN" : "DRAW") : (lang === "de" ? "VERLOREN" : "YOU LOSE")}
-          </p>
-
-          {/* Winnings */}
-          {won && (
-            <p style={{ fontSize: "28px", fontWeight: 900, color: "#22c55e", fontFamily: "var(--font-barlow-condensed)", marginBottom: "20px" }}>
-              +{winningsFormatted}€
-            </p>
-          )}
-
-          {/* VS Card */}
-          <div style={{ background: "#111827", border: "1px solid #1e3a5f", borderRadius: "14px", padding: "20px", marginBottom: "24px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div style={{ textAlign: "center", flex: 1 }}>
-                <p style={{ fontSize: "12px", color: "#6b8aaa", marginBottom: "4px" }}>{lang === "de" ? "Du" : "You"}</p>
-                <p style={{ fontSize: "32px", fontWeight: 900, color: "#00c8ff", fontFamily: "var(--font-barlow-condensed)" }}>{Math.round(gameEndData.your_wpm)}</p>
-                <p style={{ fontSize: "11px", color: "#4a5a6a" }}>WPM</p>
-                <p style={{ fontSize: "14px", fontWeight: 700, color: "#fff", marginTop: "4px" }}>{gameEndData.your_score} {lang === "de" ? "Wörter" : "words"}</p>
-              </div>
-              <div style={{ fontSize: "20px", fontWeight: 900, color: "#1e3a5f", padding: "0 16px" }}>VS</div>
-              <div style={{ textAlign: "center", flex: 1 }}>
-                <p style={{ fontSize: "12px", color: "#6b8aaa", marginBottom: "4px" }}>{opponentName}</p>
-                <p style={{ fontSize: "32px", fontWeight: 900, color: "#ef4444", fontFamily: "var(--font-barlow-condensed)" }}>{Math.round(gameEndData.opponent_wpm)}</p>
-                <p style={{ fontSize: "11px", color: "#4a5a6a" }}>WPM</p>
-                <p style={{ fontSize: "14px", fontWeight: 700, color: "#fff", marginTop: "4px" }}>{gameEndData.opponent_score} {lang === "de" ? "Wörter" : "words"}</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Buttons */}
-          <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
-            <a href="/" style={{ padding: "12px 24px", borderRadius: "12px", fontSize: "14px", fontWeight: 700, background: "transparent", border: "1px solid #1e3a5f", color: "#6b8aaa", textDecoration: "none" }}>
-              {lang === "de" ? "Zurück" : "Back"}
-            </a>
-            <button
-              onClick={() => { setGameState("ready"); }}
-              style={{ padding: "12px 32px", borderRadius: "12px", fontSize: "14px", fontWeight: 700, background: "#00c8ff", color: "#000", border: "none", cursor: "pointer" }}
-            >
-              {lang === "de" ? "NOCHMAL SPIELEN" : "PLAY AGAIN"}
-            </button>
-          </div>
-        </div>
-      </div>
+      <PvPResultScreen
+        gameEndData={gameEndData}
+        opponentName={opponentName || "???"}
+        scoreLabel="WPM"
+        onPlayAgain={() => setGameState("ready")}
+      />
     );
   }
 

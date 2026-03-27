@@ -523,21 +523,21 @@ function HeroSection({ text, mode }: { text: (typeof t)[keyof typeof t]; mode: s
               left: "8px",
               top: "50%",
               transform: "translateY(-50%)",
-              background: "rgba(0,0,0,0.5)",
-              border: "none",
+              background: "rgba(0,0,0,0.6)",
+              backdropFilter: "blur(4px)",
+              border: "1px solid rgba(255,255,255,0.1)",
               color: "#fff",
-              width: "28px",
-              height: "28px",
+              width: "36px",
+              height: "36px",
               borderRadius: "50%",
               cursor: "pointer",
-              fontSize: "14px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               zIndex: 10,
             }}
           >
-            ‹
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="3"><path d="M15 19l-7-7 7-7"/></svg>
           </button>
 
           {/* Mobile Arrow Right */}
@@ -548,21 +548,21 @@ function HeroSection({ text, mode }: { text: (typeof t)[keyof typeof t]; mode: s
               right: "8px",
               top: "50%",
               transform: "translateY(-50%)",
-              background: "rgba(0,0,0,0.5)",
-              border: "none",
+              background: "rgba(0,0,0,0.6)",
+              backdropFilter: "blur(4px)",
+              border: "1px solid rgba(255,255,255,0.1)",
               color: "#fff",
-              width: "28px",
-              height: "28px",
+              width: "36px",
+              height: "36px",
               borderRadius: "50%",
               cursor: "pointer",
-              fontSize: "14px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               zIndex: 10,
             }}
           >
-            ›
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="3"><path d="M9 5l7 7-7 7"/></svg>
           </button>
 
           {/* Mobile Dots - 4 dots */}
@@ -694,13 +694,13 @@ function HeroSection({ text, mode }: { text: (typeof t)[keyof typeof t]; mode: s
               top: "50%",
               left: "8px",
               transform: "translateY(-50%)",
-              width: "32px",
-              height: "32px",
+              width: "40px",
+              height: "40px",
               borderRadius: "50%",
-              background: "rgba(0,0,0,0.5)",
-              border: "none",
+              background: "rgba(0,0,0,0.6)",
+              backdropFilter: "blur(4px)",
+              border: "1px solid rgba(255,255,255,0.1)",
               color: "#fff",
-              fontSize: "18px",
               cursor: "pointer",
               display: "flex",
               alignItems: "center",
@@ -708,7 +708,7 @@ function HeroSection({ text, mode }: { text: (typeof t)[keyof typeof t]; mode: s
               zIndex: 10,
             }}
           >
-            ‹
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="3"><path d="M15 19l-7-7 7-7"/></svg>
           </button>
 
           {/* Desktop Arrow Right */}
@@ -719,13 +719,13 @@ function HeroSection({ text, mode }: { text: (typeof t)[keyof typeof t]; mode: s
               top: "50%",
               right: "8px",
               transform: "translateY(-50%)",
-              width: "32px",
-              height: "32px",
+              width: "40px",
+              height: "40px",
               borderRadius: "50%",
-              background: "rgba(0,0,0,0.5)",
-              border: "none",
+              background: "rgba(0,0,0,0.6)",
+              backdropFilter: "blur(4px)",
+              border: "1px solid rgba(255,255,255,0.1)",
               color: "#fff",
-              fontSize: "18px",
               cursor: "pointer",
               display: "flex",
               alignItems: "center",
@@ -733,7 +733,7 @@ function HeroSection({ text, mode }: { text: (typeof t)[keyof typeof t]; mode: s
               zIndex: 10,
             }}
           >
-            ›
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="3"><path d="M9 5l7 7-7 7"/></svg>
           </button>
 
           {/* Desktop Dots - 2 dots */}

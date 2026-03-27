@@ -22,6 +22,7 @@ interface GameLayoutProps {
     matchState: string;
     matchWords: string[] | null;
     sendWordCompleted: (word: string, index: number) => void;
+    sendMessage: (msg: Record<string, unknown>) => void;
     startSearch: (wager: number) => void;
     cancelSearch: () => void;
     onGameEnd: (won: boolean) => void;
@@ -30,6 +31,8 @@ interface GameLayoutProps {
     opponentName: string;
     opponentProgress: { wordsCompleted: number; wpm: number };
     gameEndData: { winner: string; your_score: number; opponent_score: number; your_wpm: number; opponent_wpm: number; winnings: string } | null;
+    matchError: string;
+    onGameMessage: (handler: (msg: Record<string, unknown>) => void) => void;
   }) => React.ReactNode;
 }
 
@@ -53,7 +56,9 @@ export function GameLayout({
   const [countdownSeconds, setCountdownSeconds] = useState(0);
   const [gameEndData, setGameEndData] = useState<{ winner: string; your_score: number; opponent_score: number; your_wpm: number; opponent_wpm: number; winnings: string } | null>(null);
   const [opponentProgress, setOpponentProgress] = useState({ wordsCompleted: 0, wpm: 0 });
-  const matchmakingRef = useRef<{ sendWordCompleted: (w: string, i: number) => void; startSearch: (wagerCents: number) => void; cancelSearch: () => void } | null>(null);
+  const [matchError, setMatchError] = useState("");
+  const matchmakingRef = useRef<{ sendWordCompleted: (w: string, i: number) => void; sendMessage: (msg: Record<string, unknown>) => void; startSearch: (wagerCents: number) => void; cancelSearch: () => void } | null>(null);
+  const gameMessageHandlerRef = useRef<((msg: Record<string, unknown>) => void) | null>(null);
 
   const l = (de: string, en: string) => lang === "de" ? de : en;
   const game = ALL_GAMES_LIST.find((g) => g.id === gameId);
@@ -92,6 +97,18 @@ export function GameLayout({
     matchmakingRef.current?.sendWordCompleted(word, index);
   }, []);
 
+  const sendMessage = useCallback((msg: Record<string, unknown>) => {
+    matchmakingRef.current?.sendMessage(msg);
+  }, []);
+
+  const registerGameMessageHandler = useCallback((handler: (msg: Record<string, unknown>) => void) => {
+    gameMessageHandlerRef.current = handler;
+  }, []);
+
+  const handleGameMessage = useCallback((msg: Record<string, unknown>) => {
+    gameMessageHandlerRef.current?.(msg);
+  }, []);
+
   const isMatchActive = matchState !== "idle" && matchState !== "ended";
 
   return (
@@ -120,8 +137,10 @@ export function GameLayout({
                 matchState,
                 matchWords,
                 sendWordCompleted,
+                sendMessage,
                 startSearch: (wager: number) => {
                   setSelectedBet(wager);
+                  setMatchError("");
                   matchmakingRef.current?.startSearch(wager * 100);
                 },
                 cancelSearch: () => {
@@ -133,6 +152,8 @@ export function GameLayout({
                 opponentName,
                 opponentProgress,
                 gameEndData,
+                matchError,
+                onGameMessage: registerGameMessageHandler,
               })}
             </div>
           </div>
@@ -217,6 +238,8 @@ export function GameLayout({
                 onMatchStart={handleMatchStart}
                 onOpponentProgress={(wc: number, wpm: number) => setOpponentProgress({ wordsCompleted: wc, wpm })}
                 onGameEnd={(result) => { setGameEndData(result); handleGameEnd(); }}
+                onGameMessage={handleGameMessage}
+                onError={(msg) => setMatchError(msg)}
               />
             </div>
           )}

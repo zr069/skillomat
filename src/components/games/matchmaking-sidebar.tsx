@@ -35,6 +35,7 @@ interface GameEndData {
 
 export interface MatchmakingSidebarRef {
   sendWordCompleted: (word: string, index: number) => void;
+  sendMessage: (msg: Record<string, unknown>) => void;
   startSearch: (wagerCents: number) => void;
   cancelSearch: () => void;
 }
@@ -46,6 +47,8 @@ export interface MatchmakingSidebarProps {
   onMatchStart: (words: string[], matchId: string, opponent: string, duration: number) => void;
   onOpponentProgress: (wordsCompleted: number, wpm: number) => void;
   onGameEnd: (result: GameEndData) => void;
+  onGameMessage?: (msg: Record<string, unknown>) => void;
+  onError?: (message: string) => void;
 }
 
 // ── Constants ──────────────────────────────────────────────────────────────
@@ -128,6 +131,8 @@ export const MatchmakingSidebar = forwardRef<
     onMatchStart,
     onOpponentProgress,
     onGameEnd,
+    onGameMessage,
+    onError,
   },
   ref
 ) {
@@ -165,6 +170,8 @@ export const MatchmakingSidebar = forwardRef<
   const onOpponentProgressRef = useRef(onOpponentProgress);
   const onGameEndRef = useRef(onGameEnd);
   const onMatchStateChangeRef = useRef(onMatchStateChange);
+  const onGameMessageRef = useRef(onGameMessage);
+  const onErrorRef = useRef(onError);
 
   useEffect(() => {
     onMatchStartRef.current = onMatchStart;
@@ -178,6 +185,12 @@ export const MatchmakingSidebar = forwardRef<
   useEffect(() => {
     onMatchStateChangeRef.current = onMatchStateChange;
   }, [onMatchStateChange]);
+  useEffect(() => {
+    onGameMessageRef.current = onGameMessage;
+  }, [onGameMessage]);
+  useEffect(() => {
+    onErrorRef.current = onError;
+  }, [onError]);
 
   // Sync selectedBet prop to wager (convert euros to cents)
   useEffect(() => {
@@ -191,10 +204,13 @@ export const MatchmakingSidebar = forwardRef<
     onMatchStateChangeRef.current(matchState);
   }, [matchState]);
 
-  // ── Expose sendWordCompleted to parent ─────────────────────────────────
+  // ── Expose sendWordCompleted and sendMessage to parent ──────────────
   useImperativeHandle(ref, () => ({
     sendWordCompleted(word: string, index: number) {
       wsSend({ type: "word_completed", word, index });
+    },
+    sendMessage(msg: Record<string, unknown>) {
+      wsSend(msg);
     },
     startSearch(wagerCents: number) {
       connectAndQueue(wagerCents);
@@ -252,6 +268,8 @@ export const MatchmakingSidebar = forwardRef<
           setOpponentName(msg.opponent as string);
           setCountdownValue(msg.countdown as number);
           setMatchState("countdown");
+          // Pass opponent name early so countdown screen can show it
+          onMatchStartRef.current([], matchIdRef.current, msg.opponent as string, 0);
           break;
 
         case "countdown":
@@ -267,6 +285,8 @@ export const MatchmakingSidebar = forwardRef<
             opponentName,
             (msg.duration as number) || 60
           );
+          // Forward game_start to game page (for games that need extra fields like questions)
+          onGameMessageRef.current?.(msg);
           break;
 
         case "opponent_progress": {
@@ -318,10 +338,23 @@ export const MatchmakingSidebar = forwardRef<
           break;
         }
 
+        case "reaction_round":
+        case "reaction_result":
+        case "color_progress":
+        case "ttt_round_start":
+        case "ttt_move":
+        case "ttt_timeout":
+        case "ttt_round_end":
+          // Forward game-specific messages to the game page
+          onGameMessageRef.current?.(msg);
+          break;
+
         case "error":
           setWsError(msg.message as string);
+          onErrorRef.current?.(msg.message as string);
           cleanupTimers();
           setMatchState("idle");
+          onMatchStateChangeRef.current("idle");
           break;
       }
     },

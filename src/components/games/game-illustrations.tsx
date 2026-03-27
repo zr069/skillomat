@@ -19,6 +19,9 @@ export function GameIllustration({ gameId }: { gameId: string }) {
     "gravity-flip": <GravityFlipIllustration />,
     "click-master": <ClickMasterIllustration />,
     "tetris-duel": <TetrisDuelIllustration />,
+    "reaction-time": <ReactionTimeIllustration />,
+    "color-match": <ColorMatchIllustration />,
+    "tic-tac-toe": <TicTacToeIllustration />,
   };
 
   return illustrations[gameId] || <DefaultIllustration />;
@@ -465,6 +468,69 @@ function TetrisDuelIllustration() {
       <rect x="85" y="28" width="6" height="6" fill="#06b6d4" />
       <rect x="85" y="34" width="6" height="6" fill="#06b6d4" />
       <rect x="85" y="40" width="6" height="6" fill="#06b6d4" />
+    </svg>
+  );
+}
+
+function ReactionTimeIllustration() {
+  return (
+    <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-lg">
+      {/* Clock circle */}
+      <circle cx="50" cy="50" r="35" fill="none" stroke="#fff" strokeWidth="3" strokeOpacity="0.3" />
+      <circle cx="50" cy="50" r="35" fill="none" stroke="#22c55e" strokeWidth="3" strokeDasharray="220" strokeDashoffset="55" strokeLinecap="round" />
+      {/* Clock hands */}
+      <line x1="50" y1="50" x2="50" y2="25" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+      <line x1="50" y1="50" x2="65" y2="45" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" />
+      {/* Center dot */}
+      <circle cx="50" cy="50" r="3" fill="#fff" />
+      {/* Lightning bolt for speed */}
+      <polygon points="72,20 65,38 72,38 62,55 70,38 63,38" fill="#fbbf24" fillOpacity="0.8" />
+    </svg>
+  );
+}
+
+function ColorMatchIllustration() {
+  return (
+    <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-lg">
+      {/* Overlapping colored circles */}
+      <circle cx="38" cy="40" r="20" fill="#ef4444" fillOpacity="0.85" />
+      <circle cx="62" cy="40" r="20" fill="#3b82f6" fillOpacity="0.85" />
+      <circle cx="38" cy="62" r="20" fill="#22c55e" fillOpacity="0.85" />
+      <circle cx="62" cy="62" r="20" fill="#eab308" fillOpacity="0.85" />
+      {/* Text in center — word in different color */}
+      <text x="50" y="55" textAnchor="middle" fontSize="14" fill="#3b82f6" fontWeight="bold">RED</text>
+    </svg>
+  );
+}
+
+function TicTacToeIllustration() {
+  return (
+    <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-lg">
+      {/* Grid lines */}
+      <line x1="37" y1="15" x2="37" y2="85" stroke="#fff" strokeWidth="3" strokeOpacity="0.6" strokeLinecap="round" />
+      <line x1="63" y1="15" x2="63" y2="85" stroke="#fff" strokeWidth="3" strokeOpacity="0.6" strokeLinecap="round" />
+      <line x1="15" y1="37" x2="85" y2="37" stroke="#fff" strokeWidth="3" strokeOpacity="0.6" strokeLinecap="round" />
+      <line x1="15" y1="63" x2="85" y2="63" stroke="#fff" strokeWidth="3" strokeOpacity="0.6" strokeLinecap="round" />
+      {/* X marks - cyan */}
+      <g stroke="#00c8ff" strokeWidth="4" strokeLinecap="round">
+        <line x1="20" y1="20" x2="32" y2="32" />
+        <line x1="32" y1="20" x2="20" y2="32" />
+      </g>
+      <g stroke="#00c8ff" strokeWidth="4" strokeLinecap="round">
+        <line x1="68" y1="42" x2="80" y2="58" />
+        <line x1="80" y1="42" x2="68" y2="58" />
+      </g>
+      <g stroke="#00c8ff" strokeWidth="4" strokeLinecap="round">
+        <line x1="42" y1="68" x2="58" y2="82" />
+        <line x1="58" y1="68" x2="42" y2="82" />
+      </g>
+      {/* O marks - red */}
+      <circle cx="50" cy="26" r="8" fill="none" stroke="#ef4444" strokeWidth="4" />
+      <circle cx="26" cy="50" r="8" fill="none" stroke="#ef4444" strokeWidth="4" />
+      {/* Winning line glow */}
+      <line x1="26" y1="15" x2="26" y2="85" stroke="#22c55e" strokeWidth="3" strokeOpacity="0.5" strokeLinecap="round">
+        <animate attributeName="stroke-opacity" values="0.3;0.7;0.3" dur="1.5s" repeatCount="indefinite" />
+      </line>
     </svg>
   );
 }
