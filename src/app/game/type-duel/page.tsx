@@ -879,8 +879,9 @@ function TypeDuelContent(props: TypeDuelContentProps) {
 
   // ── PVP ENDED STATE ─────────────────────────────────────────────────────
   if (gameMode === "real" && gameEndData) {
-    const won = gameEndData.winner !== "draw" && parseFloat(gameEndData.winnings || "0") > 0;
+    const won = gameEndData.winner === "win";
     const draw = gameEndData.winner === "draw";
+    const winningsFormatted = (parseFloat(gameEndData.winnings || "0") / 100).toFixed(2);
     return (
       <div style={{ width: "100%", padding: "20px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "380px" }}>
         {won && <Confetti />}
@@ -899,7 +900,7 @@ function TypeDuelContent(props: TypeDuelContentProps) {
           {/* Winnings */}
           {won && (
             <p style={{ fontSize: "28px", fontWeight: 900, color: "#22c55e", fontFamily: "var(--font-barlow-condensed)", marginBottom: "20px" }}>
-              +{gameEndData.winnings}€
+              +{winningsFormatted}€
             </p>
           )}
 
@@ -908,14 +909,14 @@ function TypeDuelContent(props: TypeDuelContentProps) {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ textAlign: "center", flex: 1 }}>
                 <p style={{ fontSize: "12px", color: "#6b8aaa", marginBottom: "4px" }}>{lang === "de" ? "Du" : "You"}</p>
-                <p style={{ fontSize: "32px", fontWeight: 900, color: "#00c8ff", fontFamily: "var(--font-barlow-condensed)" }}>{gameEndData.your_wpm}</p>
+                <p style={{ fontSize: "32px", fontWeight: 900, color: "#00c8ff", fontFamily: "var(--font-barlow-condensed)" }}>{Math.round(gameEndData.your_wpm)}</p>
                 <p style={{ fontSize: "11px", color: "#4a5a6a" }}>WPM</p>
                 <p style={{ fontSize: "14px", fontWeight: 700, color: "#fff", marginTop: "4px" }}>{gameEndData.your_score} {lang === "de" ? "Wörter" : "words"}</p>
               </div>
               <div style={{ fontSize: "20px", fontWeight: 900, color: "#1e3a5f", padding: "0 16px" }}>VS</div>
               <div style={{ textAlign: "center", flex: 1 }}>
                 <p style={{ fontSize: "12px", color: "#6b8aaa", marginBottom: "4px" }}>{opponentName}</p>
-                <p style={{ fontSize: "32px", fontWeight: 900, color: "#ef4444", fontFamily: "var(--font-barlow-condensed)" }}>{gameEndData.opponent_wpm}</p>
+                <p style={{ fontSize: "32px", fontWeight: 900, color: "#ef4444", fontFamily: "var(--font-barlow-condensed)" }}>{Math.round(gameEndData.opponent_wpm)}</p>
                 <p style={{ fontSize: "11px", color: "#4a5a6a" }}>WPM</p>
                 <p style={{ fontSize: "14px", fontWeight: 700, color: "#fff", marginTop: "4px" }}>{gameEndData.opponent_score} {lang === "de" ? "Wörter" : "words"}</p>
               </div>
