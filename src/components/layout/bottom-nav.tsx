@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuthModal } from "@/context/auth-modal-context";
 import { useAuth } from "@/context/auth-context";
 import { useLang } from "@/context/language-context";
@@ -9,7 +9,7 @@ import { t } from "@/lib/translations";
 
 const tabsBase = [
   { id: "home", labelKey: "home" as const, href: "/" },
-  { id: "spiele", labelKey: "gamesTab" as const, href: null, action: "scroll" },
+  { id: "spiele", labelKey: "gamesTab" as const, href: "/spiele" },
   { id: "turniere", labelKey: "tournamentsTab" as const, href: "/turniere" },
   { id: "wallet", labelKey: "walletTab" as const, href: "/wallet" },
   { id: "profil", labelKey: "profileTab" as const, href: null },
@@ -50,6 +50,7 @@ function TabIcon({ id, active }: { id: string; active: boolean }) {
 
 export function BottomNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const { openModal } = useAuthModal();
   const { user } = useAuth();
   const { lang } = useLang();
@@ -62,28 +63,18 @@ export function BottomNav() {
 
   const isActive = (tab: typeof tabs[number]) => {
     if (tab.id === "home") return pathname === "/";
-    if (tab.id === "spiele") return false; // Home and Spiele share "/" but only Home highlights
+    if (tab.id === "spiele") return pathname === "/spiele";
     if (tab.href) return pathname === tab.href || pathname.startsWith(tab.href + "/");
     return false;
   };
 
   const handleTabClick = (tab: typeof tabs[number]) => {
-    if (tab.id === "spiele") {
-      // Scroll to games section
-      const tabBar = document.getElementById("tab-bar");
-      if (tabBar) {
-        const headerHeight = 64;
-        const top = tabBar.getBoundingClientRect().top + window.scrollY - headerHeight;
-        window.scrollTo({ top, behavior: "smooth" });
-      }
-      return;
-    }
     if (tab.id === "profil") {
       if (user) {
-        // Already logged in - could navigate to profile
-        return;
+        router.push("/profil");
+      } else {
+        openModal("login");
       }
-      openModal("login");
     }
   };
 
