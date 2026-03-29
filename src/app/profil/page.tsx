@@ -18,6 +18,13 @@ export default function ProfilPage() {
   const initial = user?.username?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || "?";
 
   const [stats, setStats] = useState({ games_played: 0, wins: 0, win_rate: 0, total_earned: "0.00" });
+  const [showPwForm, setShowPwForm] = useState(false);
+  const [currentPw, setCurrentPw] = useState("");
+  const [newPw, setNewPw] = useState("");
+  const [confirmPw, setConfirmPw] = useState("");
+  const [pwLoading, setPwLoading] = useState(false);
+  const [pwError, setPwError] = useState("");
+  const [pwSuccess, setPwSuccess] = useState("");
   useEffect(() => {
     const token = localStorage.getItem("skillomat_access_token");
     if (!token) return;
@@ -400,22 +407,13 @@ export default function ProfilPage() {
 
           <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
             {/* Change Password */}
-            <a
-              href="/support"
+            <button
+              onClick={() => { setShowPwForm(!showPwForm); setPwError(""); setPwSuccess(""); }}
               style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 16px",
-                background: "#0d1b2a",
-                border: "1px solid #1a2535",
-                borderRadius: "12px",
-                color: "#8aa4c0",
-                fontSize: "14px",
-                fontWeight: 600,
-                textDecoration: "none",
-                cursor: "pointer",
-                transition: "border-color 0.15s",
+                display: "flex", alignItems: "center", justifyContent: "space-between",
+                padding: "14px 16px", background: "#0d1b2a", border: "1px solid #1a2535",
+                borderRadius: "12px", color: "#8aa4c0", fontSize: "14px", fontWeight: 600,
+                cursor: "pointer", transition: "border-color 0.15s", width: "100%", textAlign: "left",
               }}
             >
               <span style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -424,10 +422,68 @@ export default function ProfilPage() {
                 </svg>
                 {l("Passwort ändern", "Change Password")}
               </span>
-              <svg width="16" height="16" fill="none" stroke="#4a5a6a" viewBox="0 0 24 24" strokeWidth="2">
+              <svg width="16" height="16" fill="none" stroke="#4a5a6a" viewBox="0 0 24 24" strokeWidth="2" style={{ transform: showPwForm ? "rotate(90deg)" : "none", transition: "transform 0.15s" }}>
                 <path d="M9 5l7 7-7 7" />
               </svg>
-            </a>
+            </button>
+
+            {showPwForm && (
+              <div style={{ background: "#0d1b2a", border: "1px solid #1a2535", borderRadius: "12px", padding: "20px" }}>
+                {pwSuccess ? (
+                  <div style={{ textAlign: "center", padding: "12px 0" }}>
+                    <svg width="32" height="32" fill="none" stroke="#22c55e" viewBox="0 0 24 24" strokeWidth="2" style={{ margin: "0 auto 12px", display: "block" }}><path d="M5 13l4 4L19 7" /></svg>
+                    <p style={{ fontSize: "14px", color: "#22c55e", fontWeight: 600 }}>{pwSuccess}</p>
+                  </div>
+                ) : (
+                  <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    setPwError("");
+                    if (newPw.length < 8) { setPwError(l("Mindestens 8 Zeichen", "Minimum 8 characters")); return; }
+                    if (newPw !== confirmPw) { setPwError(l("Passwörter stimmen nicht überein", "Passwords don't match")); return; }
+                    setPwLoading(true);
+                    try {
+                      const token = localStorage.getItem("skillomat_access_token");
+                      await api("/api/auth/change-password", { method: "POST", token: token || "", body: { current_password: currentPw, new_password: newPw } });
+                      setPwSuccess(l("Passwort erfolgreich geändert!", "Password changed successfully!"));
+                      setCurrentPw(""); setNewPw(""); setConfirmPw("");
+                    } catch (err) {
+                      setPwError(err instanceof Error ? err.message : l("Fehler beim Ändern", "Error changing password"));
+                    } finally { setPwLoading(false); }
+                  }} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                    <input
+                      type="password" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)}
+                      placeholder={l("Aktuelles Passwort", "Current Password")}
+                      style={{ width: "100%", background: "#111827", border: "1px solid #1e3a5f", borderRadius: "10px", padding: "12px 16px", fontSize: "14px", color: "#fff", outline: "none", boxSizing: "border-box" }}
+                    />
+                    <input
+                      type="password" value={newPw} onChange={(e) => setNewPw(e.target.value)}
+                      placeholder={l("Neues Passwort", "New Password")} required minLength={8}
+                      style={{ width: "100%", background: "#111827", border: "1px solid #1e3a5f", borderRadius: "10px", padding: "12px 16px", fontSize: "14px", color: "#fff", outline: "none", boxSizing: "border-box" }}
+                    />
+                    <input
+                      type="password" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)}
+                      placeholder={l("Passwort bestätigen", "Confirm Password")} required
+                      style={{ width: "100%", background: "#111827", border: "1px solid #1e3a5f", borderRadius: "10px", padding: "12px 16px", fontSize: "14px", color: "#fff", outline: "none", boxSizing: "border-box" }}
+                    />
+                    {pwError && (
+                      <div style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.2)", borderRadius: "8px", padding: "10px 14px", fontSize: "13px", color: "#ef4444" }}>
+                        {pwError}
+                      </div>
+                    )}
+                    <button
+                      type="submit" disabled={pwLoading}
+                      style={{
+                        padding: "12px", borderRadius: "10px", fontSize: "14px", fontWeight: 700,
+                        background: pwLoading ? "#1e3a5f" : "#00c8ff", color: pwLoading ? "#6b8aaa" : "#000",
+                        border: "none", cursor: pwLoading ? "wait" : "pointer",
+                      }}
+                    >
+                      {pwLoading ? "..." : l("Passwort ändern", "Change Password")}
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
 
             {/* Logout */}
             <button
