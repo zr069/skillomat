@@ -22,6 +22,8 @@ export function GameIllustration({ gameId }: { gameId: string }) {
     "reaction-time": <ReactionTimeIllustration />,
     "color-match": <ColorMatchIllustration />,
     "tic-tac-toe": <TicTacToeIllustration />,
+    "target-tap": <TargetTapIllustration />,
+    "tug-of-war": <TugOfWarIllustration />,
   };
 
   return illustrations[gameId] || <DefaultIllustration />;
@@ -531,6 +533,73 @@ function TicTacToeIllustration() {
       <line x1="26" y1="15" x2="26" y2="85" stroke="#22c55e" strokeWidth="3" strokeOpacity="0.5" strokeLinecap="round">
         <animate attributeName="stroke-opacity" values="0.3;0.7;0.3" dur="1.5s" repeatCount="indefinite" />
       </line>
+    </svg>
+  );
+}
+
+function TargetTapIllustration() {
+  return (
+    <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-lg">
+      {/* Crosshair */}
+      <circle cx="50" cy="50" r="30" fill="none" stroke="#f59e0b" strokeWidth="2" strokeOpacity="0.6" />
+      <circle cx="50" cy="50" r="20" fill="none" stroke="#f59e0b" strokeWidth="2" strokeOpacity="0.8" />
+      <circle cx="50" cy="50" r="10" fill="#f59e0b" fillOpacity="0.3" stroke="#f59e0b" strokeWidth="2" />
+      <circle cx="50" cy="50" r="3" fill="#f59e0b" />
+      {/* Crosshair lines */}
+      <line x1="50" y1="15" x2="50" y2="35" stroke="#f59e0b" strokeWidth="2" strokeOpacity="0.5" />
+      <line x1="50" y1="65" x2="50" y2="85" stroke="#f59e0b" strokeWidth="2" strokeOpacity="0.5" />
+      <line x1="15" y1="50" x2="35" y2="50" stroke="#f59e0b" strokeWidth="2" strokeOpacity="0.5" />
+      <line x1="65" y1="50" x2="85" y2="50" stroke="#f59e0b" strokeWidth="2" strokeOpacity="0.5" />
+      {/* Small scattered targets */}
+      <circle cx="22" cy="25" r="6" fill="#00c8ff" fillOpacity="0.7">
+        <animate attributeName="r" values="6;4;6" dur="1.5s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="78" cy="30" r="8" fill="#22c55e" fillOpacity="0.7">
+        <animate attributeName="r" values="8;6;8" dur="2s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="75" cy="75" r="5" fill="#ef4444" fillOpacity="0.7">
+        <animate attributeName="r" values="5;3;5" dur="1.2s" repeatCount="indefinite" />
+      </circle>
+      {/* +3 text */}
+      <text x="22" y="18" textAnchor="middle" fontSize="8" fill="#22c55e" fontWeight="bold">+3</text>
+    </svg>
+  );
+}
+
+function TugOfWarIllustration() {
+  return (
+    <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-lg">
+      {/* Rope */}
+      <line x1="10" y1="50" x2="90" y2="50" stroke="#a3826a" strokeWidth="4" strokeLinecap="round" />
+      {/* Rope knot center */}
+      <circle cx="50" cy="50" r="5" fill="#d4a574" stroke="#a3826a" strokeWidth="2">
+        <animate attributeName="cx" values="50;45;55;50" dur="2s" repeatCount="indefinite" />
+      </circle>
+      {/* Left player (cyan) */}
+      <g>
+        <circle cx="20" cy="40" r="7" fill="#00c8ff" fillOpacity="0.9" />
+        <line x1="20" y1="47" x2="20" y2="62" stroke="#00c8ff" strokeWidth="3" strokeLinecap="round" />
+        <line x1="20" y1="50" x2="30" y2="50" stroke="#00c8ff" strokeWidth="2" strokeLinecap="round" />
+        <line x1="20" y1="62" x2="15" y2="75" stroke="#00c8ff" strokeWidth="2" strokeLinecap="round" />
+        <line x1="20" y1="62" x2="25" y2="75" stroke="#00c8ff" strokeWidth="2" strokeLinecap="round" />
+      </g>
+      {/* Right player (red) */}
+      <g>
+        <circle cx="80" cy="40" r="7" fill="#ef4444" fillOpacity="0.9" />
+        <line x1="80" y1="47" x2="80" y2="62" stroke="#ef4444" strokeWidth="3" strokeLinecap="round" />
+        <line x1="80" y1="50" x2="70" y2="50" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" />
+        <line x1="80" y1="62" x2="75" y2="75" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" />
+        <line x1="80" y1="62" x2="85" y2="75" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" />
+      </g>
+      {/* Pull arrows */}
+      <polygon points="5,50 12,45 12,55" fill="#00c8ff" fillOpacity="0.6">
+        <animate attributeName="opacity" values="0.3;0.8;0.3" dur="1s" repeatCount="indefinite" />
+      </polygon>
+      <polygon points="95,50 88,45 88,55" fill="#ef4444" fillOpacity="0.6">
+        <animate attributeName="opacity" values="0.3;0.8;0.3" dur="1s" repeatCount="indefinite" begin="0.5s" />
+      </polygon>
+      {/* VS text */}
+      <text x="50" y="25" textAnchor="middle" fontSize="12" fill="#fff" fontWeight="bold" fillOpacity="0.7">VS</text>
     </svg>
   );
 }

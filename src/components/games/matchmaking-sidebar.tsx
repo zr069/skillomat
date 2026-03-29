@@ -341,10 +341,12 @@ export const MatchmakingSidebar = forwardRef<
         case "reaction_round":
         case "reaction_result":
         case "color_progress":
+        case "target_progress":
         case "ttt_round_start":
         case "ttt_move":
         case "ttt_timeout":
         case "ttt_round_end":
+        case "tow_state":
           // Forward game-specific messages to the game page
           onGameMessageRef.current?.(msg);
           break;

@@ -1,5 +1,5 @@
 // Active game IDs - uncomment games as they go live
-const ACTIVE_GAME_IDS = ["type-duel", "reaction-time", "color-match", "tic-tac-toe"];
+const ACTIVE_GAME_IDS = ["type-duel", "reaction-time", "color-match", "tic-tac-toe", "target-tap", "tug-of-war"];
 
 // All game definitions - 16 games (kept for reference, only ACTIVE_GAME_IDS are shown)
 const ALL_GAMES = [
@@ -230,6 +230,30 @@ const ALL_GAMES = [
     maxBet: 50,
     gradient: "linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)",
     category: "puzzle",
+  },
+  {
+    id: "target-tap",
+    name: "Target Tap",
+    slug: "target-tap",
+    description: "Triff die Ziele so schnell wie möglich! Kleinere Ziele geben mehr Punkte.",
+    badge: "new" as const,
+    onlinePlayers: 134,
+    minBet: 1,
+    maxBet: 50,
+    gradient: "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)",
+    category: "aim",
+  },
+  {
+    id: "tug-of-war",
+    name: "Tug of War",
+    slug: "tug-of-war",
+    description: "Tippe so schnell du kannst! Ziehe das Seil auf deine Seite. Achte auf deine Ausdauer!",
+    badge: "hot" as const,
+    onlinePlayers: 245,
+    minBet: 1,
+    maxBet: 50,
+    gradient: "linear-gradient(135deg, #e11d48 0%, #be123c 100%)",
+    category: "arcade",
   },
 ] as const;
 
