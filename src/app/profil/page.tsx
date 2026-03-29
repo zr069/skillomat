@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { useAuth } from "@/context/auth-context";
 import { useLang } from "@/context/language-context";
 import { RequireAuth } from "@/components/auth/require-auth";
+import { api } from "@/lib/api";
 
 export default function ProfilPage() {
   const { user, logout } = useAuth();
@@ -16,9 +17,18 @@ export default function ProfilPage() {
 
   const initial = user?.username?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || "?";
 
+  const [stats, setStats] = useState({ games_played: 0, wins: 0, win_rate: 0, total_earned: "0.00" });
+  useEffect(() => {
+    const token = localStorage.getItem("skillomat_access_token");
+    if (!token) return;
+    api<{ games_played: number; wins: number; win_rate: number; total_earned: string }>("/api/auth/stats", { token })
+      .then(setStats)
+      .catch(() => {});
+  }, []);
+
   return (
     <RequireAuth>
-      <div style={{ maxWidth: "800px", margin: "0 auto", padding: "32px 16px 120px" }}>
+      <div style={{ maxWidth: "800px", padding: "32px 0 120px" }}>
         {/* Page Header */}
         <div style={{ marginBottom: "32px" }}>
           <h1
@@ -221,10 +231,10 @@ export default function ProfilPage() {
             }}
           >
             {[
-              { label: l("Spiele gespielt", "Games Played"), value: "0" },
-              { label: l("Siege", "Wins"), value: "0" },
-              { label: l("Siegrate", "Win Rate"), value: "0%" },
-              { label: l("Gesamtgewinn", "Total Earned"), value: "0.00\u20AC" },
+              { label: l("Spiele gespielt", "Games Played"), value: String(stats.games_played) },
+              { label: l("Siege", "Wins"), value: String(stats.wins) },
+              { label: l("Siegrate", "Win Rate"), value: `${stats.win_rate}%` },
+              { label: l("Gesamtgewinn", "Total Earned"), value: `${stats.total_earned}€` },
             ].map((stat) => (
               <div
                 key={stat.label}
